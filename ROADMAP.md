@@ -18,6 +18,47 @@ Atualizado em 07/11/2026 (v0.6.0).
 | **Bot do Discord do Freddy** | ✅ toca na call desde a v0.5.2 (DAVE resolvido) |
 | **Mixer, microfone virtual, soundboard** | ⬜ só planejado (telas "em breve" no painel) |
 
+## Divulgação pros mestres de RPG (começou em 29/11/2026, EM ANDAMENTO)
+
+Objetivo: outros mestres (a maioria no Windows) baixarem e usarem sem ajuda.
+Começar pela comunidade The Crossroads.
+
+**Feito:** prints do app em `docs/imagens/` (já sem a barra do KDE):
+`chat-tocando.png` ("toca zelda calmo" tocando: o print principal),
+`playlist.png` e as 5 plumagens no Chat (`plumagem-<nome>.png`).
+
+**Faltam prints (o Marcelo tira):** (1) a janela Discord do painel conectada,
+com servidor e canal escolhidos (sem o token aparecendo!); (2) o
+`@Freddy toca ...` respondendo no chat de um servidor; (3) opcional: modo
+Acervo; (4) pro guia do bot: Developer Portal (New Application, aba Bot com o
+Reset Token sem mostrar o token, convite).
+
+**O plano, em ordem:**
+1. **Nome (o Marcelo decide antes de divulgar):** Freddy ou Fredify. Trocar
+   depois muda o identificador do app (D12 da auditoria) e no Windows o mestre
+   teria que desinstalar o antigo. Divulgar com o nome que vai ficar.
+2. **README pra mestre (o agente faz):** abre com o `chat-tocando.png`, diz em
+   uma frase o que é, os 3 passos (baixar → abrir → conectar o Discord),
+   exemplos de pedido, as plumagens em miniatura, o aviso do Windows não
+   assinado ("Mais informações → Executar assim mesmo") e "deu problema?"
+   (onde está o `freddy.log`, onde reclamar). A parte de desenvolvedor vai pro
+   fim (ou pro `AGENTS.md`). Tirar o "nome não escolhido" e o "607 faixas".
+3. **Guia do bot do Discord pro mestre** (`docs/discord.md` vira guia com
+   prints; a parte técnica fica no fim). Cada mestre cria o próprio bot: é o
+   passo onde mais gente desiste. Bot compartilhado é a Fase 3 (D11: pro fim).
+4. **Teste com 1–2 mestres no Windows** antes de divulgar (nunca foi testado
+   por ninguém no Windows).
+5. **App:** aviso "tem versão nova" no painel (não há atualização automática);
+   esconder ou explicar as telas "BREVE" (Mixer, Soundboard, Mic virtual);
+   franquias da Playlist começando pelas mais conhecidas (hoje abre com
+   Umineko); limpar títulos com nome de vídeo (ex.: "Zelda Twilight Princess
+   Music Snowpeak (The Legend of Zelda: Twilight Princess)" → "Snowpeak").
+6. **GitHub:** marcar uma Release como estável (o `app.yml` cria todas como
+   `prerelease: true`); descrição do repositório (tem "aúdio") e tópicos
+   (`rpg`, `dnd`, `discord-bot`, `tabletop`...); onde receber feedback
+   (Issues ou canal no Discord).
+7. Divulgar na Crossroads.
+
 ## Onde paramos (20/11/2026)
 
 - **v0.7.0** (17/11/2026): o catálogo novo (5.681 músicas) ligado no app. Tudo no `main`.
