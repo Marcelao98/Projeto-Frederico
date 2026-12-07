@@ -22,9 +22,10 @@ import { Conversa } from "../conversa/cerebro";
 import { Acervo } from "../dados/acervo";
 import { Playlists } from "../dados/playlists";
 import { Segredos } from "../dados/segredos";
+import { BotDoFreddy } from "../integracoes/discord/bot";
 import { registro, textoDoErro } from "../registro";
 import { Motor } from "../salas/motor";
-import { BotAusente, type Bot } from "./bot";
+import type { Bot } from "./bot";
 import { atenderPainel } from "./canal";
 import type { Estado } from "./estado";
 import { Pedido, Resposta, Rotas, comoResposta, erroComoResposta, ErroHttp } from "./http";
@@ -119,7 +120,7 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
   })();
   const conversa = new Conversa(semBot.motor, semBot.acervo, semBot.playlists, semBot.youtube);
   conversa.catalogo = semBot.catalogo;
-  const bot = (pecas.criarBot ?? ((e) => new BotAusente(e.segredos)))(semBot, conversa);
+  const bot = (pecas.criarBot ?? ((e) => new BotDoFreddy(e.motor, e.reprodutor, conversa, e.segredos)))(semBot, conversa);
   const estado: Estado = { ...semBot, bot };
   bot.aoMudar = () => estado.paineis.enviar({ tipo: "discord", discord: bot.estado() });
 
