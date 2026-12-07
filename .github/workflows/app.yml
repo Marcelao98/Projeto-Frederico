@@ -56,6 +56,21 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:47899/saude && break; sleep 1; done
           cd frontend && FREDDY_E2E=127.0.0.1:47899 npx vitest run src/motor/contrato.remoto.test.ts
 
+      # O backend novo, em TypeScript (backend/src/): ainda não é o que vai no
+      # app, mas já tem que passar. Usa o código do painel (frontend/src/) pelo
+      # alias @painel, por isso vem depois do "npm ci" do frontend.
+      - name: Backend TypeScript (tipos e testes)
+        working-directory: backend
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+      - name: Ponta a ponta (painel ↔ backend TypeScript)
+        run: |
+          (cd backend && npx tsx src/principal.ts --teste --porta 47898 --pasta "$RUNNER_TEMP/freddy-ts" &)
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:47898/saude && break; sleep 1; done
+          cd frontend && FREDDY_E2E=127.0.0.1:47898 npx vitest run src/motor/contrato.remoto.test.ts
+
   app:
     needs: testes
     strategy:

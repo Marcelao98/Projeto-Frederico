@@ -1,4 +1,4 @@
-"""A versão é a mesma nos 6 arquivos (scripts/versao.py)."""
+"""A versão é a mesma em todos os arquivos (scripts/versao.py)."""
 
 import subprocess
 import sys

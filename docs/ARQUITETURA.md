@@ -85,7 +85,7 @@ frontend/
 └── src-tauri/              a casca em Rust
 
 docs/                       ARQUITETURA.md (este), discord.md
-scripts/versao.py           a versão nos 6 arquivos de uma vez
+scripts/versao.py           a versão nos 8 arquivos de uma vez
 freddy.sh                   pra desenvolver: backend + app na ordem certa
 ```
 

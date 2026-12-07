@@ -18,7 +18,41 @@ Atualizado em 07/11/2026 (v0.6.0).
 | **Bot do Discord do Freddy** | ✅ toca na call desde a v0.5.2 (DAVE resolvido) |
 | **Mixer, microfone virtual, soundboard** | ⬜ só planejado (telas "em breve" no painel) |
 
-## Onde paramos (20/11/2026)
+## Onde paramos (07/12/2026)
+
+- 🟡 **O backend está virando TypeScript** (decisão do Marcelo em 07/12/2026: o
+  projeto inteiro numa linguagem só). Branch `claude/backend-ts`, ainda **sem
+  push**. O Python continua sendo o que vai no app; o novo mora em
+  `backend/src/` e liga com `./freddy.sh --ts`.
+  - ✅ **Etapa 1:** servidor (Porteiro, rotas, `/ws`), acervo, playlists,
+    planilha, catálogo (compilador, consulta, serviço) e o chat. O motor, a
+    fila, o pedido e a busca viraram o MESMO código do painel (acabou a
+    "porta fiel"). Comparado com o Python lado a lado: banco compilado, 128
+    buscas, as faixas e a planilha saem idênticos.
+  - ✅ **Etapa 2:** som (Mesa, FFmpeg, assobio, caixa de som) e o yt-dlp
+    oficial chamado por fora, que se baixa e se atualiza sozinho. Achado no
+    caminho: **vídeo com anúncio falhava** ("o YouTube recusou o áudio") porque
+    o YouTube só libera o áudio depois de uns segundos; o backend novo espera.
+    O Python ainda tem esse defeito.
+  - ✅ **Etapa 3:** bot do Discord (discord.js, com DAVE).
+  - 252 testes no backend novo; o GitHub passa a rodar junto com os outros.
+  - **Falta o Marcelo testar (só dá no PC dele):** (1) ouvir música na caixa
+    de som com `./freddy.sh --ts` (testei o som inteiro sem caixa, e a caixa só
+    em silêncio); (2) o bot numa call de verdade: conectar, entrar, tocar, o
+    assobio 🐦 e o "Diagnóstico" (ver se `dave.pronta` fica verdadeiro).
+  - **Etapa 4, depois desse teste:** o app passar a ligar o backend novo
+    (o Node como sidecar no lugar do PyInstaller: `lib.rs`, `app.yml`, FFmpeg
+    do Windows), portar os scripts de manutenção (`backend/scripts/`,
+    `catalogo/bloco|importar|ost`), mover `esquema.sql` e
+    `casos_contrato.json` pra fora de `backend/freddy/`, apagar o Python e
+    arrumar `AGENTS.md`/`ARQUITETURA.md`. Ideia pra depois: mover o que o
+    painel e o backend dividem pra uma pasta só na raiz.
+  - Tem uma correção do yt-dlp do Python (não trocar o arquivo em uso) feita
+    em 06/12 e **ainda sem commit** no PC do Marcelo
+    (`backend/freddy/audio/fontes/ytdlp.py` e o teste); o backend novo já
+    nasce com ela.
+
+### Antes (20/11/2026)
 
 - **v0.7.0** (17/11/2026): o catálogo novo (5.681 músicas) ligado no app. Tudo no `main`.
 - ✅ **O branch principal do GitHub é o `main`** (o Marcelo trocou em 08/11).
@@ -248,6 +282,9 @@ A arquitetura nova (aprovada em 07/11/2026) está em `docs/ARQUITETURA.md`:
 - ⬜ **C:** mic virtual. ⬜ **D:** um cérebro só pro chat.
 
 ## Decisões tomadas
+- **Backend em TypeScript:** o backend inteiro sai do Python e vira TypeScript
+  (Node), usando o mesmo código de fila, pedido e busca do painel. Até a
+  troca terminar, os dois convivem. (07/12/2026)
 - **O Freddy é o áudio do Nattyverso.** A Natty não toca mais nada e não
   precisa mudar: o módulo de música que veio de lá é do Freddy agora e não
   fica em sincronia com a natty-bot. (31/10/2026)

@@ -1,6 +1,7 @@
 """A versão do Freddy, num comando só.
 
-Ela aparece em 6 arquivos (o app, o instalador, o Rust, o npm e o backend).
+Ela aparece em 8 arquivos (o app, o instalador, o Rust, o npm e os dois
+backends: o Python e o TypeScript que está entrando no lugar dele).
 Esquecer um deles quebra a Release ou mostra versão errada. Então:
 
     python3 scripts/versao.py            mostra a versão de cada arquivo
@@ -73,6 +74,8 @@ ARQUIVOS = {
     "frontend/src-tauri/tauri.conf.json": _json("frontend/src-tauri/tauri.conf.json", [["version"]]),
     "frontend/src-tauri/Cargo.toml": _regex("frontend/src-tauri/Cargo.toml", r'(\[package\][^\[]*?\nversion = ")([^"]+)(")'),
     "frontend/src-tauri/Cargo.lock": _regex("frontend/src-tauri/Cargo.lock", r'(name = "freddy"\nversion = ")([^"]+)(")'),
+    "backend/package.json": _json("backend/package.json", [["version"]]),
+    "backend/package-lock.json": _json("backend/package-lock.json", [["version"], ["packages", "", "version"]]),
     "backend/freddy/__init__.py": _regex("backend/freddy/__init__.py", r'^(VERSAO = ")([^"]+)(")'),
 }
 

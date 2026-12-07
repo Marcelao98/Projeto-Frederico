@@ -56,13 +56,50 @@ ROADMAP.md  onde paramos e o que vem
 acervo/     o acervo oficial: musicas.json + vocabulario.json (fonte única)
             e acervo/catalogo/ (o banco novo do Fredify, em CSV)
 backend/    Python: o Freddy (backend/freddy/) e os scripts do acervo (backend/scripts/)
+            + backend/src/: o mesmo Freddy em TypeScript, entrando no lugar do Python
 frontend/   o painel (React + TypeScript, src/) e a casca do app (Tauri/Rust, src-tauri/)
 docs/       ARQUITETURA.md, discord.md, etapas/ (os pedidos de cada etapa)
-scripts/versao.py   a versão do app nos 6 arquivos
+scripts/versao.py   a versão do app nos 8 arquivos
 freddy.sh   pra desenvolver: liga o backend e abre o app na ordem certa
 .github/workflows/app.yml   testa, empacota o backend, compila e publica a Release
 .claude/skills/chips/SKILL.md   passo a passo pra pôr uma trilha nova no acervo (serve pra qualquer agente)
 ```
+
+## O backend está mudando de Python pra TypeScript (dez/2026)
+
+Decisão do Marcelo: o backend inteiro vira TypeScript (Node 22+). Enquanto a
+troca não termina, **os dois existem**: `backend/freddy/` (Python, o que vai
+no app instalado) e `backend/src/` (TypeScript, com servidor, dados, catálogo,
+chat, som e bot do Discord já portados). O estado da troca e o que falta estão
+no "Onde paramos" do `ROADMAP.md`.
+
+- **Mudou comportamento num, muda no outro**, até o Python ser apagado.
+- **O backend TS não tem "porta fiel":** o motor, a fila, o pedido e a busca
+  são o código do painel (`frontend/src/navegador/`, `comum/`, `motor/`), lido
+  pelo alias `@painel` (`backend/tsconfig.json` e `vitest.config.ts`). Regra
+  de pedido/busca/fila muda só lá.
+- **Mesmas pastas e nomes do Python:** `api/` (o servidor é `node:http` + `ws`,
+  sem framework; `servidor.ts` monta as peças, rotas em `api/rotas/`, o canal
+  de tempo real em `api/canal.ts`, o Porteiro em `api/porteiro.ts`),
+  `audio/`, `catalogo/`, `conversa/`, `dados/`, `integracoes/discord/`,
+  `salas/`. A entrada é `src/principal.ts`.
+- **SQLite é o do Node** (`node:sqlite`, por `catalogo/sqlite.ts`). A
+  compilação do catálogo roda em outro processo (`principal.ts
+  --compilar-catalogo`): o som sai do mesmo fio que atende o painel, então
+  nada pesado pode rodar nele (a caixa de som aguenta 200 ms).
+- **yt-dlp é o programa oficial**, chamado por fora (`audio/fontes/ytdlp.ts`):
+  usa o baixado na pasta do mestre, o do app (`FREDDY_YTDLP`) ou o do sistema;
+  sem nenhum, baixa do GitHub oficial com SHA-256 conferido. Nunca troca o
+  arquivo em uso (o novo fica em `.novo` até o próximo ligar). O JavaScript
+  que o YouTube exige roda no próprio Node do Freddy (`--js-runtimes`).
+- **Vídeo com anúncio:** o YouTube só libera o áudio depois de uns segundos
+  (antes responde 403). O `ReprodutorMesa` espera a hora que o yt-dlp informa
+  (`liberaEm`); não tirar essa espera.
+- **Caixa de som:** `@echogarden/audio-io` (já compilado pra Linux, Windows e
+  Mac). **Discord:** `discord.js` + `@discordjs/voice` (DAVE pelo
+  `@snazzah/davey`, Opus pelo `opusscript`), carregados só ao conectar; a call
+  fica atrás da interface `Voz` (`integracoes/discord/voz.ts`).
+- **Testes:** `cd backend && npm run typecheck && npm test` (o GitHub roda).
 
 ## Regras de arquitetura (não quebrar)
 
@@ -182,11 +219,13 @@ cd frontend && npm install && npm run dev        # http://localhost:5173
 
 # o backend + o app, na ordem certa (Fedora: sudo dnf install ffmpeg-free portaudio opus)
 ./freddy.sh                 # --sem-som finge que toca
+./freddy.sh --ts            # o mesmo, com o backend novo (TypeScript)
 # ou só o backend: cd backend && pip install -r requirements.txt && python -m freddy
 
 # testes (o GitHub roda todos antes de compilar, mais o ponta a ponta)
 cd frontend && npm test && npm run build
 cd backend && python -m unittest discover -s freddy -t .
+cd backend && npm ci && npm run typecheck && npm test     # o backend TypeScript
 python3 scripts/versao.py --conferir
 
 # manutenção do acervo (de dentro de backend/): ver .claude/skills/chips/SKILL.md
@@ -200,7 +239,7 @@ cd frontend && npm run app
 ## Lançar versão nova do app
 
 Ninguém compila no PC: o workflow `app.yml` compila e publica em Releases.
-1. `python3 scripts/versao.py 0.5.6`: muda a versão nos 6 arquivos de uma
+1. `python3 scripts/versao.py 0.5.6`: muda a versão nos 8 arquivos de uma
    vez (`--conferir` mostra; o GitHub falha se algum estiver diferente).
 2. Commit e push no seu branch (`claude/...` ou `codex/...`). O workflow
    roda em push nesses branches quando mexe em `frontend/`, `backend/`,
