@@ -6,6 +6,7 @@
  */
 
 import { execFile } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -104,7 +105,16 @@ async function principal(): Promise<void> {
   process.once("SIGTERM", desligar);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/** Este arquivo é o programa que foi chamado (e não um módulo importado por outro)? */
+function chamadoDireto(): boolean {
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (chamadoDireto()) {
   principal().catch((e) => {
     log.erro(`O Freddy não ligou: ${textoDoErro(e)}`);
     if ((e as NodeJS.ErrnoException).code === "EADDRINUSE") log.erro("A porta já está em uso: tem outro Freddy ligado?");

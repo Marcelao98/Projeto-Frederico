@@ -18,20 +18,16 @@ function primeiroQueExiste(caminhos: string[]): string {
  */
 function pastaDoAcervo(): string {
   if (process.env.FREDDY_ACERVO) return resolve(process.env.FREDDY_ACERVO);
-  return primeiroQueExiste([resolve(AQUI, "../../acervo"), resolve(AQUI, "acervo"), resolve(AQUI, "../acervo")]);
+  // Empacotado, o acervo vai do lado do freddy.mjs; no código, fica na raiz do repositório.
+  return primeiroQueExiste([resolve(AQUI, "acervo"), resolve(AQUI, "../../acervo")]);
 }
 
 // O acervo oficial (musicas.json + vocabulario.json): fonte única, o painel lê
 // os mesmos arquivos (alias @acervo no frontend/vite.config.ts).
 export const PASTA_ACERVO = pastaDoAcervo();
 
-/** O esquema do catalogo.db. Durante a migração mora junto do backend Python. */
-export const ESQUEMA_DO_CATALOGO = primeiroQueExiste([
-  resolve(AQUI, "catalogo/esquema.sql"),
-  resolve(AQUI, "esquema.sql"),
-  resolve(AQUI, "../freddy/catalogo/esquema.sql"),
-  resolve(AQUI, "../../freddy/catalogo/esquema.sql"),
-]);
+/** O esquema do catalogo.db: do lado do código; no app empacotado, do lado do freddy.mjs. */
+export const ESQUEMA_DO_CATALOGO = primeiroQueExiste([resolve(AQUI, "catalogo/esquema.sql"), resolve(AQUI, "esquema.sql")]);
 
 export const PORTA_PADRAO = 47824; // a do lado do painel instalado (47823)
 

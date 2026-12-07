@@ -39,37 +39,24 @@ jobs:
           npm test
           npm run build
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Backend (testes)
+      # Usa o código do painel (frontend/src/) pelo alias @painel, por isso vem
+      # depois do "npm ci" do frontend.
+      - name: Backend (tipos e testes)
         working-directory: backend
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install -r requirements.txt
-          python -m unittest discover -s freddy -t .
+          npm ci
+          npm run typecheck
+          npm test
+      - name: Versão igual em todos os arquivos
+        run: python3 scripts/versao.py --conferir
 
       # O painel (MotorRemoto) falando com o backend de verdade, pela rede.
       - name: Ponta a ponta (painel ↔ backend)
         run: |
-          (cd backend && python -m freddy --teste --porta 47899 --pasta "$RUNNER_TEMP/freddy" &)
+          (cd backend && npx tsx src/principal.ts --teste --porta 47899 --pasta "$RUNNER_TEMP/freddy" &)
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:47899/saude && break; sleep 1; done
           cd frontend && FREDDY_E2E=127.0.0.1:47899 npx vitest run src/motor/contrato.remoto.test.ts
-
-      # O backend novo, em TypeScript (backend/src/): ainda não é o que vai no
-      # app, mas já tem que passar. Usa o código do painel (frontend/src/) pelo
-      # alias @painel, por isso vem depois do "npm ci" do frontend.
-      - name: Backend TypeScript (tipos e testes)
-        working-directory: backend
-        run: |
-          npm ci
-          npm run typecheck
-          npm test
-      - name: Ponta a ponta (painel ↔ backend TypeScript)
-        run: |
-          (cd backend && npx tsx src/principal.ts --teste --porta 47898 --pasta "$RUNNER_TEMP/freddy-ts" &)
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:47898/saude && break; sleep 1; done
-          cd frontend && FREDDY_E2E=127.0.0.1:47898 npx vitest run src/motor/contrato.remoto.test.ts
 
   app:
     needs: testes
@@ -107,53 +94,56 @@ jobs:
         with:
           workspaces: frontend/src-tauri -> target
 
-      # O backend vai dentro do app (sidecar): o app liga ele sozinho, sem
-      # terminal nem Python instalado (ver frontend/src-tauri/src/lib.rs).
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Backend empacotado (PyInstaller)
+      # O backend vai dentro do app: o "sidecar" é o Node (o mesmo deste
+      # runner) e o código do Freddy vai nos recursos (backend/dist/, montado
+      # pelo ferramentas/empacotar.mjs). O app liga ele sozinho, sem terminal
+      # (ver frontend/src-tauri/src/lib.rs).
+      - name: Dependências do frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Backend empacotado
         shell: bash
         run: |
-          pip install -r backend/requirements.txt pyinstaller
+          (cd backend && npm ci && npm run empacotar)
           if [ "${{ matrix.plataforma }}" = macos-latest ]; then alvo=universal-apple-darwin; else alvo=$(rustc -vV | sed -n 's/^host: //p'); fi
-          ext=""; sep=":"
-          if [ "$RUNNER_OS" = Windows ]; then ext=".exe"; sep=";"; fi
-          cd backend
-          pyinstaller --onefile --name freddy-backend --paths . \
-            --add-data "../acervo${sep}acervo" \
-            --add-data "freddy/catalogo/esquema.sql${sep}freddy/catalogo" \
-            --collect-submodules uvicorn --collect-all discord --collect-all davey \
-            --collect-submodules yt_dlp --hidden-import sounddevice --collect-data certifi \
-            freddy_backend.py
-          mkdir -p ../frontend/src-tauri/binaries
-          cp "dist/freddy-backend$ext" "../frontend/src-tauri/binaries/freddy-backend-$alvo$ext"
+          ext=""; if [ "$RUNNER_OS" = Windows ]; then ext=".exe"; fi
+          node_do_runner=$(node -p "process.execPath")
+          mkdir -p frontend/src-tauri/binaries
+          cp "$node_do_runner" "frontend/src-tauri/binaries/freddy-backend-$alvo$ext"
           if [ "$alvo" = universal-apple-darwin ]; then
             # O build universal compila cada processador separado e procura um
-            # backend com o nome de cada um. (O backend é só do processador
-            # do runner, Apple Silicon: Mac Intel ainda fica sem.)
+            # backend com o nome de cada um. (O Node e as peças compiladas são
+            # só do processador do runner, Apple Silicon: Mac Intel fica sem.)
             for a in aarch64-apple-darwin x86_64-apple-darwin; do
-              cp dist/freddy-backend "../frontend/src-tauri/binaries/freddy-backend-$a"
+              cp "$node_do_runner" "frontend/src-tauri/binaries/freddy-backend-$a"
             done
           fi
-          ls -la ../frontend/src-tauri/binaries
-      # Liga o backend empacotado de verdade: pega módulo que o PyInstaller
-      # esqueceu e o acervo fora do lugar antes de chegar no app de alguém.
+          ls -la frontend/src-tauri/binaries
+          du -sh backend/dist
+      # Liga o backend empacotado de verdade, com o Node que vai no app e de
+      # fora da pasta do projeto: pega biblioteca que ficou de fora e o acervo
+      # fora do lugar antes de chegar no app de alguém. Sem --teste: o yt-dlp
+      # tem que se baixar sozinho do GitHub e responder a versão.
       - name: Testar o backend empacotado
         shell: bash
         run: |
-          exe=backend/dist/freddy-backend; [ "$RUNNER_OS" = Windows ] && exe="$exe.exe"
-          "$exe" --teste --porta 47899 --pasta "$RUNNER_TEMP/freddy-empacotado" &
+          node_do_app=$(ls "$PWD"/frontend/src-tauri/binaries/freddy-backend-* | head -1)
+          codigo="$PWD/backend/dist/freddy.mjs"
+          cd "$RUNNER_TEMP"
+          "$node_do_app" "$codigo" --sem-som --porta 47899 --pasta "$RUNNER_TEMP/freddy-empacotado" &
           pid=$!
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:47899/saude && break; sleep 1; done
           echo
           curl -sf http://127.0.0.1:47899/saude | grep -q '"ok":true'
-          curl -sf http://127.0.0.1:47899/saude | grep -q '"ytdlp":"'
           curl -sf http://127.0.0.1:47899/acervo | grep -q '"musicas":\[{'
-          # O catálogo novo compila sozinho ao ligar (uns segundos): espera e faz um pedido de verdade.
+          # O catálogo compila sozinho ao ligar (uns segundos): espera e faz um pedido de verdade.
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:47899/catalogo | grep -q '"pronto":true' && break; sleep 1; done
           curl -sf http://127.0.0.1:47899/catalogo
           curl -sf -X POST -H 'Content-Type: application/json' -d '{"texto":"pagode anos 90"}' http://127.0.0.1:47899/catalogo/buscar | grep -q '"faixaId"'
+          for i in $(seq 1 120); do curl -sf http://127.0.0.1:47899/saude | grep -q '"ytdlp":"' && break; sleep 1; done
+          curl -sf http://127.0.0.1:47899/saude | grep -q '"ytdlp":"'
+          # As bibliotecas do Discord (com a peça compilada da criptografia) carregam: token de mentira tem que ser recusado pelo Discord, não por falta de biblioteca.
+          curl -sf -X PUT -H 'Content-Type: application/json' -d '{"token":"token-de-mentira-so-pra-testar-000000000000"}' http://127.0.0.1:47899/discord/token | grep -q 'token inválido'
           echo "backend empacotado: ok"
           kill $pid || true
 
@@ -165,10 +155,6 @@ jobs:
           unzip -q ffmpeg.zip -d ffmpeg
           cp ffmpeg/*/bin/ffmpeg.exe frontend/src-tauri/binaries/ffmpeg-x86_64-pc-windows-msvc.exe
 
-      - name: Dependências do frontend
-        working-directory: frontend
-        run: npm ci
-
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -179,7 +165,7 @@ jobs:
           releaseBody: |
             Baixe o arquivo do seu sistema em "Assets":
             - **Windows:** `Freddy_..._x64-setup.exe` (ou o `.msi`)
-            - **Linux:** `.rpm` (Fedora), `.deb` (Ubuntu, Mint, Debian) ou `.AppImage` (qualquer distro; precisa de ffmpeg, opus e portaudio instalados)
+            - **Linux:** `.rpm` (Fedora), `.deb` (Ubuntu, Mint, Debian) ou `.AppImage` (qualquer distro; precisa do ffmpeg instalado)
             - **Mac:** `.dmg` (precisa do FFmpeg: `brew install ffmpeg`)
 
             É só abrir: o app liga o Freddy sozinho, sem terminal.

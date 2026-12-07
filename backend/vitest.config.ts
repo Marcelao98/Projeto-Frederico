@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 // A lógica pura (pedido, busca, fila, motor) é a mesma do painel: um código só,
 // lido direto de frontend/src. Ver src/salas/motor.ts.
 const painel = fileURLToPath(new URL("../frontend/src", import.meta.url));
-const contrato = fileURLToPath(new URL("./freddy/salas", import.meta.url));
+const contrato = fileURLToPath(new URL("./src/salas", import.meta.url));
 
 export default defineConfig({
   resolve: { alias: { "@painel": painel, "@contrato": contrato } },

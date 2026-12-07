@@ -14,7 +14,6 @@
 import { mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "./sqlite";
-import { fileURLToPath } from "node:url";
 import { normalizar } from "@painel/comum/texto";
 import { ESQUEMA_DO_CATALOGO, PASTA_ACERVO } from "../config";
 import { lerTabela } from "../dados/csv";
@@ -311,7 +310,7 @@ export function compilar(pasta: string = PASTA_CATALOGO, saida: string | null = 
   return r;
 }
 
-function principal(args: string[]): number {
+export function linhaDeComando(args: string[]): number {
   const soConferir = args.includes("--conferir");
   const i = args.indexOf("--saida");
   const saida = i >= 0 ? args[i + 1] : SAIDA_PADRAO;
@@ -326,5 +325,3 @@ function principal(args: string[]): number {
   console.log(soConferir ? "Catálogo conferido." : `Catálogo compilado em ${saida}.`);
   return 0;
 }
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(principal(process.argv.slice(2)));

@@ -1,6 +1,6 @@
 {
   "name": "freddy-backend",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "description": "O Freddy: o backend do som da mesa (servidor local, fila, catálogo, som e Discord)",
   "license": "GPL-3.0-only",
   "private": true,
@@ -11,7 +11,9 @@
   "scripts": {
     "freddy": "tsx src/principal.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "empacotar": "node ferramentas/empacotar.mjs",
+    "catalogo": "tsx src/catalogo/cli.ts"
   },
   "dependencies": {
     "@discordjs/voice": "^0.19.2",
@@ -23,6 +25,7 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "@types/ws": "^8.5.13",
+    "esbuild": "^0.28.2",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
     "vitest": "^2.1.8"

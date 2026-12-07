@@ -8,7 +8,7 @@ import { defineConfig } from "vite";
 const acervo = fileURLToPath(new URL("../acervo", import.meta.url));
 // Os casos do contrato do Motor (casos_contrato.json), rodados pelos testes
 // do MotorLocal aqui e do Motor do backend lá.
-const contrato = fileURLToPath(new URL("../backend/freddy/salas", import.meta.url));
+const contrato = fileURLToPath(new URL("../backend/src/salas", import.meta.url));
 
 export default defineConfig({
   plugins: [react()],

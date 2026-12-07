@@ -6,9 +6,10 @@
 //! YouTube recusa tocar em página sem uma origem web normal; em localhost ele
 //! toca igual no navegador e no modo de desenvolvimento.
 //!
-//! O backend (Python, empacotado com PyInstaller pelo workflow app.yml) vem
-//! junto como "sidecar" (`freddy-backend`). Se já tem um Freddy respondendo
-//! na porta (freddy.sh, `python -m freddy`), o app só usa ele. O backend
+//! O backend (TypeScript, montado pelo workflow app.yml) vem junto: o
+//! "sidecar" `freddy-backend` é o Node, e o código do Freddy vai nos recursos
+//! do app (`backend/freddy.mjs`, com as bibliotecas e o acervo do lado). Se já
+//! tem um Freddy respondendo na porta (freddy.sh), o app só usa ele. O backend
 //! recebe o pid do app em FREDDY_PAI e desliga sozinho se o app fechar ou
 //! cair; ao sair, o app ainda manda desligar.
 
@@ -16,6 +17,7 @@ use std::net::{SocketAddr, TcpStream};
 use std::sync::Mutex;
 use std::time::Duration;
 
+use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
@@ -23,7 +25,7 @@ use tauri_plugin_shell::ShellExt;
 /// Porta local do painel no app instalado. Fixa: o localStorage (temas,
 /// playlists salvas) é guardado por endereço, então mudar a porta "esquece" tudo.
 const PORTA: u16 = 47_823;
-/// Porta do backend (backend/freddy/config.py, PORTA_PADRAO).
+/// Porta do backend (backend/src/config.ts, PORTA_PADRAO).
 const PORTA_DO_FREDDY: u16 = 47_824;
 
 /// O backend que o app ligou (None se já estava ligado por outro jeito).
@@ -34,8 +36,24 @@ fn freddy_ja_ligado() -> bool {
     TcpStream::connect_timeout(&endereco, Duration::from_millis(400)).is_ok()
 }
 
+/// Onde está o código do Freddy dentro do app instalado.
+fn codigo_do_backend(app: &AppHandle) -> Option<String> {
+    let caminho = app.path().resolve("backend/freddy.mjs", BaseDirectory::Resource).ok()?;
+    if !caminho.exists() {
+        return None;
+    }
+    let texto = caminho.to_string_lossy().into_owned();
+    // No Windows o caminho vem no formato longo (\\?\C:\...), que o Node não
+    // aceita como programa pra rodar.
+    Some(texto.strip_prefix(r"\\?\").map(str::to_owned).unwrap_or(texto))
+}
+
 /// Liga o backend; devolve se conseguiu (aí o painel espera ele acordar).
 fn ligar_backend(app: &AppHandle) -> bool {
+    let Some(codigo) = codigo_do_backend(app) else {
+        eprintln!("Freddy: o código do backend não veio no app");
+        return false;
+    };
     let mut comando = match app.shell().sidecar("freddy-backend") {
         Ok(c) => c,
         Err(e) => {
@@ -53,11 +71,13 @@ fn ligar_backend(app: &AppHandle) -> bool {
             comando = comando.env("PATH", path);
         }
     }
+    // Sem terminal: o que o Freddy escreveria vai pro freddy.log na pasta do mestre.
+    comando = comando.args([codigo.as_str(), "--log", "padrao"]);
     comando = comando.env("FREDDY_PAI", std::process::id().to_string());
     match comando.spawn() {
         Ok((mut saida, filho)) => {
             app.manage(Backend(Mutex::new(Some(filho))));
-            // Empacotado, o backend escreve no freddy.log; aqui só esvazia o cano.
+            // O backend escreve no freddy.log; aqui só esvazia o cano.
             tauri::async_runtime::spawn(async move {
                 while let Some(evento) = saida.recv().await {
                     if let CommandEvent::Terminated(fim) = evento {
@@ -82,10 +102,10 @@ pub fn run() {
         app = app.plugin(tauri_plugin_localhost::Builder::new(PORTA).build());
     }
     app.setup(|app| {
-        // Em desenvolvimento, quem liga o backend é você (freddy.sh / python -m freddy).
+        // Em desenvolvimento, quem liga o backend é você (freddy.sh).
         let ligou = !cfg!(debug_assertions) && !freddy_ja_ligado() && ligar_backend(app.handle());
-        // ?freddy=ligando: o painel espera o backend acordar (o executável
-        // empacotado leva uns segundos pra abrir) em vez de cair no navegador.
+        // ?freddy=ligando: o painel espera o backend acordar (leva um
+        // instante pra abrir) em vez de cair no navegador.
         let url = if cfg!(debug_assertions) {
             WebviewUrl::App("index.html".into())
         } else {

@@ -16,7 +16,7 @@
     "baseUrl": ".",
     "paths": {
       "@painel/*": ["../frontend/src/*"],
-      "@contrato/*": ["./freddy/salas/*"]
+      "@contrato/*": ["./src/salas/*"]
     }
   },
   "include": ["src", "vitest.config.ts"]

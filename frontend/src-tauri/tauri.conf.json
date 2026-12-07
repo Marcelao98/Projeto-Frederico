@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Freddy",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "identifier": "io.github.marcelao98.freddy",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -36,17 +36,18 @@
       "rpm": {
         "depends": [
           "/usr/bin/ffmpeg",
-          "libopus.so.0()(64bit)",
-          "libportaudio.so.2()(64bit)"
+          "libasound.so.2()(64bit)"
         ]
       },
       "deb": {
         "depends": [
           "ffmpeg",
-          "libopus0",
-          "libportaudio2"
+          "libasound2"
         ]
       }
+    },
+    "resources": {
+      "../../backend/dist/": "backend/"
     }
   }
 }
