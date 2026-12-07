@@ -1,0 +1,30 @@
+/** As peças do Freddy que as rotas usam (o `app.state` de antes). */
+
+import type { YoutubeDados } from "../audio/fontes/youtube";
+import type { CatalogoDoApp } from "../catalogo/servico";
+import type { Config } from "../config";
+import type { Acervo } from "../dados/acervo";
+import type { Playlists } from "../dados/playlists";
+import type { Segredos } from "../dados/segredos";
+import type { Motor, Reprodutor } from "../salas/motor";
+import type { Bot } from "./bot";
+import type { Paineis } from "./paineis";
+
+export interface Estado {
+  config: Config;
+  acervo: Acervo;
+  catalogo: CatalogoDoApp;
+  playlists: Playlists;
+  youtube: YoutubeDados;
+  segredos: Segredos;
+  reprodutor: Reprodutor & { fechar?: () => void };
+  motor: Motor;
+  paineis: Paineis;
+  bot: Bot;
+  /** Abre o link no navegador do sistema; false se não conseguiu. */
+  abrirLink: (url: string) => boolean;
+  /** A versão do yt-dlp em uso (null se não tem). */
+  versaoDoYtdlp: () => string | null;
+}
+
+export const somDe = (estado: Estado) => (estado.config.semSom ? "simulado" : "local");

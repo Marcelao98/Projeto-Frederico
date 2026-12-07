@@ -1,0 +1,103 @@
+/** O catálogo dentro do app (catalogo/servico.ts). */
+
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { calar } from "../registro";
+import { PASTA_CATALOGO, compilar } from "./compilar";
+import { CatalogoDoApp } from "./servico";
+
+let pasta: string;
+let cat: CatalogoDoApp;
+
+beforeAll(() => {
+  calar();
+  pasta = mkdtempSync(join(tmpdir(), "freddy-servico-"));
+  cat = new CatalogoDoApp(PASTA_CATALOGO, join(pasta, "catalogo.db"));
+  cat.preparar();
+});
+afterAll(() => rmSync(pasta, { recursive: true, force: true }));
+
+const musica = (faixaId: string | undefined) => cat.cat!.musicas.get(faixaId!)!;
+
+describe("CatalogoDoApp", () => {
+  it("compila sozinho e fica pronto", () => {
+    expect(cat.erro).toBeNull();
+    expect(cat.pronto).toBe(true);
+    expect(cat.quantas).toBeGreaterThan(5000);
+  });
+
+  it("pedido vira músicas pra fila", () => {
+    const r = cat.buscar("pagode anos 90 pro churrasco");
+    expect(r.entendeu).toBe(true);
+    expect(r.musicas.length).toBeGreaterThan(0);
+    expect(r.musicas.length).toBeLessThanOrEqual(15);
+    for (const m of r.musicas) {
+      expect(m.link.startsWith("https://www.youtube.com/watch?v=")).toBe(true);
+      expect(m.titulo).toContain(" - "); // "Artista - Título"
+      expect(musica(m.faixaId).generos.has("pagode")).toBe(true);
+    }
+  });
+
+  it("pedido pelo nome traz a certa primeiro", () => {
+    expect(cat.buscar("evidências").musicas[0].titulo).toContain("Evidências");
+  });
+
+  it("RPG continua funcionando", () => {
+    const r = cat.buscar("triste e bloodborne");
+    expect(r.musicas.length).toBeGreaterThan(0);
+    expect(r.musicas.every((m) => m.faixaId!.startsWith("bloodborne"))).toBe(true);
+  });
+
+  it("'e depois' divide o pedido", () => {
+    const r = cat.buscar("um pagode e depois um rock internacional", 10);
+    expect(musica(r.musicas[0].faixaId).generos.has("pagode")).toBe(true);
+    expect(musica(r.musicas.at(-1)!.faixaId).generos.has("rock")).toBe(true);
+  });
+
+  it("palavra que não conhece deixa pro resto", () => {
+    expect(cat.buscar("triste zzzxqw")).toEqual({ musicas: [], total: 0, entendeu: false });
+  });
+
+  it("sem CSV não quebra", () => {
+    const fora = new CatalogoDoApp(join(pasta, "nao-existe"), join(pasta, "c.db"));
+    fora.preparar();
+    expect(fora.pronto).toBe(false);
+    expect(fora.erro).toBeTruthy();
+    expect(fora.buscar("pagode").musicas).toEqual([]);
+  });
+
+  it("com a compilação por fora dá no mesmo", async () => {
+    const outra = join(pasta, "outra");
+    const fora = new CatalogoDoApp(PASTA_CATALOGO, join(outra, "catalogo.db"));
+    let chamou = 0;
+    await fora.prepararFora(async (csv, db) => {
+      chamou += 1;
+      return compilar(csv, db).erros;
+    });
+    expect(fora.pronto).toBe(true);
+    expect(fora.quantas).toBe(cat.quantas);
+    expect(chamou).toBe(0); // os mesmos CSV já estavam carregados neste processo: nem compila
+
+    const quebrada = new CatalogoDoApp(PASTA_CATALOGO, join(outra, "catalogo.db"));
+    await quebrada.prepararFora(async () => {
+      throw new Error("o compilador sumiu");
+    });
+    expect(quebrada.pronto).toBe(true); // idem: não precisou do compilador
+  });
+
+  it("as faixas pro modo Acervo têm temas, categorias e link", () => {
+    const faixas = cat.faixasParaAcervo();
+    expect(faixas.length).toBeGreaterThan(9000);
+    const doRpgAntigo = [...cat.cat!.musicas.values()].filter((x) => x.lote === "rpg-legado").map((x) => x.id);
+    expect(doRpgAntigo.length).toBeGreaterThan(500);
+    expect(faixas.some((f) => doRpgAntigo.includes(f.id))).toBe(false); // essas já estão no acervo antigo
+    const elden = faixas.find((f) => f.id === "elden-ring-tsukasa-saitoh-elden-ring-main-theme")!;
+    expect(elden.origem).toEqual({ nome: "Elden Ring", tipo: "jogo" });
+    expect(elden.temas).toContain("anos 2020");
+    expect(elden.categorias).toContain("epico");
+    expect(faixas.some((f) => f.temas.includes("instrumental"))).toBe(true);
+    expect(cat.faixasParaAcervo(new Set([elden.id])).some((f) => f.id === elden.id)).toBe(false);
+  });
+});
