@@ -13,7 +13,10 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "empacotar": "node ferramentas/empacotar.mjs",
-    "catalogo": "tsx src/catalogo/cli.ts"
+    "catalogo": "tsx src/catalogo/cli.ts",
+    "acervo": "tsx ferramentas/acervo.ts",
+    "catalogo-bloco": "tsx ferramentas/catalogo-bloco.ts",
+    "catalogo-ost": "tsx ferramentas/catalogo-ost.ts"
   },
   "dependencies": {
     "@discordjs/voice": "^0.19.2",

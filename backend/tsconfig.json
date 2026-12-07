@@ -19,5 +19,5 @@
       "@contrato/*": ["./src/salas/*"]
     }
   },
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "ferramentas", "vitest.config.ts"]
 }
