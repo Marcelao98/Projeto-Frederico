@@ -18,7 +18,7 @@ nada. Contexto completo: `docs/etapas/banco-fredify-etapa3.md`.
 ## Ver o que falta
 
 ```bash
-cd backend && python3 -m freddy.catalogo.bloco status
+cd backend && npm run -s catalogo-bloco -- status
 ```
 
 Mostra cada bloco: quantas tem, a meta, erros e quem está com a vez.
@@ -28,7 +28,7 @@ Mostra cada bloco: quantas tem, a meta, erros e quem está com a vez.
 1. **Atualizar e escolher:**
    ```bash
    git checkout main && git pull --rebase origin main
-   cd backend && python3 -m freddy.catalogo.bloco status
+   cd backend && npm run -s catalogo-bloco -- status
    ```
    Pegue o primeiro bloco que não está PRONTO e não tem vez recente (ou o que
    o Marcelo mandou). O `bloco-01` (formato antigo) tem prioridade.
@@ -51,7 +51,7 @@ Mostra cada bloco: quantas tem, a meta, erros e quem está com a vez.
 4. **Gerar em lotes de ~50**, anexando ao `bloco-NN.csv` (com a linha de
    cabeçalho se o arquivo for novo). A cada lote:
    ```bash
-   python3 -m freddy.catalogo.bloco conferir ../acervo/catalogo/blocos/bloco-NN.csv   # até 0 erros
+   npm run -s catalogo-bloco -- conferir-lista ../acervo/catalogo/blocos/bloco-NN.csv   # até 0 erros
    touch ../acervo/catalogo/blocos/vez/bloco-NN.txt
    git add ../acervo/catalogo/blocos && git commit -m "Catálogo: bloco-NN +50" && git pull --rebase origin main && git push origin HEAD:main
    ```
@@ -60,7 +60,7 @@ Mostra cada bloco: quantas tem, a meta, erros e quem está com a vez.
    eles; quem chegou primeiro fica com a música, então tire da SUA lista e
    complete com outras):
    ```bash
-   python3 -m freddy.catalogo.bloco conferir ../acervo/catalogo/blocos/bloco-*.csv
+   npm run -s catalogo-bloco -- conferir-lista ../acervo/catalogo/blocos/bloco-*.csv
    ```
    Depois apague a vez e envie:
    ```bash
@@ -85,9 +85,9 @@ Mostra cada bloco: quantas tem, a meta, erros e quem está com a vez.
 
 ```bash
 cd backend
-python3 -m freddy.catalogo.bloco status                                          # 11/11 prontos
-python3 -m freddy.catalogo.bloco conferir ../acervo/catalogo/blocos/bloco-*.csv  # 0 erros
-python3 -m unittest discover -s freddy -t .                                      # OK
+npm run -s catalogo-bloco -- status                                          # 11/11 prontos
+npm run -s catalogo-bloco -- conferir-lista ../acervo/catalogo/blocos/bloco-*.csv  # 0 erros
+npm run typecheck && npm test                                      # OK
 ```
 
 Depois: ler `sugestoes.md` (se houver), atualizar o "Onde paramos" do

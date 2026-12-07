@@ -6,12 +6,12 @@ __pycache__/
 venv/
 **/.claude/settings.local.json
 
-# Staging do acervo (backend/scripts/acervo_extrair_playlist.py)
+# Staging do acervo (npm run acervo -- extrair)
 staging/
 
 # Sons do usuário (futuro): ficam só na máquina de quem roda
 sons/
 
-# Catálogo compilado (python -m freddy.catalogo.compilar): sai dos CSV em acervo/catalogo/
+# Catálogo compilado (npm run catalogo): sai dos CSV em acervo/catalogo/
 acervo/catalogo.db
 acervo/catalogo.tmp

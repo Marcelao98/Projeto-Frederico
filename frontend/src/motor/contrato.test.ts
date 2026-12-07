@@ -1,6 +1,6 @@
 /**
  * Os casos de backend/src/salas/casos_contrato.json, rodados no MotorLocal.
- * O backend roda os mesmos no Motor dele (test_contrato.py): os dois motores
+ * O backend roda os mesmos no motor dele (contrato.test.ts de lá): os dois motores
  * se comportam igual, e o painel não sabe qual está usando.
  */
 

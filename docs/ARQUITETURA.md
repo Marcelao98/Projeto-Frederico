@@ -29,13 +29,13 @@ caixa de som ou na call do Discord, e tudo é controlado por um painel.
 │        │  WebSocket /ws (o motor) + REST (acervo, playlists,│
 │        │  Discord, planilha)                                │
 │        ▼                                                    │
-│ Backend (Python, backend/freddy/, empacotado no app)        │
+│ Backend (TypeScript no Node, backend/src/, vai no app)      │
 │   api/           o Porteiro + rotas por assunto + /ws       │
 │   conversa/      o cérebro do chat                          │
 │   salas/         a fila e os comandos (o motor)             │
 │   audio/         fontes → Mesa → saídas                     │
 │   integracoes/   o bot do Discord                           │
-│   nucleo/        as regras: pedido, busca, vocabulário      │
+│   catalogo/      o banco do Fredify                         │
 │   dados/         acervo, playlists, planilha, token         │
 └─────────────────────────────────────────────────────────────┘
         acervo/  (raiz): musicas.json + vocabulario.json, lidos pelos dois lados
@@ -49,28 +49,24 @@ acervo/                     o acervo oficial (fonte única; painel: alias @acerv
 └── tracklists/
 
 backend/
-├── freddy/
-│   ├── __main__.py         python -m freddy
-│   ├── config.py           porta, pastas, PASTA_ACERVO, origens permitidas
-│   ├── nucleo/             regras puras (sem rede, som ou Discord)
-│   │   ├── texto.py        normalizar, slug, links do YouTube
-│   │   ├── pedido.py       "toca triste e bloodborne", "pula", "volume 30"
-│   │   ├── vocabulario.py  temas → as 27 categorias
-│   │   └── busca.py        busca booleana (e / ou / sem) e o sorteio de 15
+├── src/
+│   ├── principal.ts        a entrada (npm run freddy)
+│   ├── config.ts           porta, pastas, PASTA_ACERVO, origens permitidas
 │   ├── conversa/           o cérebro do chat (hoje: o Discord)
-│   ├── salas/              o motor (comandos da fila) e a fila; o contrato
+│   ├── salas/              o motor do backend e o contrato (casos_contrato.json)
 │   ├── audio/
-│   │   ├── pcm.py          o formato: 20 ms, 48 kHz, estéreo, 16 bits
-│   │   ├── mesa.py         onde o som é montado (o relógio e a cópia)
-│   │   ├── reprodutor*.py  quem manda a Mesa tocar (o de verdade e o falso)
-│   │   ├── fontes/         youtube.py, ytdlp.py (se atualiza), ffmpeg.py, assobio.py
-│   │   └── saidas/         caixa.py, discord.py, muda.py
-│   ├── integracoes/discord/  o bot
-│   ├── dados/              acervo (+ ajustes e aprendidas do mestre), acervo_oficial,
-│   │                       playlists, planilha, segredos, arquivos
-│   └── api/                app.py (monta), porteiro.py, ws.py, rotas/
-├── scripts/                manutenção do acervo: acervo_*.py
-└── freddy_backend.py       o ponto de partida do backend empacotado
+│   │   ├── pcm.ts          o formato: 20 ms, 48 kHz, estéreo, 16 bits
+│   │   ├── mesa.ts         onde o som é montado (o relógio e a cópia)
+│   │   ├── reprodutor*.ts  quem manda a Mesa tocar (o de verdade e o falso)
+│   │   ├── fontes/         youtube.ts, ytdlp.ts (se atualiza), ffmpeg.ts, assobio.ts
+│   │   └── saidas/         caixa.ts, discord.ts, muda.ts
+│   ├── integracoes/discord/  o bot (bot.ts) e a call (voz.ts)
+│   ├── catalogo/           o banco do Fredify: compilar, consulta, servico (+ bloco, importar, ost)
+│   ├── dados/              acervo (+ ajustes e aprendidas do mestre), acervoOficial,
+│   │                       manutencao, playlists, planilha, segredos, arquivos
+│   └── api/                servidor.ts (monta), porteiro.ts, canal.ts (/ws), rotas/
+└── ferramentas/            pelo terminal: acervo.ts, catalogo-bloco.ts, catalogo-ost.ts
+                            e empacotar.mjs (monta o backend que vai no app)
 
 frontend/
 ├── src/
@@ -80,24 +76,29 @@ frontend/
 │   ├── modos/              uma pasta por tela (chat, playlist, acervo, mixer), cada uma com seu .css
 │   ├── componentes/        barra do player, calopsita, janela do Discord...
 │   ├── comum/              tipos, texto, links do YouTube
-│   ├── navegador/          o modo reserva (sem o Freddy): MotorLocal + portas de pedido/busca
+│   ├── navegador/          o MotorLocal, o pedido e a busca: o modo reserva (sem o Freddy)
+│   │                       e também a lógica que o backend usa (alias @painel)
 │   └── estilo/             base.css, temas.css (plumagens), telas-menores.css
 └── src-tauri/              a casca em Rust
 
 docs/                       ARQUITETURA.md (este), discord.md
-scripts/versao.py           a versão nos 8 arquivos de uma vez
+scripts/versao.py           a versão nos 7 arquivos de uma vez
 freddy.sh                   pra desenvolver: backend + app na ordem certa
 ```
 
 ## Regras que seguram isso de pé
 
 - **Comando novo do motor** = `Comandos` (frontend/src/motor/tipos.ts) + o
-  motor do backend (salas/motor.py) + a validação (api/protocolo.py) + um
-  caso em `salas/casos_contrato.json`. O MotorLocal (modo reserva) também,
-  enquanto ele existir.
-- **`nucleo/` não importa nada de rede, som ou Discord.** `conversa/` usa o
-  núcleo e o motor, sem discord.py; `integracoes/discord/` só traduz.
-- **Rota nova** mora em `api/rotas/<assunto>.py` e usa `request.app.state`.
+  `MotorLocal` (frontend/src/navegador/, que o backend também usa) + a
+  validação (api/protocolo.ts) + um caso em `salas/casos_contrato.json`.
+- **A lógica é uma só, e é a do painel:** pedido, busca, fila e motor moram
+  em `frontend/src/navegador/`, `comum/` e `motor/`, sem rede, som ou
+  Discord; o backend lê pelo alias `@painel`. `conversa/` usa isso e o
+  motor, sem discord.js; `integracoes/discord/` só traduz.
+- **Nada pesado no fio do som:** o backend é um processo de um fio só, e o
+  som sai dele (a caixa aguenta 200 ms). Trabalho pesado (compilar o
+  catálogo) vai pra outro processo.
+- **Rota nova** mora em `api/rotas/<assunto>.ts` e recebe as peças do `servidor.ts`.
   O Porteiro já protege.
 - **Dados do mestre** só na pasta dele (`~/.local/share/Freddy`,
   `%APPDATA%\Freddy`), nunca no git. As categorias sempre saem dos temas.
@@ -114,30 +115,33 @@ freddy.sh                   pra desenvolver: backend + app na ordem certa
 | B1 | esta estrutura; o yt-dlp que se atualiza; o painel espera o backend; teste do backend empacotado | ✅ v0.6.0 |
 | B2 | Sala (fila + Mesa + saídas), relógio único e saídas plugáveis, Mesa com camadas, procurar a próxima música antes, fila salva ao fechar, avisos internos (eventos). Pedido completo: `docs/etapas/B2.md` | próxima |
 | C | mic virtual (mais uma saída) | |
-| D | um cérebro só: o chat do painel no backend; tipos do painel gerados do Python | |
+| D | um cérebro só: o chat do painel no backend | |
 | depois | mixer e soundboard (camadas) ou vários mestres (salas) | |
 
 ### Decisões
 
-- **Backend em Python dentro do app** (não reescrever em Rust): as peças
-  difíceis (yt-dlp, a voz do Discord com DAVE) só existem em Python, e quem
-  usa não vê diferença.
-- **Executável único** (PyInstaller `--onefile`) por enquanto: funciona e é
-  testado no GitHub. Trocar pra pasta (abre mais rápido) só se a demora
-  incomodar de verdade; o painel já espera o backend acordar.
-- **yt-dlp atualizado em tempo de uso** (só no app instalado), do GitHub
-  oficial, com SHA-256 conferido e volta pro do app se quebrar.
+- **Backend em TypeScript (dez/2026, v0.8.0):** era Python; virou TypeScript
+  no Node pra ser uma linguagem só com o painel. A lógica de pedido, busca e
+  fila deixou de existir em dobro (o backend usa a do painel) e os testes do
+  contrato rodam o mesmo código dos dois lados.
+- **No app vai o Node inteiro + o backend numa pasta** (`npm run empacotar`
+  → `backend/dist/`: um `freddy.mjs`, as bibliotecas, o acervo). O Node é o
+  sidecar do Tauri; o GitHub liga esse backend de verdade antes de montar o
+  instalador.
+- **yt-dlp: o programa oficial, chamado por fora**, baixado do GitHub
+  oficial com SHA-256 conferido e atualizado uma vez por dia (o novo só
+  entra no próximo ligar).
 - **Mac fica de lado** (Linux e Windows primeiro). Mac Intel não tem backend.
 
 ## O catálogo (o banco do Fredify), desde a 0.7.0
 
 ```
 acervo/catalogo/*.csv  ──compila ao ligar──▶  <pasta do mestre>/catalogo.db
-        (vem com o app)      freddy/catalogo/servico.py (CatalogoDoApp)
+        (vem com o app)      src/catalogo/servico.ts (em outro processo)
                                         │
 pedido ("pagode anos 90 pro churrasco") ▼
-painel (chat) ──POST /catalogo/buscar──▶ consulta.py entende ──▶ músicas {titulo, link, faixaId}
-Discord (conversa/cerebro.py) ─────────▶   (o link é a melhor fonte viva: fontes.csv)
+painel (chat) ──POST /catalogo/buscar──▶ consulta.ts entende ──▶ músicas {titulo, link, faixaId}
+Discord (conversa/cerebro.ts) ─────────▶   (o link é a melhor fonte viva: fontes.csv)
 ```
 
 Ordem de quem responde um pedido de música: **catálogo → acervo antigo

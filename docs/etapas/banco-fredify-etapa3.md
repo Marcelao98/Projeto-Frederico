@@ -15,16 +15,16 @@ lê o relatório e arruma. Ele não quer ficar indo e voltando.
 
 - Vocabulário, esquema SQLite, compilador, consulta, 108 pedidos de ouro, as 607
   de RPG migradas (etapas 1 e 2).
-- `backend/freddy/catalogo/bloco.py`: o formato da lista (`COLUNAS`), o
-  conferidor de lista (`python -m freddy.catalogo.bloco conferir <arquivos>`,
+- `backend/src/catalogo/bloco.ts`: o formato da lista (`COLUNAS`), o
+  conferidor de lista (`npm run -s catalogo-bloco -- conferir-lista <arquivos>`,
   pega ids errados, faltas, < 2 climas e **repetidas entre arquivos**) e as
   escolhas de gravação do MusicBrainz e de vídeo oficial do YouTube.
-- `backend/freddy/catalogo/importar.py`: blocos conferidos → CSV do catálogo
+- `backend/src/catalogo/importar.ts`: blocos conferidos → CSV do catálogo
   (lote `bloco-NN`, ano corrigido pelo MusicBrainz, sem link oficial vai pro
   `pendentes.csv`; idempotente).
-- `backend/scripts/catalogo_bloco.py`: o comando único do PC do Marcelo.
-- Testes: `freddy/catalogo/test_bloco.py` (escolhas + importação de ponta a
-  ponta numa cópia do catálogo) e `test_catalogo.py`.
+- `backend/ferramentas/catalogo-bloco.ts` (`npm run catalogo-bloco`): o comando único do PC do Marcelo.
+- Testes: `src/catalogo/bloco.test.ts` (escolhas + importação de ponta a
+  ponta numa cópia do catálogo) e `catalogo.test.ts`.
 - As regras pra gerar uma lista: `acervo/catalogo/blocos/REGRAS_PARA_GERAR.md`
   (é o texto que vai no pedido de cada subagente).
 
@@ -62,7 +62,7 @@ pega), completar colunas que faltam, tirar repetidas e cortar até a meta
 `acervo/catalogo/blocos/ORQUESTRACAO.md` (pegar a vez, lotes de 50, enviar a
 cada lote) e o texto pronto pra colar em qualquer agente em
 `acervo/catalogo/blocos/PROMPT_AGENTE.md`. O que falta:
-`cd backend && python3 -m freddy.catalogo.bloco status`.
+`cd backend && npm run -s catalogo-bloco -- status`.
 
 Pra cada bloco:
 1. Ler o rascunho (só o bloco da vez, pra economizar) e escrever um conversor
@@ -73,7 +73,7 @@ Pra cada bloco:
    flags) pelo conhecimento da música; seguir `REGRAS_PARA_GERAR.md`.
 3. Cortar/completar até a meta da tabela acima (total ≈ 5.000 com o 01).
 4. Rodar, de `backend/`:
-   `python3 -m freddy.catalogo.bloco conferir ../acervo/catalogo/blocos/bloco-NN.csv`
+   `npm run -s catalogo-bloco -- conferir-lista ../acervo/catalogo/blocos/bloco-NN.csv`
    até "0 erros".
 5. **Gravar e commitar a cada bloco pronto** (não esperar todos).
 
@@ -91,23 +91,23 @@ poucos** (anexar a cada ~50 músicas) pra não perder trabalho.
 
 ```bash
 cd backend
-python3 -m freddy.catalogo.bloco conferir ../acervo/catalogo/blocos/bloco-*.csv   # 0 erros, sem repetidas entre blocos
-python3 -m unittest discover -s freddy -t .                                        # tudo OK
+npm run -s catalogo-bloco -- conferir-lista ../acervo/catalogo/blocos/bloco-*.csv   # 0 erros, sem repetidas entre blocos
+npm run typecheck && npm test                                        # tudo OK
 ```
 
 Depois: commit, `git push -u origin <branch>` e `git push origin HEAD:main`.
 
 ### 3. Passar pro Marcelo o comando único (Fedora)
 
-Ele cola no terminal (o primeiro baixa/atualiza o projeto e instala só o yt-dlp
-num ambiente separado):
+Ele cola no terminal (o primeiro baixa/atualiza o projeto; precisa do Node 22 ou mais novo,
+`sudo dnf install nodejs`, e o yt-dlp o Freddy baixa sozinho):
 
 ```bash
-cd ~ && ( [ -d Projeto-Frederico ] && cd Projeto-Frederico && git checkout main && git pull || git clone https://github.com/Marcelao98/Projeto-Frederico.git ) && cd ~/Projeto-Frederico && python3 -m venv ~/.venv-fredify && ~/.venv-fredify/bin/pip install -q -U yt-dlp && echo PRONTO
+cd ~ && ( [ -d Projeto-Frederico ] && cd Projeto-Frederico && git checkout main && git pull || git clone https://github.com/Marcelao98/Projeto-Frederico.git ) && echo PRONTO
 ```
 
 ```bash
-cd ~/Projeto-Frederico/backend && ~/.venv-fredify/bin/python scripts/catalogo_bloco.py
+cd ~/Projeto-Frederico/backend && npm ci && npm run catalogo-bloco
 ```
 
 Leva ~3 horas pra 5 mil (MusicBrainz e YouTube ao mesmo tempo); se parar, roda

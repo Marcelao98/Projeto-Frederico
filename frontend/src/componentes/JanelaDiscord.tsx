@@ -2,7 +2,7 @@
  * A janela do Discord: colar o token do bot (uma vez), convidar pros
  * servidores, escolher o canal de voz e entrar. O fluxo é o do Kenku FM
  * (token → servidores e canais → entrar); o resto mora no backend
- * (backend/freddy/bot/).
+ * (backend/src/integracoes/discord/).
  */
 
 import { useEffect, useState } from "react";

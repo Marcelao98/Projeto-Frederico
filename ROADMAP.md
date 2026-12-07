@@ -4,53 +4,56 @@ O Freddy é o som da mesa de RPG: você pede a música em português, ele toca
 pro seu Discord (ou pro seu microfone), e o mestre controla tudo por um
 painel com a cara do Frederico, a calopsita de verdade.
 
-Atualizado em 07/11/2026 (v0.6.0).
+Atualizado em 07/12/2026 (v0.8.0).
 
 ## Onde estamos
 
 | Peça | Situação |
 |---|---|
-| **Cérebro musical** (entender pedidos, buscar no acervo, fila, aprender faixa nova) | ✅ pronto (`backend/freddy/nucleo/`) |
+| **Cérebro musical** (entender pedidos, buscar no acervo, fila, aprender faixa nova) | ✅ pronto (`frontend/src/navegador/`, usado também pelo backend) |
 | **Acervo** (560 faixas, 8 franquias, 27 climas; o Subahibi saiu em 08/11) | ✅ pronto, curadoria contínua |
 | **Painel** (Chat, Playlist, Acervo, 5 plumagens) | ✅ pronto; toca pelo Freddy ou sozinho pelo YouTube |
 | **App desktop** (Tauri) com instaladores no GitHub (Windows, Linux, Mac) | ✅ pronto (v0.5.x): liga o backend sozinho, sem terminal |
-| **Backend próprio** | ✅ pronto, vai dentro do app |
+| **Backend próprio** (TypeScript no Node desde a v0.8.0) | ✅ pronto, vai dentro do app |
 | **Bot do Discord do Freddy** | ✅ toca na call desde a v0.5.2 (DAVE resolvido) |
 | **Mixer, microfone virtual, soundboard** | ⬜ só planejado (telas "em breve" no painel) |
 
 ## Onde paramos (07/12/2026)
 
-- 🟡 **O backend está virando TypeScript** (decisão do Marcelo em 07/12/2026: o
-  projeto inteiro numa linguagem só). Branch `claude/backend-ts`, ainda **sem
-  push**. O Python continua sendo o que vai no app; o novo mora em
-  `backend/src/` e liga com `./freddy.sh --ts`.
-  - ✅ **Etapa 1:** servidor (Porteiro, rotas, `/ws`), acervo, playlists,
-    planilha, catálogo (compilador, consulta, serviço) e o chat. O motor, a
-    fila, o pedido e a busca viraram o MESMO código do painel (acabou a
-    "porta fiel"). Comparado com o Python lado a lado: banco compilado, 128
-    buscas, as faixas e a planilha saem idênticos.
-  - ✅ **Etapa 2:** som (Mesa, FFmpeg, assobio, caixa de som) e o yt-dlp
-    oficial chamado por fora, que se baixa e se atualiza sozinho. Achado no
-    caminho: **vídeo com anúncio falhava** ("o YouTube recusou o áudio") porque
-    o YouTube só libera o áudio depois de uns segundos; o backend novo espera.
-    O Python ainda tem esse defeito.
-  - ✅ **Etapa 3:** bot do Discord (discord.js, com DAVE).
-  - 252 testes no backend novo; o GitHub passa a rodar junto com os outros.
-  - **Falta o Marcelo testar (só dá no PC dele):** (1) ouvir música na caixa
-    de som com `./freddy.sh --ts` (testei o som inteiro sem caixa, e a caixa só
-    em silêncio); (2) o bot numa call de verdade: conectar, entrar, tocar, o
-    assobio 🐦 e o "Diagnóstico" (ver se `dave.pronta` fica verdadeiro).
-  - **Etapa 4, depois desse teste:** o app passar a ligar o backend novo
-    (o Node como sidecar no lugar do PyInstaller: `lib.rs`, `app.yml`, FFmpeg
-    do Windows), portar os scripts de manutenção (`backend/scripts/`,
-    `catalogo/bloco|importar|ost`), mover `esquema.sql` e
-    `casos_contrato.json` pra fora de `backend/freddy/`, apagar o Python e
-    arrumar `AGENTS.md`/`ARQUITETURA.md`. Ideia pra depois: mover o que o
-    painel e o backend dividem pra uma pasta só na raiz.
-  - Tem uma correção do yt-dlp do Python (não trocar o arquivo em uso) feita
-    em 06/12 e **ainda sem commit** no PC do Marcelo
-    (`backend/freddy/audio/fontes/ytdlp.py` e o teste); o backend novo já
-    nasce com ela.
+- ✅ **O backend virou TypeScript e o Python foi apagado** (decisão do Marcelo
+  em 07/12/2026: o projeto inteiro numa linguagem só). Versão **0.8.0**,
+  branch `claude/backend-ts`. O que mudou:
+  - **Uma lógica só:** o motor, a fila, o pedido e a busca são o MESMO
+    código do painel (acabou a "porta fiel" Python × TypeScript). Antes de
+    apagar o Python, os dois foram comparados lado a lado: banco compilado,
+    128 buscas, as faixas, a planilha e a importação dos blocos e das
+    trilhas saem idênticos.
+  - **Som:** Mesa, FFmpeg, assobio, caixa de som e o yt-dlp oficial chamado
+    por fora, que se baixa e se atualiza sozinho. Achado no caminho: **vídeo
+    com anúncio falhava** ("o YouTube recusou o áudio") porque o YouTube só
+    libera o áudio depois de uns segundos; agora o Freddy espera.
+  - **Discord:** discord.js, com DAVE.
+  - **App:** o sidecar é o Node, com o backend numa pasta do lado
+    (`npm run empacotar`). O instalador não leva mais o Python inteiro; o
+    Linux não pede mais `opus` nem `portaudio`, só o `ffmpeg`.
+  - **Ferramentas:** `npm run acervo`, `catalogo`, `catalogo-bloco` e
+    `catalogo-ost` no lugar dos scripts Python (`backend/ferramentas/`).
+  - 286 testes no backend, rodando no GitHub junto com os do painel.
+- 🟡 **Falta o Marcelo testar (só dá no PC dele)**, de preferência antes de
+  passar a 0.8.0 pros outros mestres:
+  1. ouvir música na caixa de som (`./freddy.sh` ou o app instalado). O som
+     foi testado inteiro sem caixa, e a caixa só em silêncio;
+  2. o bot numa call de verdade: conectar, entrar, tocar, o assobio 🐦 e o
+     "Diagnóstico" (ver se a DAVE fica "pronta");
+  3. o app 0.8.0 instalado (Fedora `.rpm` e Windows) ligando o backend
+     sozinho.
+  Se algo falhar, o Python que funcionava está na v0.7.0 (a Release antiga
+  continua no GitHub).
+- A correção do yt-dlp do Python que o Marcelo fez em 06/12 (não trocar o
+  arquivo em uso) não foi pro git: o backend novo já nasce com ela. A
+  mudança ficou guardada no PC dele (`git stash list`), caso queira ver.
+- Ideia pra depois: mover o que o painel e o backend dividem
+  (`frontend/src/navegador/`, `comum/`, `motor/`) pra uma pasta só na raiz.
 
 ### Antes (20/11/2026)
 
@@ -73,7 +76,7 @@ Atualizado em 07/11/2026 (v0.6.0).
     47 ocasiões com perfil (17 de RPG), 24 temas de letra, 18 instrumentos, 14
     cenários, ~750 gírias/expressões e o de-para das tags do acervo.
   - *Banco de pé* (etapa 2): esquema SQLite + FTS5 (`backend/freddy/catalogo/`),
-    compilador com as regras (`python -m freddy.catalogo.compilar`), as 607 (hoje 560) de
+    compilador com as regras (`npm run catalogo`), as 607 (hoje 560) de
     RPG migradas (40 "não classificado" ficam marcadas pra revisar), consulta
     protótipo que entende gíria, ocasião por perfil, época, "sem", "ou" e
     "e depois", e 108 pedidos de ouro rodando nos testes (75 conferem
@@ -88,7 +91,7 @@ Atualizado em 07/11/2026 (v0.6.0).
   - **O que falta dela:** (1) 338 sem vídeo nenhum em `blocos/pendentes.csv` (quase
     tudo título em português de clássica, forró e marchinha antiga: arrumar o título ou
     tirar); (2) o MusicBrainz conferiu ~2.400 das 5.460 (o resto: rodar de novo
-    `python scripts/catalogo_bloco.py --so-conferir`, continua de onde parou, e depois
+    `npm run catalogo-bloco -- --so-conferir`, continua de onde parou, e depois
     `--so-importar`); (3) o Marcelo ouvir 50 sorteadas; (4) energia/animação ainda são
     palpite de IA fora do bloco 01 (ideia: medir no áudio ou usar dataset real).
   - Na nuvem do Claude isso roda no ambiente **"Projeto-Frederico"** (libera
@@ -150,7 +153,7 @@ Atualizado em 07/11/2026 (v0.6.0).
   divididas entre agentes (qualquer um: Claude, Codex…) pelo protocolo de
   `acervo/catalogo/blocos/ORQUESTRACAO.md`; texto pra colar no agente em
   `acervo/catalogo/blocos/PROMPT_AGENTE.md`; o que falta:
-  `python3 -m freddy.catalogo.bloco status`; (2) conferir tudo junto
+  `npm run -s catalogo-bloco -- status`; (2) conferir tudo junto
   e enviar pro `main`; (3) passar pro Marcelo os 2 comandos do guia; (4) ler o
   `relatorio.md` que o script gera e arrumar. Depois: etapa 4.
 
@@ -161,10 +164,9 @@ Atualizado em 07/11/2026 (v0.6.0).
 - **App instalado:** só quando sai versão nova. O GitHub compila
   (`.github/workflows/app.yml`) e publica em Releases. Ninguém compila no PC.
 - **Backend + app na ordem certa:** `./freddy.sh` (`--sem-som` finge que toca).
-- **Testes:** `cd frontend && npm test`, `cd backend && python -m unittest
-  discover -s freddy -t .` e `python3 scripts/versao.py
-  --conferir` (o GitHub roda tudo antes de cada build, mais o ponta a ponta).
-- **Versão nova:** `python3 scripts/versao.py 0.5.6`, commit e push.
+- **Testes:** `cd frontend && npm test`, `cd backend && npm run typecheck &&
+  npm test` e `python3 scripts/versao.py --conferir` (o GitHub roda tudo antes de cada build, mais o ponta a ponta).
+- **Versão nova:** `python3 scripts/versao.py 0.8.1`, commit e push.
 
 ## Fases
 

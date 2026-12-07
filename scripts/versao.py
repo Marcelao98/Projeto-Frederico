@@ -1,15 +1,13 @@
 """A versão do Freddy, num comando só.
 
-Ela aparece em 8 arquivos (o app, o instalador, o Rust, o npm e os dois
-backends: o Python e o TypeScript que está entrando no lugar dele).
-Esquecer um deles quebra a Release ou mostra versão errada. Então:
+Ela aparece em 7 arquivos (o app, o instalador, o Rust e o npm do painel e
+do backend). Esquecer um deles quebra a Release ou mostra versão errada. Então:
 
     python3 scripts/versao.py            mostra a versão de cada arquivo
     python3 scripts/versao.py 0.5.5      muda todos pra 0.5.5
     python3 scripts/versao.py --conferir sai com erro se algum estiver diferente
 
-O teste backend/freddy/test_versao.py roda o --conferir no GitHub, antes de
-compilar.
+O GitHub roda o --conferir antes de compilar (.github/workflows/app.yml).
 """
 
 from __future__ import annotations
@@ -76,7 +74,6 @@ ARQUIVOS = {
     "frontend/src-tauri/Cargo.lock": _regex("frontend/src-tauri/Cargo.lock", r'(name = "freddy"\nversion = ")([^"]+)(")'),
     "backend/package.json": _json("backend/package.json", [["version"]]),
     "backend/package-lock.json": _json("backend/package-lock.json", [["version"], ["packages", "", "version"]]),
-    "backend/freddy/__init__.py": _regex("backend/freddy/__init__.py", r'^(VERSAO = ")([^"]+)(")'),
 }
 
 

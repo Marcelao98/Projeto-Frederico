@@ -4,7 +4,7 @@
  * LibreOffice/Excel e manda de volta (com resumo antes de aplicar).
  *
  * Gravar precisa do Freddy: as mudanças vão pro ajustes.json do mestre (ver
- * backend/freddy/dados/acervo.py). Sem ele, dá pra ver, não pra salvar.
+ * backend/src/dados/acervo.ts). Sem ele, dá pra ver, não pra salvar.
  */
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";

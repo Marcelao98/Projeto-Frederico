@@ -1,9 +1,8 @@
 /**
  * Pedidos em linguagem natural: "toca triste e bloodborne", "pula", "volume 30".
  *
- * Porta fiel de `interpretar_pedido` (backend/freddy/nucleo/pedido.py), com
- * as mesmas regras e a mesma ordem de checagem: quem muda uma, muda a outra.
- * Os testes de pedido.test.ts são os de backend/freddy/nucleo/test_pedido.py traduzidos.
+ * É o interpretador do Freddy inteiro: o backend (backend/src/) usa este
+ * arquivo pelo alias @painel, então a regra mora só aqui.
  * Sem LLM: é só regex, previsível e instantâneo.
  */
 

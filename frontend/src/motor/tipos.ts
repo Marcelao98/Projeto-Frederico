@@ -2,9 +2,9 @@
  * O contrato do motor de som: o que o painel pode pedir e o que ele enxerga.
  *
  * Dois motores implementam: o MotorLocal (toca no navegador, via YouTube) e
- * o MotorRemoto (fala com o backend Python, `python -m freddy`, por
- * WebSocket). As telas não sabem qual é. O backend tem a porta fiel deste
- * contrato em backend/src/salas/; os casos de casos_contrato.json rodam
+ * o MotorRemoto (fala com o backend, backend/src/, por
+ * WebSocket). As telas não sabem qual é. O motor do backend
+ * (backend/src/salas/motor.ts) é o MotorLocal com o reprodutor de lá; os casos de casos_contrato.json rodam
  * nos dois lados. Mixer, soundboard e afins entram acrescentando comandos
  * em `Comandos` e campos em `EstadoMotor`.
  */
@@ -38,9 +38,9 @@ export type Onde = "fim" | "proxima" | "agora";
 
 /**
  * Cada comando: os argumentos e o que ele devolve. Pra criar um comando
- * novo (ex.: "mixer.volume_camada"), acrescente aqui e implemente nos DOIS
- * motores (motorLocal.ts e backend/src/salas/motor.py, mais a validação
- * em backend/freddy/api/protocolo.py) e um caso em casos_contrato.json.
+ * novo (ex.: "mixer.volume_camada"), acrescente aqui e implemente no
+ * motorLocal.ts (o backend usa o mesmo), ponha a validação em
+ * backend/src/api/protocolo.ts e um caso em casos_contrato.json.
  */
 export interface Comandos {
   adicionar: {

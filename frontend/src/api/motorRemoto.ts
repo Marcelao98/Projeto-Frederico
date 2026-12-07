@@ -1,11 +1,11 @@
 /**
- * Motor que mora no backend do Freddy (python -m freddy): fala por WebSocket.
+ * Motor que mora no backend do Freddy (backend/src/): fala por WebSocket.
  *
  * Mesmo contrato do MotorLocal: as telas não sabem a diferença. A fila, o
  * som e o relógio estão no backend; aqui fica só o último estado que ele
  * mandou. Se a conexão cai, avisa ("reconectando") e tenta de novo sozinho:
  * não troca escondido pro MotorLocal, senão a fila sumiria ou o som sairia
- * dobrado. Protocolo em backend/freddy/api/protocolo.py.
+ * dobrado. Protocolo em backend/src/api/protocolo.ts.
  */
 
 import { VOLUME_PADRAO } from "../navegador/pedido";

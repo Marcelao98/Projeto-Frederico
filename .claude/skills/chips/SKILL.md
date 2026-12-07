@@ -13,16 +13,17 @@ pipeline; não misturar franquias no mesmo staging. `staging/` está no
 ## 1. Extrair
 
 ```
-python scripts/acervo_extrair_playlist.py "<url da playlist>" \
+npm run acervo -- extrair "<url da playlist>" \
     --origem-nome "Hollow Knight" --origem-tipo jogo \
     --saida staging/hollow_knight.json
 ```
 
-- Aceita URL de playlist ou de vídeo com `&list=`. Precisa do `yt_dlp`
-  (`python -m yt_dlp --version`; o executável `yt-dlp` pode não estar no PATH).
-- Antes, confira que a playlist é a certa:
-  `python -m yt_dlp --flat-playlist --print "%(playlist_title)s" -I 1 "<url>"`.
-- O script limpa o título do YouTube ("<Jogo> OST - ", "01 ", "【Audio】",
+- Na primeira vez, `npm ci` (precisa do Node 22 ou mais novo).
+- Aceita URL de playlist ou de vídeo com `&list=`. O yt-dlp é o do Freddy:
+  ele baixa sozinho na pasta do mestre se ainda não tiver.
+- Antes, confira que a playlist é a certa (abrir o link, ou, com o yt-dlp
+  instalado: `yt-dlp --flat-playlist --print "%(playlist_title)s" -I 1 "<url>"`).
+- A ferramenta limpa o título do YouTube ("<Jogo> OST - ", "01 ", "【Audio】",
   "(... Original Soundtrack)") e gera o `id` como `<origem>-<nome>` em slug.
   Confira os nomes no staging; ajuste à mão o que ficou estranho.
 - Toda faixa sai com `"temas": ["não classificado"]`.
@@ -35,7 +36,7 @@ Trocar `["não classificado"]` por **2 a 5 temas** por faixa.
   em uso (com contagem):
 
   ```
-  python -c "import json,collections;d=json.load(open('../acervo/musicas.json',encoding='utf-8'));print(collections.Counter(t for m in d['musicas'] for t in m['temas']).most_common())"
+  node -e "const c={};for(const m of require('../acervo/musicas.json').musicas)for(const t of m.temas)c[t]=(c[t]||0)+1;console.log(Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([t,n])=>t+' '+n).join('\n'))"
   ```
 
   As categorias de busca (`triste`, `chefe`, `masmorra`...) saem dos temas
@@ -59,8 +60,8 @@ Trocar `["não classificado"]` por **2 a 5 temas** por faixa.
 ## 3. Mesclar
 
 ```
-python scripts/acervo_mesclar.py staging/<franquia>.json --dry-run
-python scripts/acervo_mesclar.py staging/<franquia>.json
+npm run acervo -- mesclar staging/<franquia>.json --dry-run
+npm run acervo -- mesclar staging/<franquia>.json
 ```
 
 - O dry-run mostra quantas entram, quais são duplicadas e quais ficaram
@@ -68,22 +69,22 @@ python scripts/acervo_mesclar.py staging/<franquia>.json
 - Duplicada = mesmo vídeo, mesmo `id`, ou mesmo nome na mesma origem (a
   faixa pode já estar no dataset com outro upload). Essas são puladas.
 - As `categorias` das faixas novas são preenchidas pelo vocabulário. Se
-  mexer no `vocabulario.json` depois, rodar `python scripts/acervo_categorizar.py`.
+  mexer no `vocabulario.json` depois, rodar `npm run acervo -- categorizar`.
 
 ## Reclassificar faixas "não classificado" que já estão no dataset
 
 Não precisa do pipeline: editar o `temas` da faixa direto no
 `musicas.json` (achar pelo `id` ou `nome`), com as mesmas regras do passo 2
 (reusar vocabulário, sem fonte não chuta). Depois rodar
-`python scripts/acervo_categorizar.py` pra atualizar as categorias.
+`npm run acervo -- categorizar` pra atualizar as categorias.
 
 ## 4. Testar e commitar
 
 ```
-python -m unittest discover -s freddy -t .
+npm run typecheck && npm test
 ```
 
-Commitar só o `musicas.json` (e os scripts, se mudaram). Antes, `git status`
+Commitar só o `musicas.json` (e as ferramentas, se mudaram). Antes, `git status`
 pra confirmar que `.env` e `credentials.json` não estão staged. O Freddy
 relê o acervo sozinho; no painel, é só recarregar (F5).
 

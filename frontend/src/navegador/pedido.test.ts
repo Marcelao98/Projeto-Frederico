@@ -1,4 +1,4 @@
-// Os testes de pedido do backend (backend/freddy/nucleo/test_pedido.py), traduzidos.
+// Os testes do interpretador de pedidos (nasceram no backend Python e foram traduzidos).
 import { describe, expect, it } from "vitest";
 import { PASSO_VOLUME, interpretarPedido } from "./pedido";
 

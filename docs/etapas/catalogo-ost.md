@@ -20,12 +20,12 @@ Nome e link vêm da **playlist do YouTube** (o script extrai). A IA só
 
 ## O comando (de `backend/`)
 ```bash
-python scripts/catalogo_ost.py status              # o que falta e o total (meta 5000)
-python scripts/catalogo_ost.py extrair             # todas que faltam (ou: extrair id1 id2)
-python scripts/catalogo_ost.py mostrar <id>        # lista enxuta pra classificar
-python scripts/catalogo_ost.py marcar <id> arq.txt [--resto-fora]
-python scripts/catalogo_ost.py importar            # catálogo + compila + pedidos de ouro
-python scripts/catalogo_ost.py links               # confere se os vídeos estão no ar (todas as 10 mil)
+npm run catalogo-ost -- status              # o que falta e o total (meta 5000)
+npm run catalogo-ost -- extrair             # todas que faltam (ou: extrair id1 id2)
+npm run catalogo-ost -- mostrar <id>        # lista enxuta pra classificar
+npm run catalogo-ost -- marcar <id> arq.txt [--resto-fora]
+npm run catalogo-ost -- importar            # catálogo + compila + pedidos de ouro
+npm run catalogo-ost -- links               # confere se os vídeos estão no ar (todas as 10 mil)
 ```
 Playlist errada? Ponha o link certo (playlist ou `…/@canal/videos`) na
 coluna `playlist` do `obras.csv` e rode `extrair <id>` de novo.

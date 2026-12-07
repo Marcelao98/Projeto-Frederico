@@ -122,7 +122,7 @@ src/
 ├── motor/      o contrato do motor (o mesmo pros dois motores)
 │   ├── tipos.ts         Motor, EstadoMotor, Comandos, EventoMotor
 │   ├── contexto.tsx     hooks do React (useMotor, useEstadoDoMotor, useConexao...)
-│   └── contratoCasos.ts roda os casos de backend/freddy/salas/casos_contrato.json
+│   └── contratoCasos.ts roda os casos de backend/src/salas/casos_contrato.json
 ├── estado/     o que a tela guarda: acervo, playlists, temas, preferências
 ├── modos/      uma pasta por modo (cada uma com seu .css) + registro.tsx (a lista)
 │   ├── chat/       ModoChat + conversa.ts (texto → comando → resposta),
@@ -133,24 +133,26 @@ src/
 │   └── mixer/      ModoEmBreve
 ├── componentes/ barra do player, cartão de música, ícones, a calopsita, JanelaDiscord
 ├── comum/      tipos (Faixa, Musica), texto, links do YouTube
-├── navegador/  o modo reserva, sem o Freddy (congelado: função nova é só pelo Freddy)
+├── navegador/  o motor, a fila, o pedido e a busca: o modo reserva (sem o Freddy,
+│               congelado: função nova é só pelo Freddy) e a lógica que o backend usa
 │   ├── motorLocal.ts, fila.ts, reprodutor*.ts   tocar pelo player do YouTube
-│   └── pedido.ts, busca.ts                      portas fiéis de backend/freddy/nucleo/
+│   └── pedido.ts, busca.ts                      as regras de pedido e de busca (o backend lê daqui)
 └── estilo/     base.css (comum), temas.css (plumagens), telas-menores.css (por último)
 ```
 
 **O mesmo acervo do backend.** O painel importa `acervo/*.json` (na raiz do
 repositório) direto, pelo alias `@acervo` no `vite.config.ts`, sem cópia.
 Com o Freddy ligado, o acervo vem dele (`GET /acervo`), com os ajustes e as
-faixas que a mesa ensinou. A busca e o interpretador de pedidos do modo
-navegador são portas fiéis de `backend/freddy/nucleo/`: **mudou uma regra
-num, muda no outro.**
+faixas que a mesa ensinou. A busca, o interpretador de pedidos, a fila e o `MotorLocal` do modo
+navegador são **os mesmos que o backend usa** (ele lê estes arquivos pelo
+alias `@painel`): regra de pedido, busca ou fila muda só aqui, e os testes
+do backend (`cd backend && npm test`) cobram junto.
 
 **O contrato `Motor`** (`motor/tipos.ts`) é a costura com o backend. As telas
 só chamam `motor.executar({ tipo: "pular" })` e leem `useEstadoDoMotor()`.
 O `main.tsx` escolhe o `MotorRemoto` (o Freddy) ou o `MotorLocal` (o
-navegador). Os casos de `backend/freddy/salas/casos_contrato.json` rodam no
-`MotorLocal`, no motor do Python e, no GitHub, no `MotorRemoto` falando com o
+navegador). Os casos de `backend/src/salas/casos_contrato.json` rodam no
+`MotorLocal`, no motor do backend e, no GitHub, no `MotorRemoto` falando com o
 backend de verdade (`contrato.remoto.test.ts`): os três se comportam igual.
 
 ## Como crescer
@@ -158,12 +160,12 @@ backend de verdade (`contrato.remoto.test.ts`): os três se comportam igual.
 - **Modo novo** (mixer, soundboard, cenas): cria `src/modos/<nome>/` (com o
   `.css` dele, importado pelo componente), põe uma entrada em `modos/registro.tsx`. Navegação e atalho Alt+N saem sozinhos.
 - **Comando novo** (ex.: volume por camada): acrescenta em `Comandos` no
-  `motor/tipos.ts`, implementa no `MotorLocal` e no motor do backend
-  (`backend/freddy/salas/motor.py` + validação em `api/protocolo.py`), e
+  `motor/tipos.ts`, implementa no `MotorLocal` (o backend usa o mesmo), põe a validação em
+  `backend/src/api/protocolo.ts`, e
   põe um caso em `casos_contrato.json`. O TypeScript cobra os argumentos e o
   retorno em quem chama.
 - **Fonte nova** (arquivo local, Freesound) e **saída nova** (mic virtual):
-  é no backend (`backend/freddy/audio/fontes/` e `saidas/`).
+  é no backend (`backend/src/audio/fontes/` e `saidas/`).
 
 ## Limites de hoje
 

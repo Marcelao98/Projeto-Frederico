@@ -5,9 +5,9 @@ fonte; o `catalogo.db` (SQLite + FTS5) sai deles e não vai pro git:
 
 ```bash
 cd backend
-python -m freddy.catalogo.compilar --conferir   # só confere as regras
-python -m freddy.catalogo.compilar              # gera acervo/catalogo.db
-python -m unittest freddy.catalogo.test_catalogo   # regras + pedidos de ouro
+npm run catalogo -- --conferir   # só confere as regras
+npm run catalogo              # gera acervo/catalogo.db
+npx vitest run src/catalogo/catalogo.test.ts   # regras + pedidos de ouro
 ```
 Separador `;`, listas dentro de um campo com `|`, UTF-8, com acento (o
 compilador tira acento e caixa na hora de buscar).
@@ -25,8 +25,8 @@ compilador tira acento e caixa na hora de buscar).
 | `fontes.csv` | FONTE | onde tocar; `oficial`/`viva` conferidos na etapa 3 |
 | `pedidos_de_ouro.csv` | (teste) | frases reais: o que tem que entender e o que tem que (e não pode) aparecer |
 
-As 560 faixas de RPG vêm do `musicas.json` pelo `backend/scripts/catalogo_migrar_rpg.py`
-(roda de novo sem problema; ele reescreve os CSV de música). Até a etapa 4 o app
+As 560 faixas de RPG vieram do `musicas.json` numa migração única (o script,
+`catalogo_migrar_rpg.py`, ficou no histórico do git, junto do backend Python antigo). Até a etapa 4 o app
 continua usando o `musicas.json`.
 
 **Regras** (o compilador barra): ids e referências válidos, toda ocasião com

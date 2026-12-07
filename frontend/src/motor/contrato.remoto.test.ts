@@ -4,7 +4,7 @@
  * que os testes de cada lado sozinhos não pegam.
  *
  * Só roda com o Freddy ligado em modo de teste e FREDDY_E2E definido:
- *   (cd backend && python -m freddy --teste --porta 47899) &
+ *   (cd backend && npx tsx src/principal.ts --teste --porta 47899) &
  *   FREDDY_E2E=127.0.0.1:47899 npm test
  * O GitHub faz isso no app.yml. Casos que mexem no reprodutor ficam de fora.
  */

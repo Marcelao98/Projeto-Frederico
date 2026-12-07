@@ -31,7 +31,7 @@ aplicarTema(temaAtual.ler());
 temaAtual.inscrever(() => aplicarTema(temaAtual.ler()));
 
 /**
- * Qual motor: se o Freddy (python -m freddy) está ligado, a fila e o som
+ * Qual motor: se o Freddy (o backend, em backend/) está ligado, a fila e o som
  * moram nele (MotorRemoto). Senão, tudo no navegador (MotorLocal + player do
  * YouTube), como sempre foi. Preferência em dados/freddy.ts (?motor= na URL).
  */

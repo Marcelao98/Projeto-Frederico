@@ -1,7 +1,7 @@
 # Discord: o bot do Freddy
 
 O Freddy toca na call pelo bot dele: um bot só, compartilhado pelos mestres,
-rodando dentro do `python -m freddy` (código em `backend/freddy/integracoes/discord/`).
+rodando dentro do backend do Freddy (código em `backend/src/integracoes/discord/`).
 
 ## Criar o bot (uma vez só)
 
@@ -21,8 +21,8 @@ rodando dentro do `python -m freddy` (código em `backend/freddy/integracoes/dis
 Não precisa ligar nenhum "Privileged Gateway Intent" no portal: mensagem que
 menciona o bot chega com o texto mesmo sem o intent de conteúdo.
 
-No Fedora, o Discord precisa da biblioteca Opus (quase sempre já está
-instalada): `sudo dnf install opus`. No Windows ela vem junto com o discord.py.
+Não precisa instalar mais nada pro Discord: o codificador de áudio (Opus) e a
+criptografia da call (DAVE) vêm dentro do Freddy.
 
 ## Usar
 
@@ -42,21 +42,27 @@ instalada): `sudo dnf install opus`. No Windows ela vem junto com o discord.py.
 ## Como funciona
 
 ```
-Mesa (freddy/audio/mesa.py)  ──read() a cada 20 ms──▶  SaidaDiscord (audio/saidas/discord.py)  ──▶  discord.py (Opus) ──▶ call
+Mesa (src/audio/mesa.ts)  ──um quadro a cada 20 ms──▶  SaidaDiscord (audio/saidas/discord.ts, já em Opus)  ──▶  @discordjs/voice ──▶ call
    │
-   └─ cópia (se "ouvir aqui") ──▶ caixa de som (audio/saidas/caixa.py)
+   └─ cópia (se "ouvir aqui") ──▶ caixa de som (audio/saidas/caixa.ts)
 ```
 
-- `integracoes/discord/bot.py` (`BotDoFreddy`): conecta, lista servidores e canais de voz
+- `integracoes/discord/bot.ts` (`BotDoFreddy`): conecta, lista servidores e canais de voz
   (na ordem do Discord), entra/sai da call, recebe as menções, avisa o
-  painel (`ao_mudar` → mensagem `"discord"` no `/ws`).
-- `audio/saidas/discord.py` (`SaidaDiscord`): o `discord.AudioSource`. O `read()` nunca
-  devolve vazio (silêncio quando nada toca), então o player do discord.py
-  nunca para: trocar de música não mexe no Discord, só na Mesa.
-- `conversa/cerebro.py` (`Conversa`): texto do Discord → comando no mesmo
-  motor do painel → resposta. As regras de pedido são as do núcleo
-  (`nucleo/pedido.py`); playlists, iguais ao chat do painel. Sem discord.py:
-  testado direto em `integracoes/discord/test_bot.py`.
+  painel (`aoMudar` → mensagem `"discord"` no `/ws`). O `discord.js` só é
+  carregado na hora de conectar.
+- `integracoes/discord/voz.ts` (`VozDoDiscord`): a call em si (`@discordjs/voice`,
+  com a criptografia DAVE pelo `@snazzah/davey`), atrás da interface `Voz`:
+  os testes usam uma call de mentira.
+- `audio/saidas/discord.ts` (`SaidaDiscord`): o que o player do Discord lê, um
+  pacote Opus por vez (codificado pelo `opusscript`). Nunca devolve vazio
+  (silêncio quando nada toca), então o player nunca para: trocar de música
+  não mexe no Discord, só na Mesa.
+- `conversa/cerebro.ts` (`Conversa`): texto do Discord → comando no mesmo
+  motor do painel → resposta. As regras de pedido são as do painel
+  (`frontend/src/navegador/pedido.ts`); playlists, iguais ao chat do painel.
+  Sem discord.js: testado direto em `conversa/cerebro.test.ts` e em
+  `integracoes/discord/bot.test.ts`.
 - **Um relógio só:** com o bot numa call, quem puxa a Mesa é o Discord; a
   caixa de som toca uma cópia do que foi pra call. Sem isso a música andaria
   em dobro.
@@ -69,8 +75,8 @@ Mesa (freddy/audio/mesa.py)  ──read() a cada 20 ms──▶  SaidaDiscord (a
 
 O jeito de conectar foi adaptado do [Kenku FM](https://github.com/owlbear-rodeo/kenku-fm)
 (`src/main/broadcast/DiscordBroadcast.ts`, © Owlbear Rodeo, GPL-3.0; o
-Freddy também é GPL-3.0). Como o Kenku é JavaScript (discord.js) e o Freddy é
-Python (discord.py), o que veio foi a lógica, reescrita:
+Freddy também é GPL-3.0). O Freddy usa a mesma biblioteca (discord.js), mas
+o que veio foi a lógica, reescrita pro jeito dele:
 
 - token colado no app, intents mínimos (servidores e estados de voz);
 - ao conectar, a lista de servidores e canais de voz pro app escolher;
@@ -97,16 +103,15 @@ Na janela do Discord do painel:
 
 ## Problemas comuns
 
-- **Bot na call mas ninguém ouve, sem erro nenhum:** era a criptografia de
-  ponta a ponta do Discord (DAVE). A biblioteca `davey` 0.2 mudou e o
-  discord.py 2.7 nunca fica pronto pra cifrar, então o Discord descarta o
-  som calado. Por isso o `requirements.txt` trava `davey<0.2`. O Diagnóstico
-  mostra "DAVE pronta/criptografando".
+- **Bot na call mas ninguém ouve, sem erro nenhum:** olhe o Diagnóstico. Se
+  a criptografia de ponta a ponta do Discord (DAVE) não estiver "pronta /
+  criptografando", o Discord descarta o som calado. Já aconteceu por causa
+  de versão da biblioteca (`@snazzah/davey`, hoje na 0.1.x): antes de subir
+  a versão dela, testar numa call de verdade.
 
 - **"token inválido"**: gere outro em Bot → Reset Token e cole de novo.
 - **"o bot não tem permissão de entrar e falar"**: no Discord, dê ao cargo
   do bot (ou no canal) as permissões Conectar e Falar.
-- **"falta a biblioteca Opus"**: `sudo dnf install opus` (Fedora).
 - **O botão de convite não abre nada no app**: use **Copiar link** e cole no
   navegador.
 - **"Agora estou tocando em outro servidor"**: é uma call por vez; tire o

@@ -26,6 +26,6 @@ Colunas:
 Variedade: todas as décadas relevantes do estilo, homens e mulheres, regiões diferentes, hits e lado B famoso. Não repita música (nem a mesma música de outro artista, a não ser versão muito famosa).
 
 Quando terminar, confira (de dentro de backend/):
-  python3 -m freddy.catalogo.bloco conferir ../acervo/catalogo/blocos/SEU_ARQUIVO.csv
+  npm run -s catalogo-bloco -- conferir-lista ../acervo/catalogo/blocos/SEU_ARQUIVO.csv
 e corrija até dar "0 erros". Se faltar músicas boas, complete até o número pedido.
 Responda no fim só com: o nome do arquivo, quantas músicas e quantas você está menos certo (ano ou título) — sem listar músicas.

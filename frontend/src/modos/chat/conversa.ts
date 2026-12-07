@@ -1,7 +1,7 @@
 /**
  * O "cérebro" do chat: texto da mesa → comando no motor → resposta do Freddy.
  *
- * Mesma ideia do backend (freddy/conversa/): interpretarPedido() decide o
+ * Mesma ideia do backend (backend/src/conversa/): interpretarPedido() decide o
  * que é, o motor faz, e aqui só se monta a resposta. Sem
  * LLM. Não depende de React, então dá pra testar sozinho.
  */

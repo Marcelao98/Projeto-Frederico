@@ -1,5 +1,5 @@
-// Os testes de busca do backend (backend/freddy/nucleo/test_busca.py), traduzidos,
-// mais a checagem do acervo real.
+// Os testes da busca (nasceram no backend Python e foram traduzidos), mais a
+// checagem do acervo real.
 import { describe, expect, it } from "vitest";
 import musicasJson from "@acervo/musicas.json";
 import vocabularioJson from "@acervo/vocabulario.json";

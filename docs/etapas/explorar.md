@@ -1,5 +1,10 @@
 # Etapa: modo Explorar (navegar pelas músicas sem digitar)
 
+> **Nota (dez/2026):** este pedido foi escrito quando o backend era Python. Hoje
+> ele é TypeScript: as pastas e os nomes são os mesmos em `backend/src/`, com
+> `.ts` (ver `AGENTS.md`). A lógica de fila, pedido e busca mora em
+> `frontend/src/navegador/`, e os testes são `cd backend && npm test`.
+
 Pedido do Marcelo (19/11/2026). Vem **depois** das 5 mil instrumentais
 (`catalogo-ost.md`) e **antes** da B2: os botões de cena da B2 nascem daqui.
 

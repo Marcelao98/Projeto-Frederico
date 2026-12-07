@@ -1,50 +1,53 @@
 # Backend do Freddy
 
-Python:
+TypeScript, rodando no Node (22 ou mais novo):
 
-- **`freddy/`**: o Freddy (`python -m freddy`, ou dentro do app instalado).
-  Servidor local (FastAPI + WebSocket) que o painel usa pelo `MotorRemoto`:
-  a fila mora aqui, o som sai daqui (yt-dlp + FFmpeg + caixa de som), e o
-  acervo e as playlists também.
-  Inclui as regras de música (`freddy/nucleo/`) e o bot do Discord
-  (`freddy/integracoes/discord/`, guia em [`docs/discord.md`](../docs/discord.md)).
-- **`scripts/`**: manutenção do acervo (`acervo_*.py`).
+- **`src/`**: o Freddy (`npm run freddy`, ou dentro do app instalado).
+  Servidor local (HTTP + WebSocket, sem framework) que o painel usa pelo
+  `MotorRemoto`: a fila mora aqui, o som sai daqui (yt-dlp + FFmpeg + caixa
+  de som), e o acervo, o catálogo e as playlists também. Inclui o bot do
+  Discord (`src/integracoes/discord/`, guia em [`docs/discord.md`](../docs/discord.md)).
+- **`ferramentas/`**: o que roda pelo terminal: manutenção do acervo e do
+  catálogo, e a montagem do backend que vai dentro do app.
 
 O acervo mora fora daqui, em `acervo/` na raiz: o painel lê os mesmos arquivos.
+As regras de pedido, busca e fila são **o código do painel**
+(`frontend/src/navegador/`, `comum/`, `motor/`), lido daqui pelo alias
+`@painel`: não existe cópia pra manter igual.
 
 ## Usar (sem programar)
 
-Baixe o app nas Releases e abra: ele traz este backend empacotado e liga
-sozinho, sem terminal e sem Python instalado. O log fica em `freddy.log`,
-na pasta do Freddy (abaixo).
+Baixe o app nas Releases e abra: ele traz este backend e liga sozinho, sem
+terminal e sem instalar nada. O log fica em `freddy.log`, na pasta do Freddy
+(abaixo).
 
 ## Ligar pelo código (pra desenvolver)
 
 ### Fedora
 
 ```bash
-sudo dnf install ffmpeg-free portaudio opus python3-pip   # uma vez (quem já tem o ffmpeg do RPM Fusion, pula o ffmpeg-free)
+sudo dnf install nodejs ffmpeg-free   # uma vez (quem já tem o ffmpeg do RPM Fusion, pula o ffmpeg-free)
 ~/Projeto-Frederico/freddy.sh
 ```
 
-O `freddy.sh` (na raiz do repositório) faz tudo na ordem certa: prepara o
-Python na primeira vez (e quando o `requirements.txt` muda), liga o backend,
-espera ele responder e só então abre o app. Ctrl+C desliga tudo.
+O `freddy.sh` (na raiz do repositório) faz tudo na ordem certa: instala as
+dependências na primeira vez (e quando o `package-lock.json` muda), liga o
+backend, espera ele responder e só então abre o app. Ctrl+C desliga tudo.
 `freddy.sh --sem-som` finge que toca.
 
 O `ffmpeg-free` do Fedora basta: o Freddy pede áudio Opus ao YouTube, que
-ele toca sem o RPM Fusion.
+ele toca sem o RPM Fusion. O yt-dlp o Freddy baixa sozinho (do GitHub
+oficial, com SHA-256 conferido).
 
 ### Windows (só pra desenvolver; pra usar, é o app)
 
-Instale o Python 3.12+ (python.org, marcando "Add to PATH") e o FFmpeg
-(`winget install ffmpeg`). Depois, no PowerShell:
+Instale o Node 22+ (nodejs.org) e o FFmpeg (`winget install ffmpeg`).
+Depois, no PowerShell:
 
 ```powershell
 cd backend
-python -m venv .venv; .venv\Scripts\activate
-pip install -r requirements.txt
-python -m freddy
+npm ci
+npm run freddy
 ```
 
 ### Usando
@@ -57,10 +60,10 @@ painel toca pelo navegador como antes; se o Freddy ligar depois, aparece
 entre os dois.
 
 ```
-python -m freddy               toca na caixa de som
-python -m freddy --sem-som     finge que toca (testar o painel sem som nem internet)
-python -m freddy --porta 47900 outra porta (o painel procura na 47824)
-python -m freddy -v            mostra mais coisa no terminal
+npm run freddy                     toca na caixa de som
+npm run freddy -- --sem-som        finge que toca (testar o painel sem som nem internet)
+npm run freddy -- --porta 47900    outra porta (o painel procura na 47824)
+npm run freddy -- -v               mostra mais coisa no terminal
 ```
 
 Playlists e faixas aprendidas ficam em `~/.local/share/Freddy/` (Linux) ou
@@ -69,49 +72,54 @@ Playlists e faixas aprendidas ficam em `~/.local/share/Freddy/` (Linux) ou
 ## Como o Freddy está organizado
 
 ```
-freddy/
-├── __main__.py        python -m freddy
-├── config.py          porta (47824), pastas, PASTA_ACERVO, quem pode conectar
-├── nucleo/            as regras, lógica pura (sem rede, som ou Discord)
-│   ├── texto.py       normalizar, slug, links do YouTube
-│   ├── pedido.py      "toca triste e bloodborne", "pula", "volume 30"
-│   ├── vocabulario.py temas → as 27 categorias
-│   └── busca.py       busca booleana (e / ou / sem) e o sorteio de 15
+src/
+├── principal.ts       a entrada: npm run freddy
+├── config.ts          porta (47824), pastas, PASTA_ACERVO, quem pode conectar
 ├── conversa/
-│   └── cerebro.py     "@Freddy toca…" → o mesmo motor do painel → resposta
+│   └── cerebro.ts     "@Freddy toca…" → o mesmo motor do painel → resposta
 ├── salas/
-│   ├── motor.py       porta fiel do MotorLocal: comandos, estado, eventos
-│   ├── fila.py        a fila
+│   ├── motor.ts       o motor do backend: o MotorLocal do painel, com o reprodutor daqui
 │   └── casos_contrato.json   casos rodados pelos testes dos DOIS lados
 ├── audio/
-│   ├── pcm.py         o formato: 48 kHz, estéreo, 16 bits, quadros de 20 ms (o do Discord)
-│   ├── mesa.py        onde o som é montado (um relógio só: o Discord ou a caixa)
-│   ├── reprodutor_mesa.py   o Reprodutor de verdade; reprodutor_falso.py pros testes
-│   ├── fontes/        youtube.py (yt-dlp), ytdlp.py (se atualiza no app), ffmpeg.py, assobio.py
-│   └── saidas/        caixa.py (sounddevice), discord.py (a call), muda.py
+│   ├── pcm.ts         o formato: 48 kHz, estéreo, 16 bits, quadros de 20 ms (o do Discord)
+│   ├── mesa.ts        onde o som é montado (um relógio só: o Discord ou a caixa)
+│   ├── reprodutorMesa.ts   o Reprodutor de verdade; reprodutorFalso.ts pros testes
+│   ├── fontes/        youtube.ts, ytdlp.ts (o yt-dlp oficial, que se atualiza), ffmpeg.ts, assobio.ts
+│   └── saidas/        caixa.ts (a caixa de som), discord.ts (a call), muda.ts
 ├── integracoes/discord/
-│   └── bot.py         conecta, lista canais, entra na call, ouve "@Freddy"
+│   ├── bot.ts         conecta, lista canais, entra na call, ouve "@Freddy"
+│   └── voz.ts         a call (com a criptografia DAVE), atrás da interface Voz
+├── catalogo/          o banco do Fredify: compilar.ts, consulta.ts, servico.ts;
+│                      bloco.ts, importar.ts e ost.ts enchem os CSV
 ├── dados/
-│   ├── acervo.py      o acervo + ajustes.json + aprendidas.json (do mestre)
-│   ├── acervo_oficial.py   ler/formatar/acrescentar no acervo/musicas.json
-│   ├── planilha.py    o acervo em CSV, ida e volta
-│   ├── playlists.py   playlists.json
-│   ├── segredos.py    o token do bot (discord.json, só o dono lê)
-│   └── arquivos.py    gravar sem corromper
+│   ├── acervo.ts      o acervo + ajustes.json + aprendidas.json (do mestre)
+│   ├── acervoOficial.ts, manutencao.ts   ler/formatar/mexer no acervo/musicas.json
+│   ├── planilha.ts    o acervo em CSV, ida e volta
+│   ├── playlists.ts   playlists.json
+│   ├── segredos.ts    o token do bot (discord.json, só o dono lê)
+│   └── arquivos.ts    gravar sem corromper
 └── api/
-    ├── app.py         monta as peças (app.state) e liga as rotas
-    ├── porteiro.py    só o painel entra
-    ├── ws.py          o canal de tempo real (/ws)
-    ├── protocolo.py   as mensagens do /ws (validadas)
-    ├── paineis.py     os painéis conectados (todos veem a mesma fila)
-    └── rotas/         sistema, acervo, playlists, youtube, discord
+    ├── servidor.ts    monta as peças e liga as rotas
+    ├── porteiro.ts    só o painel entra
+    ├── canal.ts       o canal de tempo real (/ws)
+    ├── protocolo.ts   as mensagens do /ws (validadas)
+    ├── paineis.ts     os painéis conectados (todos veem a mesma fila)
+    └── rotas/         sistema, acervo, catalogo, playlists, youtube, discord
+
+ferramentas/
+├── acervo.ts          npm run acervo -- extrair | mesclar | categorizar | promover
+├── catalogo-bloco.ts  npm run catalogo-bloco: confere os blocos e põe no catálogo
+├── catalogo-ost.ts    npm run catalogo-ost -- status | extrair | mostrar | marcar | importar | links
+└── empacotar.mjs      npm run empacotar: monta o backend que vai dentro do app (dist/)
 ```
 
-**Regras:** `nucleo/` e `salas/` não sabem de rede nem de som (testam com o
-reprodutor falso). `api/` e `integracoes/` só traduzem (HTTP/WebSocket,
-Discord) pro motor e pra `conversa/`. Comando novo no motor = os dois
-motores (Python e TypeScript), a validação em `protocolo.py` e um caso em
-`casos_contrato.json`. O desenho inteiro: [`docs/ARQUITETURA.md`](../docs/ARQUITETURA.md).
+**Regras:** a lógica (pedido, busca, fila, motor) não sabe de rede nem de
+som, e é testada com o reprodutor falso. `api/` e `integracoes/` só traduzem
+(HTTP/WebSocket, Discord) pro motor e pra `conversa/`. Comando novo no motor
+= `Comandos` em `frontend/src/motor/tipos.ts`, o `MotorLocal`, a validação
+em `api/protocolo.ts` e um caso em `casos_contrato.json`. O som sai do mesmo
+fio que atende o painel: nada pesado pode rodar nele (o catálogo é compilado
+em outro processo). O desenho inteiro: [`docs/ARQUITETURA.md`](../docs/ARQUITETURA.md).
 
 ## A API (porta 47824, só neste computador)
 
@@ -120,7 +128,7 @@ motores (Python e TypeScript), a validação em `protocolo.py` e um caso em
 | `GET /saude` | o painel descobre se o Freddy está ligado (e a versão do yt-dlp) |
 | `POST /abrir` | `{url}`: abre no navegador do sistema (só Discord e o GitHub do Freddy) |
 | `GET /diagnostico` | o que está indo pra call (Discord) |
-| `WS /ws` | o motor: comandos, estado, progresso e eventos (ver `api/protocolo.py`) |
+| `WS /ws` | o motor: comandos, estado, progresso e eventos (ver `api/protocolo.ts`) |
 | `GET /acervo` | `{musicas, vocabulario}`: o acervo + os ajustes e as faixas aprendidas |
 | `POST /acervo/faixas` | `{titulo, link, temas}`: ensina faixa nova ("era essa?") |
 | `PATCH /acervo/faixas/{id}` | `{nome?, temas?, comentario?}`: corrige uma faixa (categorias recalculadas) |
@@ -133,19 +141,19 @@ motores (Python e TypeScript), a validação em `protocolo.py` e um caso em
 | `GET /youtube/info?link=` | título e duração de um link |
 | `POST /youtube/buscar` | `{texto}`: busca livre no YouTube |
 
-O servidor só escuta `127.0.0.1`, e o **Porteiro** (`api/porteiro.py`)
+O servidor só escuta `127.0.0.1`, e o **Porteiro** (`api/porteiro.ts`)
 confere todo pedido, HTTP e WebSocket: o endereço tem que ser
 `127.0.0.1:<porta>` ou `localhost:<porta>` (contra "DNS rebinding") e, se
-veio de navegador, a origem tem que ser o painel (`config.py`). Um site
+veio de navegador, a origem tem que ser o painel (`config.ts`). Um site
 qualquer aberto no navegador não consegue mexer no Freddy. Programas locais
 (sem origem, como o `curl`) passam.
 
 ## O acervo
 
 `acervo/` na raiz do repositório (`musicas.json` + `vocabulario.json`) é a
-fonte única: o backend acha por `config.PASTA_ACERVO` e o painel importa os
-mesmos JSON (alias `@acervo` em `frontend/vite.config.ts`). No app
-empacotado, o acervo vai junto do executável. Pra acrescentar uma franquia:
+fonte única: o backend acha por `PASTA_ACERVO` (`config.ts`) e o painel
+importa os mesmos JSON (alias `@acervo` em `frontend/vite.config.ts`). No
+app instalado, o acervo vai junto do backend. Pra acrescentar uma franquia:
 a skill `chips`.
 
 O que o mestre muda fica na pasta dele (quem baixou o app não tem o
@@ -159,8 +167,8 @@ As categorias sempre saem dos temas (`acervo/vocabulario.json`). Pra levar tudo 
 acervo oficial (e os outros mestres ganharem junto na próxima versão):
 
 ```bash
-python scripts/acervo_promover.py --so-mostrar   # ver o que tem
-python scripts/acervo_promover.py                # levar, e revisar o git diff
+npm run acervo -- promover --so-mostrar   # ver o que tem
+npm run acervo -- promover                # levar, e revisar o git diff
 ```
 
 ## Testes
@@ -168,12 +176,13 @@ python scripts/acervo_promover.py                # levar, e revisar o git diff
 Todos os comandos rodam **de dentro de `backend/`**:
 
 ```bash
-python -m unittest discover -s freddy -t .   # tudo (sem internet nem caixa de som)
+npm run typecheck && npm test   # tudo (sem internet nem caixa de som)
 ```
 
 Os testes de áudio geram um tom com o FFmpeg (pulam se ele não estiver
-instalado). O GitHub roda tudo isso e mais um teste de ponta a ponta: o
-`MotorRemoto` do painel falando com `python -m freddy --teste` pela rede.
+instalado). O GitHub roda tudo isso e mais dois: o `MotorRemoto` do painel
+falando com `npm run freddy -- --teste` pela rede, e o backend montado pro
+app (`npm run empacotar`) ligado de verdade.
 
 ## Discord
 

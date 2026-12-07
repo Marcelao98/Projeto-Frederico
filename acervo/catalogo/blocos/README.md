@@ -23,7 +23,7 @@ Blocos: 01 essenciais (de tudo) · 02 MPB e soul BR · 03 samba e pagode ·
 ## O comando (no computador do Marcelo, de dentro de `backend/`)
 
 ```bash
-python scripts/catalogo_bloco.py
+npm run catalogo-bloco
 ```
 
 Confere tudo no MusicBrainz e no YouTube (ao mesmo tempo), põe no catálogo as
@@ -37,4 +37,4 @@ pode parar e rodar de novo que continua. `--so-importar` refaz só o fim;
 `artista;titulo;ano;genero;genero2;feat;idioma;tem_voz;energia;animacao;climas;ocasioes;temas;instrumentos;popularidade;essencial;canta_junto;explicita;ao_vivo;nota`
 
 Ids de `../generos.csv` e `../tags.csv`; listas com `|`. Conferir uma lista:
-`python -m freddy.catalogo.bloco conferir ../acervo/catalogo/blocos/bloco-NN.csv`.
+`npm run -s catalogo-bloco -- conferir-lista ../acervo/catalogo/blocos/bloco-NN.csv`.

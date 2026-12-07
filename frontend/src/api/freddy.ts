@@ -1,5 +1,5 @@
 /**
- * O backend do Freddy (python -m freddy), visto do painel: descobrir se está
+ * O backend do Freddy (backend/src/), visto do painel: descobrir se está
  * ligado e as rotas REST (acervo, playlists, YouTube). O motor em si fala
  * pelo WebSocket, no MotorRemoto.
  */
@@ -57,7 +57,7 @@ export interface EstadoDiscord {
   transmissao?: Transmissao | null;
 }
 
-/** O medidor do som indo pra call (backend/freddy/bot/saida.py). */
+/** O medidor do som indo pra call (backend/src/audio/saidas/discord.ts). */
 export interface Transmissao {
   conectado: boolean;
   tocando: boolean;

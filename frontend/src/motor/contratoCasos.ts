@@ -1,8 +1,8 @@
 /**
  * Roda os casos de backend/src/salas/casos_contrato.json num Motor.
  * Usado por contrato.test.ts (MotorLocal) e contrato.remoto.test.ts
- * (MotorRemoto falando com o backend de verdade). O Python roda os mesmos
- * em backend/src/salas/test_contrato.py.
+ * (MotorRemoto falando com o backend de verdade). O backend roda os mesmos
+ * em backend/src/salas/contrato.test.ts.
  */
 
 import casos from "@contrato/casos_contrato.json";
