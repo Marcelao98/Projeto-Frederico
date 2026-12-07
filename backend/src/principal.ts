@@ -9,7 +9,7 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { ligarServidor, type Pecas } from "./api/servidor";
+import { ligarServidor, youtubeAusente, type Pecas } from "./api/servidor";
 import { ReprodutorFalso } from "./audio/reprodutorFalso";
 import { compilar } from "./catalogo/compilar";
 import { PORTA_PADRAO, criarConfig } from "./config";
@@ -86,7 +86,10 @@ async function principal(): Promise<void> {
   if (/^\d+$/.test(process.env.FREDDY_PAI ?? "")) vigiarOApp(Number(process.env.FREDDY_PAI));
 
   const pecas: Pecas = { config, compilarFora: compilarEmOutroProcesso };
-  if (args.teste) pecas.criarReprodutor = () => new ReprodutorFalso({ agendar: (f) => void setImmediate(f) });
+  if (args.teste) {
+    pecas.criarReprodutor = () => new ReprodutorFalso({ agendar: (f) => void setImmediate(f) });
+    pecas.youtube = youtubeAusente;
+  }
 
   const servidor = await ligarServidor(pecas);
   escrever(`\n  🐦 Freddy ${VERSAO} ligado em http://${config.host}:${servidor.porta}`);

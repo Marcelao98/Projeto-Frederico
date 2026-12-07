@@ -5,13 +5,16 @@
   "license": "GPL-3.0-only",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "freddy": "tsx src/principal.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@echogarden/audio-io": "^0.4.2",
     "ws": "^8.18.0"
   },
   "devDependencies": {

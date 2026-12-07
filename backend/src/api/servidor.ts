@@ -11,8 +11,11 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { WebSocketServer } from "ws";
-import type { YoutubeDados } from "../audio/fontes/youtube";
+import { YoutubeDoYtdlp, resolverYoutube, type YoutubeDados } from "../audio/fontes/youtube";
+import { Ytdlp } from "../audio/fontes/ytdlp";
 import { ReprodutorFalso } from "../audio/reprodutorFalso";
+import { ReprodutorMesa } from "../audio/reprodutorMesa";
+import { abrirSaidaLocal } from "../audio/saidas/caixa";
 import { CatalogoDoApp } from "../catalogo/servico";
 import { PASTA_ACERVO, arquivoAprendidas, arquivoDiscord, arquivoPlaylists, criarConfig, hostsDe, type Config } from "../config";
 import { Conversa } from "../conversa/cerebro";
@@ -20,7 +23,7 @@ import { Acervo } from "../dados/acervo";
 import { Playlists } from "../dados/playlists";
 import { Segredos } from "../dados/segredos";
 import { registro, textoDoErro } from "../registro";
-import { Motor, type Reprodutor } from "../salas/motor";
+import { Motor } from "../salas/motor";
 import { BotAusente, type Bot } from "./bot";
 import { atenderPainel } from "./canal";
 import type { Estado } from "./estado";
@@ -44,6 +47,7 @@ const agendar = (f: () => void) => void setImmediate(f);
 export interface Pecas {
   config?: Config;
   criarReprodutor?: (config: Config) => Estado["reprodutor"];
+  /** Sem isto, o YouTube é o de verdade (yt-dlp, que se baixa e se atualiza sozinho). */
   youtube?: YoutubeDados;
   criarBot?: (estado: Omit<Estado, "bot">, conversa: Conversa) => Bot;
   catalogo?: CatalogoDoApp;
@@ -59,20 +63,13 @@ export interface Servidor {
   fechar(): Promise<void>;
 }
 
-function criarReprodutorPadrao(config: Config): Reprodutor {
-  // O som de verdade (yt-dlp → FFmpeg → Mesa → caixa) ainda não foi portado:
-  // por enquanto o backend novo só finge que toca.
-  if (!config.semSom) log.aviso("O som ainda não funciona no backend novo (TypeScript): fingindo que toca.");
-  return new ReprodutorFalso({ simular: true, agendar });
-}
-
-/** Sem o yt-dlp portado, o YouTube não responde (o chat diz que deu problema). */
-const youtubeAusente: YoutubeDados = {
+/** Pros testes de ponta a ponta: um Freddy que não fala com o YouTube. */
+export const youtubeAusente: YoutubeDados = {
   info: async () => {
-    throw new Error("o YouTube ainda não funciona no backend novo");
+    throw new Error("este Freddy está sem YouTube (modo de teste)");
   },
   buscar: async () => {
-    throw new Error("o YouTube ainda não funciona no backend novo");
+    throw new Error("este Freddy está sem YouTube (modo de teste)");
   },
 };
 
@@ -98,21 +95,26 @@ const METODOS = "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT";
 
 export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
   const config = pecas.config ?? criarConfig();
+  const ytdlp = pecas.youtube ? null : new Ytdlp(config.pasta);
   const semBot: Omit<Estado, "bot"> = (() => {
-    const reprodutor = (pecas.criarReprodutor ?? criarReprodutorPadrao)(config);
+    const reprodutor: Estado["reprodutor"] = pecas.criarReprodutor
+      ? pecas.criarReprodutor(config)
+      : config.semSom || !ytdlp
+        ? new ReprodutorFalso({ simular: true, agendar })
+        : new ReprodutorMesa({ abrirSaida: abrirSaidaLocal, resolver: (link) => resolverYoutube(ytdlp, link), agendar });
     const motor = new Motor(reprodutor);
     return {
       config,
       acervo: new Acervo(arquivoAprendidas(config)),
       playlists: new Playlists(arquivoPlaylists(config)),
-      youtube: pecas.youtube ?? youtubeAusente,
+      youtube: pecas.youtube ?? new YoutubeDoYtdlp(ytdlp!),
       segredos: new Segredos(arquivoDiscord(config)),
       catalogo: pecas.catalogo ?? new CatalogoDoApp(join(PASTA_ACERVO, "catalogo"), join(config.pasta, "catalogo.db")),
       reprodutor,
       motor,
       paineis: new Paineis(motor),
       abrirLink: pecas.abrirLink ?? abrirNoNavegador,
-      versaoDoYtdlp: pecas.versaoDoYtdlp ?? (() => null),
+      versaoDoYtdlp: pecas.versaoDoYtdlp ?? (() => ytdlp?.versao ?? null),
     };
   })();
   const conversa = new Conversa(semBot.motor, semBot.acervo, semBot.playlists, semBot.youtube);
@@ -208,6 +210,8 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
       }
     }),
   );
+  // Escolhe o yt-dlp (ou baixa, se não tem) sem atrasar a subida.
+  const ytdlpLigando = ytdlp?.ligar().catch((e) => log.aviso(`O yt-dlp não ficou pronto: ${textoDoErro(e)}`));
   const botLigando = bot.ligar().catch((e) => log.aviso(`O bot não ligou: ${textoDoErro(e)}`));
 
   return {
@@ -216,9 +220,10 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
     async fechar() {
       await catalogoPronto;
       await botLigando;
+      await ytdlpLigando;
       await bot.desconectar().catch(() => {});
       await estado.motor.executar({ tipo: "parar" }); // para o relógio do motor
-      estado.reprodutor.fechar?.();
+      await estado.reprodutor.fechar?.();
       for (const conexao of ws.clients) conexao.terminate();
       ws.close();
       await new Promise<void>((resolver) => {

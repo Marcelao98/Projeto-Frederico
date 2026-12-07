@@ -17,7 +17,7 @@ export interface Estado {
   playlists: Playlists;
   youtube: YoutubeDados;
   segredos: Segredos;
-  reprodutor: Reprodutor & { fechar?: () => void };
+  reprodutor: Reprodutor & { fechar?: () => void | Promise<void> };
   motor: Motor;
   paineis: Paineis;
   bot: Bot;
