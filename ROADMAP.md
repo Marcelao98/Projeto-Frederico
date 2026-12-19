@@ -178,7 +178,38 @@ Atualizado em 07/12/2026 (v0.8.0).
   e enviar pro `main`; (3) passar pro Marcelo os 2 comandos do guia; (4) ler o
   `relatorio.md` que o script gera e arrumar. Depois: etapa 4.
 
-## Próximos passos (ordem decidida em 09/12/2026)
+## Próximos passos (ordem proposta em 19/12/2026)
+
+Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
+(esperando o "pode ir" do Marcelo). Ele passa na frente da ordem de 09/12, abaixo.
+
+1. **v0.8.1**: commitada em 19/12; falta o teste com som e na call, e publicar.
+2. **v0.9.0**: sem emojis, temas de aves brasileiras, modo Mesa e modo Livre,
+   filtros por cena, várias de uma vez, álbuns e coleções com anotações.
+   - **Entrega 1: Cara nova**
+     - [ ] 1.1 Tirar os emojis do painel, do chat e do Discord
+     - [ ] 1.2 Pôr os seis temas de aves e aposentar as plumagens antigas
+     - [ ] 1.3 Arrumar o seletor de temas e os ícones que entraram no lugar dos emojis
+   - **Entrega 2: Modo Mesa e filtros**
+     - [ ] 2.1 Levar cena, lugar, energia e voz até a tela, com a regra do modo Mesa e do filtro
+     - [ ] 2.2 Ligar Mesa e Livre no chat e no Discord
+     - [ ] 2.3 Fazer a tela de filtros por cena
+   - **Entrega 3: Várias de uma vez**
+     - [ ] 3.1 Aumentar a fila de 50 pra 500 músicas
+     - [ ] 3.2 Marcar várias na lista e mandar pra fila ou playlist
+     - [ ] 3.3 Colar vários links ou uma playlist do YouTube
+   - **Entrega 4: Álbuns, coleções e anotações**
+     - [ ] 4.1 Guardar álbuns e coleções, com cópia de segurança das playlists
+     - [ ] 4.2 Fazer a tela de álbuns e coleções, com envio das músicas marcadas
+     - [ ] 4.3 Pôr anotações por trecho da música
+   - **Entrega 5: Fechar a 0.9.0**
+     - [ ] 5.1 Acertar o que o Marcelo achou nos testes
+     - [ ] 5.2 Atualizar a versão e a documentação
+3. **v0.10.0**: cenas.
+4. **v0.11.0**: soundboard.
+5. **v0.12.0**: camadas.
+
+### A ordem anterior (09/12/2026)
 
 O Freddy é feito pra **substituir o Kenku FM** e, além disso, ser um
 **tocador geral** de música e de qualquer som (não só RPG: áudio de vídeo,
