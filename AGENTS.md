@@ -185,7 +185,7 @@ mesmos em `backend/src/`, com `.ts`. O único Python que sobrou é o
   `src/api/`; o que a tela guarda em `src/estado/`. CSS: `src/estilo/base.css`
   (comum), um `.css` por tela/componente, `telas-menores.css` por último
   (importado no `main.tsx` depois de tudo).
-- **Temas (plumagens):** cores em `frontend/src/estilo/temas.css` (um bloco
+- **Temas (o Frederico e seis aves brasileiras):** cores em `frontend/src/estilo/temas.css` (um bloco
   `[data-tema]` por tema, com `--acento` pra preencher e `--acento-texto`
   pra texto), lista em `frontend/src/estado/temas.ts`. O padrão é
   `frederico`. Arte em `frontend/public/aves/<tema>.png` e

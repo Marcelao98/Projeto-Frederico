@@ -8,5 +8,5 @@ const contrato = fileURLToPath(new URL("./src/salas", import.meta.url));
 
 export default defineConfig({
   resolve: { alias: { "@painel": painel, "@contrato": contrato } },
-  test: { environment: "node", include: ["src/**/*.test.ts"], testTimeout: 30_000 },
+  test: { environment: "node", include: ["src/**/*.test.ts"], testTimeout: 30_000, hookTimeout: 30_000 }, // com o PC cheio, ligar o Freddy de teste passa de 10 s
 });

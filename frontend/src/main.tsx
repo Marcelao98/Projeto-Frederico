@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-// O visual: as cores das plumagens e o básico primeiro; cada tela importa o
+// O visual: as cores dos temas e o básico primeiro; cada tela importa o
 // CSS dela; o das telas menores por último, por cima de tudo.
 import "./estilo/temas.css";
 import "./estilo/base.css";

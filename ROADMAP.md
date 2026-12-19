@@ -188,7 +188,7 @@ Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
    filtros por cena, várias de uma vez, álbuns e coleções com anotações.
    - **Entrega 1: Cara nova**
      - [x] 1.1 Tirar os emojis do painel, do chat e do Discord
-     - [ ] 1.2 Pôr os seis temas de aves e aposentar as plumagens antigas
+     - [x] 1.2 Pôr os seis temas de aves e aposentar as plumagens antigas
      - [ ] 1.3 Arrumar o seletor de temas e os ícones que entraram no lugar dos emojis
    - **Entrega 2: Modo Mesa e filtros**
      - [ ] 2.1 Levar cena, lugar, energia e voz até a tela, com a regra do modo Mesa e do filtro

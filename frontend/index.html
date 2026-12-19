@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
     <script>
-      // Aplica a plumagem salva antes de desenhar, pra não piscar o tema padrão.
+      // Aplica o tema salvo antes de desenhar, pra não piscar o tema padrão.
       try {
         var tema = JSON.parse(localStorage.getItem("freddy.tema") || '"frederico"');
-        if (tema === "albina") tema = "frederico";
+        // As plumagens que saíram: a mesma lista de src/estado/temas.ts (TEMAS_ANTIGOS).
+        var antigos = { albina: "frederico", lutino: "ararajuba", canela: "uirapuru", cinza: "harpia", "cara-branca": "harpia" };
+        tema = antigos[tema] || tema;
         document.documentElement.dataset.tema = tema;
       } catch (e) {}
     </script>

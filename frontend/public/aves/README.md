@@ -1,14 +1,18 @@
-# Ilustrações das plumagens
+# Ilustrações dos temas
 
 Uma imagem por tema, com o nome do tema:
 
-| Arquivo | Plumagem |
+| Arquivo | Ave |
 |---|---|
-| `frederico.png` | Frederico (padrão): cara-branca, asa prateada |
-| `lutino.png` | Lutino |
-| `cinza.png` | Cinza silvestre |
-| `canela.png` | Canela |
-| `cara-branca.png` | Cara-branca |
+| `frederico.png` | Frederico (padrão): calopsita cara-branca, asa prateada |
+| `ararajuba.png` | Ararajuba |
+| `guara.png` | Guará |
+| `arara-azul.png` | Arara-azul |
+| `tucano-toco.png` | Tucano-toco |
+| `uirapuru.png` | Uirapuru |
+| `harpia.png` | Harpia |
+
+Por enquanto só o Frederico tem arte; os outros temas usam a dele.
 
 Opcional: `<tema>-rosto.png`, só a cabeça, pros tamanhos pequenos (logo,
 seletor, avatar do chat). Sem ele, esses lugares usam o corpo inteiro, que

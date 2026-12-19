@@ -78,7 +78,7 @@ frontend/
 │   ├── comum/              tipos, texto, links do YouTube
 │   ├── navegador/          o MotorLocal, o pedido e a busca (o backend roda esse motor)
 │   │                       e também a lógica que o backend usa (alias @painel)
-│   └── estilo/             base.css, temas.css (plumagens), telas-menores.css
+│   └── estilo/             base.css, temas.css (um por ave), telas-menores.css
 └── src-tauri/              a casca em Rust
 
 docs/                       ARQUITETURA.md (este), discord.md

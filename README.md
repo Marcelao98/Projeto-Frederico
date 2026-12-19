@@ -55,7 +55,7 @@ freddy.sh   pra desenvolver: liga o backend e abre o app na ordem certa
 ```
 
 - **Frontend** ([`frontend/README.md`](frontend/README.md)): Chat, Playlist,
-  Acervo e a janela do Discord, com cinco plumagens de calopsita.
+  Acervo e a janela do Discord, com sete temas: o Frederico e seis aves brasileiras.
 - **Backend** ([`backend/README.md`](backend/README.md)): o servidor local
   (`backend/src/`) que o app liga sozinho.
 - **Arquitetura** ([`docs/ARQUITETURA.md`](docs/ARQUITETURA.md)): o desenho,
