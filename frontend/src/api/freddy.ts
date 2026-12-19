@@ -7,14 +7,13 @@
 import type { Faixa, Musica, VocabularioBruto } from "../comum/tipos";
 import { criarArmazem } from "../estado/armazem";
 import type { PlaylistSalva } from "../estado/playlists";
+import pacote from "../../package.json";
 
 export const ENDERECO_PADRAO = "127.0.0.1:47824";
 const PRAZO_DA_SAUDE_MS = 800;
 
-/** auto: usa o Freddy se ele estiver ligado; senão, o navegador. */
-export type PreferenciaDeMotor = "auto" | "navegador" | "freddy";
-export const preferenciaDeMotor = criarArmazem<PreferenciaDeMotor>("auto", "freddy.motor");
-export const enderecoDoFreddy = criarArmazem<string>(ENDERECO_PADRAO, "freddy.endereco");
+/** A versão deste painel: o backend que vem junto no app tem que ser a mesma. */
+export const VERSAO_DO_PAINEL: string = pacote.version;
 
 export interface Saude {
   ok: boolean;
@@ -262,76 +261,35 @@ export class ApiFreddy {
   }
 }
 
-/** O Freddy em uso, se o painel está falando com ele (null = só o navegador). */
+/** O Freddy em uso (null só enquanto o painel abre). */
 export const freddy = criarArmazem<ApiFreddy | null>(null);
 
-/** O bot do Discord (null = ainda não sabe, ou sem Freddy). */
+/** O bot do Discord (null = ainda não sabe). */
 export const discord = criarArmazem<EstadoDiscord | null>(null);
 
-/** ?motor=navegador|freddy|auto na URL ganha da preferência (bom pra testar). */
-export function preferenciaEfetiva(busca = typeof location !== "undefined" ? location.search : ""): PreferenciaDeMotor {
-  const daUrl = new URLSearchParams(busca).get("motor");
-  if (daUrl === "navegador" || daUrl === "local") return "navegador";
-  if (daUrl === "freddy" || daUrl === "auto") return daUrl;
-  return preferenciaDeMotor.ler();
-}
-
-/** Quantas vezes perguntar se o Freddy está ligado ao abrir (ele pode estar acabando de ligar). */
-const TENTATIVAS_AO_ABRIR = 4;
-/** Quando o app acabou de ligar o backend (?freddy=ligando): espera até uns 30 s. */
-const TENTATIVAS_LIGANDO = 50;
-
-/** O app (lib.rs) acabou de ligar o backend e avisou pela URL. */
-export function appLigandoOFreddy(busca = typeof location !== "undefined" ? location.search : ""): boolean {
-  return new URLSearchParams(busca).get("freddy") === "ligando";
-}
-const ESPERA_ENTRE_TENTATIVAS_MS = 600;
+/** O app acabou de ligar o backend: pergunta de pouquinho em pouquinho, pra abrir assim que ele responder. */
+const TENTATIVAS = 600;
+const ESPERA_ENTRE_TENTATIVAS_MS = 50;
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * Qual motor usar: o Freddy (devolve a API) ou o navegador (null).
- * "auto" pergunta ao Freddy se ele está ligado, algumas vezes, porque o app
- * pode abrir junto com ele (uns 3 s no total, só quando ele não responde);
- * "freddy" usa mesmo desligado (o MotorRemoto fica tentando religar).
+ * Espera o Freddy responder (até uns 30 s: o app pode ter acabado de ligar
+ * o backend). Não existe painel sem o Freddy: sem ele, a tela mostra o erro.
  */
-export async function escolherFreddy(
-  preferencia: PreferenciaDeMotor = preferenciaEfetiva(),
-  api: ApiFreddy = new ApiFreddy(enderecoDoFreddy.ler()),
-  tentativas = appLigandoOFreddy() ? TENTATIVAS_LIGANDO : TENTATIVAS_AO_ABRIR,
+export async function esperarFreddy(
+  api: ApiFreddy,
+  tentativas = TENTATIVAS,
   esperaMs = ESPERA_ENTRE_TENTATIVAS_MS,
-): Promise<ApiFreddy | null> {
-  if (preferencia === "navegador") return null;
-  if (preferencia === "freddy") return api;
+): Promise<Saude | null> {
   for (let i = 0; i < tentativas; i++) {
-    if (await api.saude()) return api;
+    const saude = await api.saude();
+    if (saude) return saude;
     if (i < tentativas - 1) await espera(esperaMs);
   }
   return null;
 }
 
-/**
- * Tocando pelo navegador, fica de olho: se o Freddy ligar depois, chama
- * `aoLigar` (uma vez). Devolve a função de parar de olhar.
- */
-export function vigiarFreddy(
-  aoLigar: () => void,
-  api: ApiFreddy = new ApiFreddy(enderecoDoFreddy.ler()),
-  intervaloMs = 5000,
-): () => void {
-  let parado = false;
-  const relogio = setInterval(async () => {
-    if (parado) return;
-    if (await api.saude()) {
-      parado = true;
-      clearInterval(relogio);
-      aoLigar();
-    }
-  }, intervaloMs);
-  return () => {
-    parado = true;
-    clearInterval(relogio);
-  };
+/** O painel e o backend são da mesma versão? (Senão, a tela avisa.) */
+export function versoesBatem(saude: Pick<Saude, "versao">, painel = VERSAO_DO_PAINEL): boolean {
+  return saude.versao === painel;
 }
-
-/** O Freddy ligou depois que o painel abriu pelo navegador (a tela oferece trocar). */
-export const freddyLigouDepois = criarArmazem<boolean>(false);

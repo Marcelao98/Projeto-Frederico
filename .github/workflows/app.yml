@@ -136,7 +136,9 @@ jobs:
           echo
           curl -sf http://127.0.0.1:47899/saude | grep -q '"ok":true'
           curl -sf http://127.0.0.1:47899/acervo | grep -q '"musicas":\[{'
-          # O catálogo compila sozinho ao ligar (uns segundos): espera e faz um pedido de verdade.
+          # O catálogo vem montado no pacote (catalogo.db): não pode montar outro na pasta do mestre.
+          test ! -e "$RUNNER_TEMP/freddy-empacotado/catalogo.db"
+          # E responde um pedido de verdade.
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:47899/catalogo | grep -q '"pronto":true' && break; sleep 1; done
           curl -sf http://127.0.0.1:47899/catalogo
           curl -sf -X POST -H 'Content-Type: application/json' -d '{"texto":"pagode anos 90"}' http://127.0.0.1:47899/catalogo/buscar | grep -q '"faixaId"'
@@ -165,7 +167,7 @@ jobs:
           releaseBody: |
             Baixe o arquivo do seu sistema em "Assets":
             - **Windows:** `Freddy_..._x64-setup.exe` (ou o `.msi`)
-            - **Linux:** `.rpm` (Fedora), `.deb` (Ubuntu, Mint, Debian) ou `.AppImage` (qualquer distro; precisa do ffmpeg instalado)
+            - **Linux:** `.rpm` (Fedora), `.deb` (Ubuntu, Mint, Debian) ou `.AppImage` (outras distros; precisa do ffmpeg instalado). No Fedora use o `.rpm`: o AppImage pode abrir com a tela branca.
             - **Mac:** `.dmg` (precisa do FFmpeg: `brew install ffmpeg`)
 
             É só abrir: o app liga o Freddy sozinho, sem terminal.
@@ -174,3 +176,14 @@ jobs:
           releaseDraft: false
           prerelease: true
           args: ${{ matrix.args }}
+
+      # O pacote montado tem que levar o backend no lugar onde o app procura
+      # (backend/freddy.mjs nos recursos). Na v0.8.0 o .rpm saiu com ele em
+      # _up_/_up_/backend/dist/ e o app instalado abria sem o Freddy.
+      - name: Conferir os pacotes do Linux (o backend vai dentro)
+        if: matrix.plataforma == 'ubuntu-22.04'
+        run: |
+          sudo apt-get install -y rpm
+          rpm -qpl frontend/src-tauri/target/release/bundle/rpm/*.rpm | grep -qx /usr/lib/Freddy/backend/freddy.mjs
+          dpkg-deb -c frontend/src-tauri/target/release/bundle/deb/*.deb | grep -q ' ./usr/lib/Freddy/backend/freddy.mjs$'
+          echo "pacotes do Linux: ok"

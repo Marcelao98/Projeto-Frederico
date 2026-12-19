@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { BarraDoPlayer } from "./componentes/BarraDoPlayer";
 import { Calopsita } from "./componentes/Calopsita";
 import { Icone } from "./componentes/Icone";
 import { acervoAtual } from "./estado/acervo";
-import { discord, freddy, freddyLigouDepois, preferenciaDeMotor } from "./api/freddy";
+import { discord, freddy } from "./api/freddy";
 import { JanelaDiscord } from "./componentes/JanelaDiscord";
-import { modoAtual, videoAberto } from "./estado/preferencias";
+import { modoAtual } from "./estado/preferencias";
 import { TEMAS, proximoTema, temaAtual } from "./estado/temas";
 import { useArmazem } from "./estado/useArmazem";
 import { useConexao, useEstadoDoMotor, useMotor } from "./motor/contexto";
@@ -15,22 +15,13 @@ function digitando(alvo: EventTarget | null) {
   return alvo instanceof HTMLElement && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName));
 }
 
-/** `palcoDoVideo` só existe com o motor do navegador (o Freddy toca sem vídeo). */
-export function App({ palcoDoVideo }: { palcoDoVideo: HTMLElement | null }) {
+export function App() {
   const motor = useMotor();
   const acervo = useArmazem(acervoAtual);
   const { tocando, situacao } = useEstadoDoMotor();
   const idDoModo = useArmazem(modoAtual);
-  const comVideo = useArmazem(videoAberto);
   const tema = useArmazem(temaAtual);
-  const doca = useRef<HTMLDivElement>(null);
   const modo = MODOS.find((m) => m.id === idDoModo) ?? MODOS[0];
-
-  // O player do YouTube mora num elemento fixo, criado uma vez só: mudar ele
-  // de lugar no DOM recarregaria o vídeo.
-  useEffect(() => {
-    if (palcoDoVideo) doca.current?.appendChild(palcoDoVideo);
-  }, [palcoDoVideo]);
 
   useEffect(() => {
     document.title = tocando ? `${situacao === "pausado" ? "⏸" : "▶"} ${tocando.titulo} · Freddy` : "Freddy";
@@ -98,11 +89,11 @@ export function App({ palcoDoVideo }: { palcoDoVideo: HTMLElement | null }) {
 
         <div className="saidas">
           <div className="rotulo">Saída do som</div>
-          <OrigemDoSom comFreddy={!palcoDoVideo} />
+          <OrigemDoSom />
           <div className="saida" title="Chega na Fase 4 (mixer)">
             <Icone nome="mic" tamanho={16} /> Mic virtual <span className="selo">breve</span>
           </div>
-          <SaidaDiscord comFreddy={!palcoDoVideo} />
+          <SaidaDiscord />
         </div>
 
         <div className="plumagens">
@@ -127,15 +118,6 @@ export function App({ palcoDoVideo }: { palcoDoVideo: HTMLElement | null }) {
           <div className="plumagem-nome">{TEMAS.find((t) => t.id === tema)?.nome}</div>
         </div>
 
-        {palcoDoVideo && (
-          <div className={`doca-video ${comVideo ? "" : "fechada"} ${tocando ? "" : "sem-video"}`}>
-            <button className="doca-alternar" onClick={() => videoAberto.escrever(!comVideo)}>
-              <Icone nome="video" tamanho={14} /> {comVideo ? "Esconder vídeo" : "Mostrar vídeo"}
-            </button>
-            <div className="doca-palco" ref={doca} />
-          </div>
-        )}
-
         <button className="botao-texto atalhos-teclado" onClick={() => setMostrarAjuda(!mostrarAjuda)}>
           Atalhos de teclado
         </button>
@@ -155,7 +137,6 @@ export function App({ palcoDoVideo }: { palcoDoVideo: HTMLElement | null }) {
         )}
       </aside>
 
-      <AvisoFreddyLigou />
       <main className="principal">
         <modo.Componente acervo={acervo} />
       </main>
@@ -171,37 +152,27 @@ const TEXTO_DA_CONEXAO = {
   reconectando: "reconectando…",
 } as const;
 
-/** "Este computador": pelo navegador ou pelo Freddy, e se o Freddy está conectado. */
-function OrigemDoSom({ comFreddy }: { comFreddy: boolean }) {
+/** "Este computador": o som sai pelo Freddy; a luz diz se ele está conectado. */
+function OrigemDoSom() {
   const conexao = useConexao();
-  const alternar = () => {
-    // Troca na próxima abertura: trocar de motor com a fila andando perderia a fila.
-    preferenciaDeMotor.escrever(comFreddy ? "navegador" : "auto");
-    location.reload();
-  };
-  const dica = comFreddy
-    ? "Tocando pelo Freddy. Clique pra tocar só pelo navegador."
-    : "Tocando pelo navegador (YouTube). Ligue o Freddy e clique pra usar ele.";
   return (
-    <button className="saida ativa" onClick={alternar} title={dica}>
+    <div className="saida ativa" title="O som sai pelo Freddy, nesta caixa de som">
       <Icone nome="volume" tamanho={16} />
       <span className="saida-nome">
         Este computador
-        <small>{comFreddy ? `pelo Freddy ${TEXTO_DA_CONEXAO[conexao]}` : "pelo navegador"}</small>
+        <small>{conexao === "conectado" ? "pelo Freddy" : TEXTO_DA_CONEXAO[conexao]}</small>
       </span>
       <span className={`luz ${conexao === "conectado" ? "" : "apagada"}`} />
-    </button>
+    </div>
   );
 }
 
 /** A linha "Discord" da barra lateral: mostra onde o bot está e abre a janela. */
-function SaidaDiscord({ comFreddy }: { comFreddy: boolean }) {
+function SaidaDiscord() {
   const estado = useArmazem(discord);
   const api = useArmazem(freddy);
   const [aberta, setAberta] = useState(false);
-  const detalhe = !comFreddy
-    ? "precisa do Freddy"
-    : !estado || estado.situacao === "desligado"
+  const detalhe = !estado || estado.situacao === "desligado"
       ? estado?.configurado ? "bot desligado" : "configurar"
       : estado.situacao === "conectando"
         ? "conectando…"
@@ -233,31 +204,5 @@ function SaidaDiscord({ comFreddy }: { comFreddy: boolean }) {
       )}
       {aberta && <JanelaDiscord fechar={() => setAberta(false)} />}
     </>
-  );
-}
-
-/** Tocando pelo navegador e o Freddy ligou: oferece trocar (recarrega o painel). */
-function AvisoFreddyLigou() {
-  const ligou = useArmazem(freddyLigouDepois);
-  const { tocando } = useEstadoDoMotor();
-  if (!ligou) return null;
-  return (
-    <div className="aviso-freddy" role="status">
-      <span>
-        🐦 O Freddy ligou. Usar ele?{tocando ? " (a fila de agora fica pra trás)" : ""}
-      </span>
-      <button
-        className="botao destaque"
-        onClick={() => {
-          preferenciaDeMotor.escrever("auto");
-          location.reload();
-        }}
-      >
-        Usar o Freddy
-      </button>
-      <button className="botao-texto" onClick={() => freddyLigouDepois.escrever(false)}>
-        Agora não
-      </button>
-    </div>
   );
 }

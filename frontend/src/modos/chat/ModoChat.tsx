@@ -260,8 +260,8 @@ function BoasVindas({ acervo, enviar }: { acervo: Acervo; enviar: (t: string) =>
       <Calopsita tamanho={150} />
       <h2>Oi, eu sou o Freddy</h2>
       <p>
-        Cuido do som da mesa. Tenho <strong>{acervo.faixas.length} faixas</strong> de{" "}
-        {acervo.origens.length} franquias, marcadas por clima. Me diz o que a cena pede.
+        Cuido do som da mesa. Tenho <strong>{acervo.faixas.length.toLocaleString("pt-BR")} músicas</strong> de{" "}
+        {acervo.origens.length.toLocaleString("pt-BR")} franquias e artistas. Me diz o que a cena pede.
       </p>
       <div className="exemplos">
         {EXEMPLOS.map((e) => (

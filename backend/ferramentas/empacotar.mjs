@@ -7,7 +7,9 @@
  * - node_modules/: só as bibliotecas de uso (sem as de desenvolvimento), como
  *   o npm instala: as que têm peça compilada (som, DAVE) não cabem num arquivo;
  * - acervo/ e esquema.sql: os dados que o Freddy lê ao ligar (sem as listas
- *   de onde o catálogo foi montado, que só servem no repositório).
+ *   de onde o catálogo foi montado, que só servem no repositório);
+ * - catalogo.db: o banco das músicas já montado dos CSV, pra o Freddy só abrir
+ *   em vez de montar ao ligar. Os CSV vão junto de reserva.
  *
  * No Linux, tira das bibliotecas as peças compiladas pra outro sistema (Mac,
  * Windows, ARM, musl): o montador do AppImage olha cada uma, não acha as
@@ -42,8 +44,8 @@ await build({
   logLevel: "info",
 });
 
-// Do acervo vai só o que o Freddy lê ao ligar: fora o banco já compilado (cada
-// mestre compila o seu) e as listas de onde o catálogo foi montado.
+// Do acervo vai só o que o Freddy lê ao ligar: fora o banco de
+// desenvolvimento (o do app é montado aqui embaixo, novo) e as listas de onde o catálogo foi montado.
 const FORA_DO_APP = ["catalogo.db", "catalogo.tmp", "tracklists", join("catalogo", "blocos"), join("catalogo", "ost")].map((n) => join(RAIZ, "acervo", n));
 cpSync(join(RAIZ, "acervo"), join(DIST, "acervo"), { recursive: true, filter: (origem) => !FORA_DO_APP.includes(origem) });
 cpSync(join(BACKEND, "src/catalogo/esquema.sql"), join(DIST, "esquema.sql"));
@@ -58,7 +60,16 @@ const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 execFileSync(npm, ["ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund"], { cwd: DIST, stdio: "inherit", shell: process.platform === "win32" });
 rmSync(join(DIST, "package-lock.json"));
 if (process.platform === "linux") tirarPecasDeOutroSistema(join(DIST, "node_modules"));
+montarCatalogo();
 console.log(`\nbackend empacotado em ${DIST}`);
+
+/** Monta o catalogo.db com o próprio backend empacotado. Erro nos CSV barra o pacote. */
+function montarCatalogo() {
+  const args = [join(DIST, "freddy.mjs"), "--compilar-catalogo", join(DIST, "acervo/catalogo"), join(DIST, "catalogo.db")];
+  const { erros } = JSON.parse(execFileSync(process.execPath, args, { encoding: "utf-8", maxBuffer: 50_000_000 }));
+  if (erros.length) throw new Error(`o catálogo não montou (${erros.length} erros), o primeiro: ${erros[0]}`);
+  console.log("catálogo montado: catalogo.db");
+}
 
 /** A peça compilada (.node) serve neste Linux? Tem que ser ELF, desta arquitetura e da mesma libc. */
 function serveAqui(arquivo) {

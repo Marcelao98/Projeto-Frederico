@@ -1,12 +1,10 @@
 /**
  * O acervo de faixas e o vocabulário de categorias, prontos pra buscar.
  *
- * Sem o Freddy, vem direto dos JSON do acervo (acervo/, na raiz),
- * embutidos no painel. Com o Freddy ligado, vem dele (GET /acervo): o mesmo
- * dataset mais as faixas que a mesa ensinou. As telas só enxergam `Acervo`.
+ * Vem sempre do Freddy (GET /acervo): o acervo inteiro, com o catálogo e as
+ * faixas que a mesa ensinou. As telas só enxergam `Acervo`.
  */
 
-import musicasJson from "@acervo/musicas.json";
 import vocabularioJson from "@acervo/vocabulario.json";
 import { MAX_RESULTADOS_DA_BUSCA, buscarPorTags, montarVocabulario, sortear, type Vocabulario } from "../navegador/busca";
 import { normalizar } from "../comum/texto";
@@ -67,13 +65,11 @@ export function montarAcervo(faixas: Faixa[], bruto: VocabularioBruto): Acervo {
   };
 }
 
-export const acervoLocal: Acervo = montarAcervo(
-  (musicasJson as { musicas: Faixa[] }).musicas,
-  vocabularioJson as VocabularioBruto,
-);
-
-/** O acervo em uso (troca quando o Freddy manda o dele, ou aprende faixa nova). */
-export const acervoAtual = criarArmazem<Acervo>(acervoLocal);
+/**
+ * O acervo em uso: sempre o do Freddy (o painel só abre depois de recebê-lo,
+ * ver main.tsx). Troca quando a mesa edita ou ensina faixa.
+ */
+export const acervoAtual = criarArmazem<Acervo>(montarAcervo([], vocabularioJson as VocabularioBruto));
 
 /** Busca o acervo do Freddy de novo (depois de editar ou ensinar faixa). */
 export async function recarregarAcervo(api: { acervo(): Promise<{ musicas: Faixa[]; vocabulario: VocabularioBruto }> }) {

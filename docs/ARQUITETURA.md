@@ -76,7 +76,7 @@ frontend/
 │   ├── modos/              uma pasta por tela (chat, playlist, acervo, mixer), cada uma com seu .css
 │   ├── componentes/        barra do player, calopsita, janela do Discord...
 │   ├── comum/              tipos, texto, links do YouTube
-│   ├── navegador/          o MotorLocal, o pedido e a busca: o modo reserva (sem o Freddy)
+│   ├── navegador/          o MotorLocal, o pedido e a busca (o backend roda esse motor)
 │   │                       e também a lógica que o backend usa (alias @painel)
 │   └── estilo/             base.css, temas.css (plumagens), telas-menores.css
 └── src-tauri/              a casca em Rust
@@ -104,8 +104,8 @@ freddy.sh                   pra desenvolver: backend + app na ordem certa
   `%APPDATA%\Freddy`), nunca no git. As categorias sempre saem dos temas.
 - **Um relógio só:** uma saída manda no ritmo da Mesa (o Discord, se ele
   estiver tocando; senão a caixa) e as outras tocam a cópia.
-- **O modo navegador está congelado:** funciona sem o Freddy, mas função nova
-  é só pelo Freddy.
+- **Um backend só:** o painel não abre sem o Freddy e exige que ele seja da
+  mesma versão (v0.8.1). Não existe mais modo navegador.
 
 ## Etapas
 
@@ -136,8 +136,9 @@ freddy.sh                   pra desenvolver: backend + app na ordem certa
 ## O catálogo (o banco do Fredify), desde a 0.7.0
 
 ```
-acervo/catalogo/*.csv  ──compila ao ligar──▶  <pasta do mestre>/catalogo.db
-        (vem com o app)      src/catalogo/servico.ts (em outro processo)
+acervo/catalogo/*.csv  ──npm run empacotar──▶  catalogo.db dentro do app (o Freddy só abre)
+                       ──do código, ao ligar──▶  <pasta do mestre>/catalogo.db
+                              src/catalogo/servico.ts (em outro processo)
                                         │
 pedido ("pagode anos 90 pro churrasco") ▼
 painel (chat) ──POST /catalogo/buscar──▶ consulta.ts entende ──▶ músicas {titulo, link, faixaId}

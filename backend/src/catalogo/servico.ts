@@ -1,9 +1,10 @@
 /**
- * O catálogo dentro do app: compila sozinho ao ligar e responde pedidos com
- * músicas prontas pra fila.
+ * O catálogo dentro do app: responde pedidos com músicas prontas pra fila.
  *
- * Os CSV vêm com o app (acervo/catalogo/); o catalogo.db fica na pasta do
- * mestre e é refeito quando os CSV ou a versão mudam. Se algo der errado, o
+ * O app empacotado já traz o catalogo.db montado (`dbPronto`): é só abrir. Sem
+ * ele (rodando do código, ou se o arquivo não abrir), o banco é montado dos CSV
+ * (acervo/catalogo/, uns 2 s) na pasta do mestre, e refeito quando os CSV ou a
+ * versão mudam. Se algo der errado, o
  * Freddy continua funcionando com o acervo antigo: `pronto` fica false.
  *
  * A música e o link são coisas separadas no catálogo (musica × fonte). Aqui é
@@ -74,10 +75,15 @@ export class CatalogoDoApp {
   private dentro: Carregado | null = null;
   private faixas: Faixa[] | null = null;
   erro: string | null = null;
+  private avisarTentado!: () => void;
+  /** Resolve quando a primeira carga termina, dando certo (`pronto`) ou não (`erro`). */
+  readonly tentado = new Promise<void>((resolver) => (this.avisarTentado = resolver));
 
   constructor(
     readonly pastaCsv: string,
     readonly arquivoDb: string,
+    /** O banco já montado que vem no app (null ou arquivo que não existe = monta dos CSV). */
+    readonly dbPronto: string | null = null,
   ) {}
 
   get cat(): Catalogo | null {
@@ -103,6 +109,7 @@ export class CatalogoDoApp {
 
   /** Compila (se precisar) e carrega, tudo aqui mesmo. Nunca lança erro: guarda em `erro`. */
   preparar(): void {
+    if (this.abrirPronto()) return;
     try {
       const passo = this.comecar();
       if (passo.precisaCompilar) this.conferirErros(compilar(this.pastaCsv, this.arquivoDb).erros);
@@ -118,12 +125,25 @@ export class CatalogoDoApp {
    * `compilarFora` devolve os erros dos CSV.
    */
   async prepararFora(compilarFora: (pastaCsv: string, arquivoDb: string) => Promise<string[]>): Promise<void> {
+    if (this.abrirPronto()) return;
     try {
       const passo = this.comecar();
       if (passo.precisaCompilar) this.conferirErros(await compilarFora(this.pastaCsv, this.arquivoDb));
       this.terminar(passo);
     } catch (e) {
       this.falhou(e);
+    }
+  }
+
+  /** Abre o banco que veio montado no app. Se não der, devolve false e o dos CSV assume. */
+  private abrirPronto(): boolean {
+    if (!this.dbPronto || !existsSync(this.dbPronto)) return false;
+    try {
+      this.usar(this.dbPronto, this.dbPronto);
+      return true;
+    } catch (e) {
+      log.aviso(`o catálogo que veio no app não abriu (${textoDoErro(e)}); vou montar dos CSV`);
+      return false;
     }
   }
 
@@ -143,11 +163,16 @@ export class CatalogoDoApp {
 
   private terminar(passo: { carimbo: string; memoria: string; marca: string; precisaCompilar: boolean }): void {
     if (passo.precisaCompilar) writeFileSync(passo.marca, passo.carimbo, "utf-8");
-    let dentro = JA_CARREGADO.get(passo.memoria);
-    if (!dentro) JA_CARREGADO.set(passo.memoria, (dentro = this.carregar()));
+    this.usar(passo.memoria, this.arquivoDb);
+  }
+
+  private usar(memoria: string, arquivoDb: string): void {
+    let dentro = JA_CARREGADO.get(memoria);
+    if (!dentro) JA_CARREGADO.set(memoria, (dentro = this.carregar(arquivoDb)));
     this.faixas = null;
     this.dentro = dentro;
     this.erro = null;
+    this.avisarTentado();
     log.info(`catálogo pronto: ${this.quantas} músicas`);
   }
 
@@ -155,12 +180,13 @@ export class CatalogoDoApp {
   private falhou(e: unknown): void {
     this.dentro = null;
     this.erro = textoDoErro(e);
+    this.avisarTentado();
     log.aviso(`catálogo fora do ar (${this.erro}); sigo com o acervo antigo`);
   }
 
-  private carregar(): Carregado {
-    const cat = new Catalogo(this.arquivoDb);
-    const con = new DatabaseSync(this.arquivoDb, { readOnly: true });
+  private carregar(arquivoDb: string): Carregado {
+    const cat = new Catalogo(arquivoDb);
+    const con = new DatabaseSync(arquivoDb, { readOnly: true });
     try {
       const linhas = <T>(sql: string) => con.prepare(sql).all() as T[];
       const pares = (sql: string, minusculo = false) =>

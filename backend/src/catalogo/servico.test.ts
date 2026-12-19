@@ -1,6 +1,6 @@
 /** O catálogo dentro do app (catalogo/servico.ts). */
 
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -85,6 +85,36 @@ describe("CatalogoDoApp", () => {
       throw new Error("o compilador sumiu");
     });
     expect(quebrada.pronto).toBe(true); // idem: não precisou do compilador
+  });
+
+  it("com o banco que vem montado no app, só abre (não monta nada)", async () => {
+    const pronto = join(pasta, "pronto.db");
+    compilar(PASTA_CATALOGO, pronto);
+    const doMestre = join(pasta, "mestre.db");
+    const doApp = new CatalogoDoApp(join(pasta, "nao-existe"), doMestre, pronto); // sem CSV: só pode vir do pronto
+    await doApp.prepararFora(async () => {
+      throw new Error("não era pra compilar");
+    });
+    await doApp.tentado;
+    expect(doApp.erro).toBeNull();
+    expect(doApp.quantas).toBe(cat.quantas);
+    expect(existsSync(doMestre)).toBe(false);
+  });
+
+  it("banco do app estragado: monta dos CSV", async () => {
+    const estragado = join(pasta, "estragado.db");
+    writeFileSync(estragado, "isto não é um banco");
+    const c = new CatalogoDoApp(PASTA_CATALOGO, join(pasta, "catalogo.db"), estragado);
+    c.preparar();
+    expect(c.pronto).toBe(true);
+    expect(c.quantas).toBe(cat.quantas);
+  });
+
+  it("avisa que a carga terminou mesmo quando falha", async () => {
+    const c = new CatalogoDoApp(join(pasta, "nao-existe"), join(pasta, "x.db"));
+    c.preparar();
+    await c.tentado;
+    expect(c.erro).toBeTruthy();
   });
 
   it("as faixas pro modo Acervo têm temas, categorias e link", () => {

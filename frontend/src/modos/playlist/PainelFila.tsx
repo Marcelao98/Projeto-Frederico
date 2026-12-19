@@ -4,7 +4,6 @@ import { useState, type DragEvent, type KeyboardEvent } from "react";
 import { CartaoMusica } from "../../componentes/CartaoMusica";
 import { Icone } from "../../componentes/Icone";
 import { formatarTempo } from "../../componentes/tempo";
-import { freddy } from "../../api/freddy";
 import { acharPlaylist, excluirPlaylist, playlists, salvarPlaylist } from "../../estado/playlists";
 import { useArmazem } from "../../estado/useArmazem";
 import { useEstadoDoMotor, useMotor } from "../../motor/contexto";
@@ -211,10 +210,9 @@ function Fila({ avisar, editar }: { avisar: (texto: string) => void; editar: (id
 function PlaylistsSalvas({ avisar, editar }: { avisar: (texto: string) => void; editar: (id: string) => void }) {
   const motor = useMotor();
   const salvas = useArmazem(playlists);
-  const comFreddy = useArmazem(freddy) !== null;
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
-  const onde = comFreddy ? "Ficam guardadas no Freddy." : "Ficam guardadas neste navegador.";
+  const onde = "Ficam guardadas no Freddy.";
 
   if (!salvas.length) {
     return (

@@ -89,16 +89,22 @@ mesmos em `backend/src/`, com `.ts`. O único Python que sobrou é o
   `tsconfig.json`). Não copiar.
 - **O contrato do motor** (`frontend/src/motor/tipos.ts`) é a costura entre o
   painel e o backend: as telas só chamam `motor.executar({ tipo: ... })` e
-  leem o estado. Dois motores no painel: `MotorRemoto`
-  (`src/api/motorRemoto.ts`, WebSocket pro backend) e `MotorLocal`
-  (`src/navegador/`, o modo reserva sem o Freddy); o `src/main.tsx` escolhe.
+  leem o estado. O painel usa só o `MotorRemoto`
+  (`src/api/motorRemoto.ts`, WebSocket pro backend). O `MotorLocal`
+  (`src/navegador/`) é o motor que o backend roda, com o reprodutor de lá.
   O motor do backend (`backend/src/salas/motor.ts`) é o `MotorLocal` com o
   reprodutor de lá. **Comando novo** = entrada em `Comandos` + o `MotorLocal`
   + validação em `backend/src/api/protocolo.ts` + um caso em
   `backend/src/salas/casos_contrato.json` (rodado pelos testes dos dois
   lados; alias `@contrato`).
-- **O modo navegador está congelado:** funciona sem o Freddy, mas função
-  nova é só pelo Freddy.
+- **Um backend só, e o painel não existe sem ele** (decisão do Marcelo,
+  09/12/2026, v0.8.1). Não há mais "modo navegador" nem acervo embutido no
+  painel: o `main.tsx` espera o Freddy responder (`esperarFreddy`, até
+  ~30 s), confere que o backend é **da mesma versão do painel**
+  (`versoesBatem`) e só abre depois de receber o `/acervo`. Sem o Freddy, ou
+  com outro Freddy de versão diferente na porta, a tela diz o que fazer
+  (`componentes/TelaDeAbertura.tsx`), em vez de mostrar uma lista pela
+  metade. Não trazer o modo reserva de volta.
 - **Nada pesado no fio do som:** o backend é um processo de um fio só e o som
   sai dele (a caixa de som aguenta 200 ms). Trabalho pesado vai pra outro
   processo, como a compilação do catálogo (`principal.ts
@@ -154,9 +160,10 @@ mesmos em `backend/src/`, com `.ts`. O único Python que sobrou é o
 - **Catálogo (o banco do Fredify):** fonte em CSV em `acervo/catalogo/`
   (README lá), compilado no `catalogo.db` (fora do git) por
   `backend/src/catalogo/compilar.ts`, que barra o que quebra as regras;
-  `consulta.ts` entende o pedido. O backend compila o `catalogo.db` sozinho ao
-  ligar (na pasta do mestre, em outro processo; refaz quando os CSV ou a
-  versão mudam) e serve `POST /catalogo/buscar` (`servico.ts`). O chat do
+  `consulta.ts` entende o pedido. O app empacotado já traz o `catalogo.db` montado
+  (`ferramentas/empacotar.mjs`) e só abre ele. Rodando do código, o backend
+  compila ao ligar (na pasta do mestre, em outro processo; refaz quando os
+  CSV ou a versão mudam). Ele serve `POST /catalogo/buscar` (`servico.ts`). O chat do
   painel e o do Discord perguntam **primeiro ao catálogo**; se ele não
   entender o pedido inteiro, vale o acervo antigo (`musicas.json` + o que a
   mesa ensinou) e, por fim, o YouTube. Música e link são separados
@@ -195,8 +202,8 @@ mesmos em `backend/src/`, com `.ts`. O único Python que sobrou é o
   **liga esse backend de verdade** (`/saude`, `/acervo`, catálogo, Discord)
   antes de montar o instalador e, no Windows, põe o `ffmpeg.exe` junto
   (`tauri.windows.conf.json`). O `lib.rs` só liga se a porta 47824 estiver
-  livre (o `freddy.sh` continua valendo), abre o painel com `?freddy=ligando`
-  (aí o painel espera o backend acordar, até ~30 s) e passa `FREDDY_PAI`: o
+  livre (o `freddy.sh` continua valendo), abre o painel (que espera o backend
+  acordar, até ~30 s) e passa `FREDDY_PAI`: o
   backend desliga sozinho se o app fechar ou cair. No app, o log vai pro
   `freddy.log` na pasta do mestre. Biblioteca nova do backend entra em
   `dependencies` (não `devDependencies`), senão não vai no app.

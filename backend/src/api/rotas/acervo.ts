@@ -11,7 +11,6 @@ import { ErroHttp, Resposta, json, type Rotas } from "../http";
 import { objeto, texto, textoOpcional, textos } from "../validar";
 
 const LIMITE_DA_PLANILHA = 5_000_000; // bytes
-const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function nomeDaPlanilha(): string {
   const hoje = new Date();
@@ -26,8 +25,7 @@ export function rotasDoAcervo(rotas: Rotas, estado: Estado): void {
   // formato: os modos Acervo e Playlist do painel mostram tudo sem mudar nada.
   rotas.get("/acervo", async () => {
     const faixas = acervo.faixas();
-    // Ligando agora: o catálogo leva uns segundos pra ficar pronto.
-    for (let i = 0; i < 60 && !catalogo.pronto && !catalogo.erro; i++) await esperar(500);
+    await catalogo.tentado; // ligando agora: responde assim que o catálogo carregar
     const doCatalogo = catalogo.faixasParaAcervo(new Set(faixas.map((f) => f.id)));
     return { musicas: [...faixas, ...doCatalogo], vocabulario: acervo.vocabulario() };
   });

@@ -106,27 +106,6 @@
     margin-left: auto;
   }
 
-  .doca-video {
-    position: fixed;
-    right: 16px;
-    bottom: 124px;
-    width: 160px;
-    z-index: 5;
-    margin: 0;
-  }
-
-  /* No celular quem liga o vídeo é o botão da barra do player. */
-  .doca-alternar {
-    display: none;
-  }
-
-  .doca-palco {
-    box-shadow: var(--sombra);
-  }
-
-  .so-celular {
-    display: inline-grid !important;
-  }
 
   .principal {
     grid-row: 2;

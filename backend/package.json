@@ -1,6 +1,6 @@
 {
   "name": "freddy-backend",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "O Freddy: o backend do som da mesa (servidor local, fila, catálogo, som e Discord)",
   "license": "GPL-3.0-only",
   "private": true,

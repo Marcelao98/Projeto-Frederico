@@ -329,61 +329,9 @@ button.saida:hover {
   box-shadow: 0 0 0 3px var(--ok-fraco);
 }
 
-.doca-video {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.doca-alternar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  color: var(--texto-3);
-  padding: 0 4px;
-}
-
-.doca-alternar:hover {
-  color: var(--texto);
-}
-
-.doca-palco {
-  aspect-ratio: 16 / 9;
-  border-radius: var(--raio-p);
-  overflow: hidden;
-  background: #000;
-  border: 1px solid var(--borda);
-}
-
-.doca-video.fechada .doca-palco,
-.doca-video.sem-video .doca-palco {
-  /* Fica no DOM (o player precisa existir), só some da vista. */
-  height: 1px;
-  opacity: 0;
-  border: 0;
-  aspect-ratio: auto;
-  pointer-events: none;
-}
-
-.doca-video.sem-video .doca-alternar {
-  display: none;
-}
-
-.palco-video,
-.palco-video iframe {
-  width: 100%;
-  height: 100%;
-  display: block;
-  border: 0;
-}
-
-.so-celular {
-  display: none !important;
-}
 
 .atalhos-teclado {
+  margin-top: auto;
   align-self: flex-start;
   font-size: 12.5px;
 }
@@ -649,24 +597,6 @@ button.saida:hover {
 .cartao-musica:hover .cartao-acoes,
 .cartao-musica:focus-within .cartao-acoes {
   opacity: 1;
-}
-/* O Freddy ligou depois do painel: oferece trocar. */
-.aviso-freddy {
-  position: fixed;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 25;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: var(--raio);
-  border: 1px solid var(--acento-borda);
-  background: var(--painel);
-  box-shadow: var(--sombra);
-  font-size: 14px;
-  max-width: calc(100% - 32px);
 }
 /* Botão com cara de link (abre no navegador pelo backend). */
 button.link {

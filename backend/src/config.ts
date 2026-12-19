@@ -29,6 +29,13 @@ export const PASTA_ACERVO = pastaDoAcervo();
 /** O esquema do catalogo.db: do lado do código; no app empacotado, do lado do freddy.mjs. */
 export const ESQUEMA_DO_CATALOGO = primeiroQueExiste([resolve(AQUI, "catalogo/esquema.sql"), resolve(AQUI, "esquema.sql")]);
 
+/**
+ * O catalogo.db já montado que vem no app empacotado, do lado do freddy.mjs
+ * (ferramentas/empacotar.mjs). No código ele não existe: lá o Freddy monta o
+ * banco dos CSV. Com FREDDY_ACERVO também: o acervo é outro.
+ */
+export const CATALOGO_PRONTO = process.env.FREDDY_ACERVO ? null : resolve(AQUI, "catalogo.db");
+
 export const PORTA_PADRAO = 47824; // a do lado do painel instalado (47823)
 
 // Quem pode falar com o servidor. Qualquer site aberto no navegador consegue

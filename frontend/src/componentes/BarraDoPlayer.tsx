@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { discord, freddy } from "../api/freddy";
-import { videoAberto } from "../estado/preferencias";
 import { useArmazem } from "../estado/useArmazem";
 import { useEstadoDoMotor, useMotor, useProgresso } from "../motor/contexto";
 import { miniatura } from "../comum/youtube";
@@ -15,7 +14,6 @@ export function BarraDoPlayer() {
   const { tocando, proximas, situacao, repetir, volume } = useEstadoDoMotor();
   const { posicao, duracao } = useProgresso();
   const [arrastando, setArrastando] = useState<number | null>(null);
-  const comVideo = useArmazem(videoAberto);
   const [volumeAntesDoMudo, setVolumeAntesDoMudo] = useState<number | null>(null);
   const bot = useArmazem(discord);
   const api = useArmazem(freddy);
@@ -126,15 +124,6 @@ export function BarraDoPlayer() {
       </div>
 
       <div className="barra-volume">
-        <button
-          className={`botao-icone so-celular ${comVideo ? "ligado" : ""}`}
-          onClick={() => videoAberto.escrever(!comVideo)}
-          disabled={!tocando}
-          aria-pressed={comVideo}
-          title={comVideo ? "Esconder vídeo" : "Mostrar vídeo"}
-        >
-          <Icone nome="video" />
-        </button>
         {naCall && (
           <button
             className={`botao-icone ${soNaCall ? "ligado" : ""}`}

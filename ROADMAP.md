@@ -11,14 +11,35 @@ Atualizado em 07/12/2026 (v0.8.0).
 | Peça | Situação |
 |---|---|
 | **Cérebro musical** (entender pedidos, buscar no acervo, fila, aprender faixa nova) | ✅ pronto (`frontend/src/navegador/`, usado também pelo backend) |
-| **Acervo** (560 faixas, 8 franquias, 27 climas; o Subahibi saiu em 08/11) | ✅ pronto, curadoria contínua |
-| **Painel** (Chat, Playlist, Acervo, 5 plumagens) | ✅ pronto; toca pelo Freddy ou sozinho pelo YouTube |
+| **Acervo e catálogo** (10.065 músicas: as 560 marcadas por clima + o catálogo do Fredify) | ✅ pronto, curadoria contínua |
+| **Painel** (Chat, Playlist, Acervo, 5 plumagens) | ✅ pronto; sempre pelo Freddy (sem modo navegador desde a v0.8.1) |
 | **App desktop** (Tauri) com instaladores no GitHub (Windows, Linux, Mac) | ✅ pronto (v0.5.x): liga o backend sozinho, sem terminal |
 | **Backend próprio** (TypeScript no Node desde a v0.8.0) | ✅ pronto, vai dentro do app |
 | **Bot do Discord do Freddy** | ✅ toca na call desde a v0.5.2 (DAVE resolvido) |
 | **Mixer, microfone virtual, soundboard** | ⬜ só planejado (telas "em breve" no painel) |
 
-## Onde paramos (07/12/2026)
+## Onde paramos (09/12/2026)
+
+- ✅ **v0.8.1: um backend só, sempre o que vem no app** (decisão do Marcelo
+  em 09/12/2026). Branch `claude/um-backend-so`. O que mudou:
+  - **Acabou o modo navegador.** O painel mostrava "560 faixas" e achava só
+    2 de Zelda: estava tocando sozinho pelo navegador (preferência
+    `freddy.motor = "navegador"` guardada no app, trocada pelo botão "Este
+    computador") com o acervo embutido. Agora o painel espera o Freddy,
+    confere a versão dele e só abre com o `/acervo` dele (10.065 músicas).
+    Sem o Freddy ou com versão diferente, uma tela diz o que fazer.
+  - **O .rpm da v0.8.0 vinha sem o backend no lugar** (`_up_/_up_/backend/dist/`
+    em vez de `backend/`): defeito do empacotador do Tauri 2.1.0. Subiu pro
+    `@tauri-apps/cli` 2.13.0, e o workflow agora confere o .rpm e o .deb.
+  - Testado no PC do Marcelo com o app compilado: abre, liga o backend
+    0.8.1, mostra 10.065 músicas e "toca zelda" acha 60 e sorteia 15.
+  - **Abre mais rápido (12/12/2026):** o `catalogo.db` vai montado no pacote
+    em vez de ser montado ao ligar, e o painel pergunta pelo Freddy a cada
+    50 ms. Backend pronto com o acervo: de ~2,8 s pra ~0,9 s na 1ª vez.
+    Falta gerar o instalador com isso.
+  - **Falta:** o AppImage ainda dá tela branca no Fedora (o WebKit que vai
+    dentro dele não se entende com o vídeo do sistema). No Fedora, o .rpm.
+
 
 - ✅ **O backend virou TypeScript e o Python foi apagado** (decisão do Marcelo
   em 07/12/2026: o projeto inteiro numa linguagem só). Versão **0.8.0**,
@@ -157,6 +178,37 @@ Atualizado em 07/12/2026 (v0.8.0).
   e enviar pro `main`; (3) passar pro Marcelo os 2 comandos do guia; (4) ler o
   `relatorio.md` que o script gera e arrumar. Depois: etapa 4.
 
+## Próximos passos (ordem decidida em 09/12/2026)
+
+O Freddy é feito pra **substituir o Kenku FM** e, além disso, ser um
+**tocador geral** de música e de qualquer som (não só RPG: áudio de vídeo,
+de qualquer site). Música ele já resolve melhor que o Kenku; o que falta é
+o que faz o mestre usar o Kenku: **os sons**. Por isso, nesta ordem:
+
+0. **Arrumar a casa antes:** publicar a v0.8.1; fechar a Fase 1 (teste com
+   som no Fedora); **atualização automática do app** (da Fase 6, puxada pra
+   cá: acaba de vez com janela de uma versão e backend de outra).
+1. **Soundboard e arquivos do PC** (era a Fase 5, vem pra frente): grade de
+   botões, cada um com um som (arquivo, link ou Freesound); atalhos de
+   teclado globais (funcionam com o Discord ou o jogo na frente); pastas do
+   PC como fonte. **Com isso, dá pra largar o Kenku.**
+2. **Camadas: música + ambiente + efeitos** (Fase 4): chuva em loop por
+   baixo da taverna, trovão por cima num clique; crossfade entre faixas;
+   ducking (a música abaixa quando toca um efeito). **Cenas**: "Taverna"
+   liga música, ambiente e os botões dela num clique. A Mesa do backend já
+   foi feita pra isso (quadros de 20 ms, um relógio só). Aqui o Freddy passa
+   o Kenku.
+3. **Tocador geral:** "cola qualquer link" (o yt-dlp aceita SoundCloud,
+   Bandcamp, Twitch, Vimeo e centenas de sites); **modo álbum** (o disco
+   inteiro, na ordem) e **modo rádio** (a fila acabou, continua no mesmo
+   clima). Acabamento, não o que muda o jogo.
+4. **Catálogo: qualidade antes de quantidade.** 10 mil já é bastante:
+   conferir links mortos, melhorar as marcações de clima e criar a
+   categoria de **sons ambientes** (chuva, fogueira, caverna, multidão), que
+   alimenta as camadas do passo 2.
+5. **Depois:** microfone virtual (Zoom, Meet, OBS sem bot; resto da Fase 4)
+   e vários mestres no mesmo Freddy (Fase 3).
+
 ## Como desenvolver sem sofrer
 
 - **Testar o painel:** `cd frontend && npm run dev` e abrir http://localhost:5173.
@@ -284,6 +336,12 @@ A arquitetura nova (aprovada em 07/11/2026) está em `docs/ARQUITETURA.md`:
 - ⬜ **C:** mic virtual. ⬜ **D:** um cérebro só pro chat.
 
 ## Decisões tomadas
+- **Ordem dos próximos passos:** soundboard e arquivos do PC primeiro, depois
+  camadas e cenas, depois tocador geral (qualquer link, álbum, rádio); o
+  catálogo cresce em qualidade, não em quantidade. Ver "Próximos passos".
+  (09/12/2026)
+- **Um backend só:** o painel não existe sem o Freddy e exige a mesma
+  versão; acabou o modo navegador. (09/12/2026)
 - **Backend em TypeScript:** o backend inteiro sai do Python e vira TypeScript
   (Node), usando o mesmo código de fila, pedido e busca do painel. Até a
   troca terminar, os dois convivem. (07/12/2026)
@@ -296,7 +354,7 @@ A arquitetura nova (aprovada em 07/11/2026) está em `docs/ARQUITETURA.md`:
   único que serve à caixa de som, ao Discord e ao mixer. (31/10/2026)
 - **Faixa aprendida:** vai pra um arquivo na pasta do mestre, não direto pro
   `musicas.json`; um script promove pro acervo oficial. (31/10/2026)
-- **Sem o Freddy ligado:** o painel continua tocando sozinho pelo navegador. (31/10/2026)
+- ~~**Sem o Freddy ligado:** o painel continua tocando sozinho pelo navegador. (31/10/2026)~~ Trocada em 09/12/2026: o painel só existe com o Freddy, da mesma versão.
 
 ## Licença
 - **GPL-3.0** (01/11/2026): o Freddy é open source por natureza. Permite usar

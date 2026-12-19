@@ -17,7 +17,7 @@ import { ReprodutorFalso } from "../audio/reprodutorFalso";
 import { ReprodutorMesa } from "../audio/reprodutorMesa";
 import { abrirSaidaLocal } from "../audio/saidas/caixa";
 import { CatalogoDoApp } from "../catalogo/servico";
-import { PASTA_ACERVO, arquivoAprendidas, arquivoDiscord, arquivoPlaylists, criarConfig, hostsDe, type Config } from "../config";
+import { CATALOGO_PRONTO, PASTA_ACERVO, arquivoAprendidas, arquivoDiscord, arquivoPlaylists, criarConfig, hostsDe, type Config } from "../config";
 import { Conversa } from "../conversa/cerebro";
 import { Acervo } from "../dados/acervo";
 import { Playlists } from "../dados/playlists";
@@ -110,7 +110,7 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
       playlists: new Playlists(arquivoPlaylists(config)),
       youtube: pecas.youtube ?? new YoutubeDoYtdlp(ytdlp!),
       segredos: new Segredos(arquivoDiscord(config)),
-      catalogo: pecas.catalogo ?? new CatalogoDoApp(join(PASTA_ACERVO, "catalogo"), join(config.pasta, "catalogo.db")),
+      catalogo: pecas.catalogo ?? new CatalogoDoApp(join(PASTA_ACERVO, "catalogo"), join(config.pasta, "catalogo.db"), CATALOGO_PRONTO),
       reprodutor,
       motor,
       paineis: new Paineis(motor),
@@ -201,7 +201,7 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
     porteiro = new Porteiro(config.origens, hostsDe(config));
   }
 
-  // Compila/carrega o catálogo sem atrasar a subida (uns segundos na 1ª vez).
+  // Abre o catálogo (ou monta dos CSV, se não veio montado) sem atrasar a subida.
   const catalogoPronto = new Promise<void>((resolver) =>
     setImmediate(() => {
       if (pecas.compilarFora) void estado.catalogo.prepararFora(pecas.compilarFora).then(resolver);

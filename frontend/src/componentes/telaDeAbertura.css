@@ -1,0 +1,30 @@
+.tela-abertura {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+.tela-abertura h2 {
+  margin: 12px 0 0;
+}
+
+.tela-abertura p {
+  margin: 0;
+  max-width: 460px;
+}
+
+.tela-abertura-miudo {
+  font-size: 13px;
+  color: var(--texto-2);
+}
+
+.tela-abertura .botao {
+  margin-top: 12px;
+}
