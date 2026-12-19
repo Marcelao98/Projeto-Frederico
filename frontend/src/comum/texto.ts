@@ -28,6 +28,19 @@ export function normalizar(texto: string): string {
   return texto.toLowerCase().trim().normalize("NFD").replace(/\p{Mn}/gu, "");
 }
 
+const JA_NORMALIZADOS = new Map<string, string>();
+const MAX_GUARDADOS = 20_000;
+
+/** normalizar() pra textos que se repetem em milhares de músicas (os temas): guarda o resultado. */
+export function normalizarGuardando(texto: string): string {
+  let n = JA_NORMALIZADOS.get(texto);
+  if (n === undefined) {
+    if (JA_NORMALIZADOS.size >= MAX_GUARDADOS) JA_NORMALIZADOS.clear();
+    JA_NORMALIZADOS.set(texto, (n = normalizar(texto)));
+  }
+  return n;
+}
+
 /** "Queen's Gardens" vira "queens-gardens" (sem acento, só [a-z0-9-]). */
 export function slug(texto: string): string {
   return normalizar(texto)

@@ -17,10 +17,12 @@ import { ReprodutorFalso } from "../audio/reprodutorFalso";
 import { ReprodutorMesa } from "../audio/reprodutorMesa";
 import { abrirSaidaLocal } from "../audio/saidas/caixa";
 import { CatalogoDoApp } from "../catalogo/servico";
-import { CATALOGO_PRONTO, PASTA_ACERVO, arquivoAprendidas, arquivoColecoes, arquivoDiscord, arquivoMesa, arquivoPlaylists, criarConfig, hostsDe, type Config } from "../config";
+import { CATALOGO_PRONTO, PASTA_ACERVO, arquivoAprendidas, arquivoColecoes, arquivoFiltros, arquivoDiscord, arquivoMesa, arquivoPlaylists, criarConfig, hostsDe, type Config } from "../config";
 import { Conversa } from "../conversa/cerebro";
 import { Acervo } from "../dados/acervo";
 import { Guardados } from "../dados/guardados";
+import { filtrosDeFabrica } from "@painel/navegador/filtros";
+import { Biblioteca } from "../catalogo/biblioteca";
 import { ModoDaMesa } from "../dados/mesa";
 import { Playlists } from "../dados/playlists";
 import { Segredos } from "../dados/segredos";
@@ -37,6 +39,7 @@ import { rotasDoAcervo } from "./rotas/acervo";
 import { rotasDoCatalogo } from "./rotas/catalogo";
 import { rotasDasColecoes } from "./rotas/colecoes";
 import { rotasDoDiscord } from "./rotas/discord";
+import { rotasDosFiltros } from "./rotas/filtros";
 import { rotasDaMesa } from "./rotas/mesa";
 import { rotasDasPlaylists } from "./rotas/playlists";
 import { rotasDoSistema } from "./rotas/sistema";
@@ -108,7 +111,7 @@ const METODOS = "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT";
 export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
   const config = pecas.config ?? criarConfig();
   const ytdlp = pecas.youtube ? null : new Ytdlp(config.pasta);
-  const semBot: Omit<Estado, "bot"> = (() => {
+  const semBot: Omit<Estado, "bot" | "biblioteca"> = (() => {
     const reprodutor: Estado["reprodutor"] = pecas.criarReprodutor
       ? pecas.criarReprodutor(config)
       : config.semSom || !ytdlp
@@ -121,6 +124,7 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
       mesa: new ModoDaMesa(arquivoMesa(config)),
       playlists: new Playlists(arquivoPlaylists(config)),
       colecoes: new Guardados(arquivoColecoes(config), "colecoes"),
+      filtros: new Guardados(arquivoFiltros(config), "filtros", filtrosDeFabrica),
       youtube: pecas.youtube ?? new YoutubeDoYtdlp(ytdlp!),
       segredos: new Segredos(arquivoDiscord(config)),
       catalogo: pecas.catalogo ?? new CatalogoDoApp(join(PASTA_ACERVO, "catalogo"), join(config.pasta, "catalogo.db"), CATALOGO_PRONTO),
@@ -132,15 +136,15 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
     };
   })();
   const conversa = new Conversa(semBot.motor, semBot.acervo, semBot.playlists, semBot.youtube);
-  conversa.catalogo = semBot.catalogo;
-  conversa.mesa = semBot.mesa;
-  const bot = (pecas.criarBot ?? ((e) => new BotDoFreddy(e.motor, e.reprodutor, conversa, e.segredos)))(semBot, conversa);
-  const estado: Estado = { ...semBot, bot };
+  const comBiblioteca: Omit<Estado, "bot"> = { ...semBot, biblioteca: new Biblioteca(semBot.acervo, semBot.catalogo, semBot.mesa, semBot.filtros) };
+  conversa.biblioteca = comBiblioteca.biblioteca;
+  const bot = (pecas.criarBot ?? ((e) => new BotDoFreddy(e.motor, e.reprodutor, conversa, e.segredos)))(comBiblioteca, conversa);
+  const estado: Estado = { ...comBiblioteca, bot };
   estado.mesa.aoMudar = () => estado.paineis.enviar({ tipo: "mesa", mesa: estado.mesa.estado() });
   bot.aoMudar = () => estado.paineis.enviar({ tipo: "discord", discord: bot.estado() });
 
   const rotas = new Rotas();
-  for (const registrar of [rotasDoSistema, rotasDoAcervo, rotasDoCatalogo, rotasDaMesa, rotasDasPlaylists, rotasDasColecoes, rotasDoYoutube, rotasDoDiscord]) {
+  for (const registrar of [rotasDoSistema, rotasDoAcervo, rotasDoCatalogo, rotasDaMesa, rotasDasPlaylists, rotasDasColecoes, rotasDosFiltros, rotasDoYoutube, rotasDoDiscord]) {
     registrar(rotas, estado);
   }
 

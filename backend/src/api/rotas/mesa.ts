@@ -3,7 +3,7 @@
 import type { Modo } from "@painel/navegador/imersao";
 import type { Estado } from "../estado";
 import type { Rotas } from "../http";
-import { Invalido, booleano, booleanoOpcional, objeto, textoOpcional } from "../validar";
+import { Invalido, booleano, objeto, textoOpcional } from "../validar";
 
 export function rotasDaMesa(rotas: Rotas, { mesa }: Estado): void {
   rotas.get("/mesa", () => mesa.estado());
@@ -12,7 +12,7 @@ export function rotasDaMesa(rotas: Rotas, { mesa }: Estado): void {
     const o = objeto(await pedido.json());
     const modo = textoOpcional(o, "modo");
     if (modo !== undefined && modo !== "mesa" && modo !== "livre") throw new Invalido("body.modo", 'tem que ser "mesa" ou "livre"');
-    return mesa.mudar({ modo: modo as Modo | undefined, aceitaCanto: booleanoOpcional(o, "aceitaCanto") });
+    return mesa.mudar({ modo: modo as Modo | undefined, regra: textoOpcional(o, "regra", { max: 2000 }) });
   });
 
   // "Não cabe na mesa" / "cabe": a correção do mestre numa música; null volta pra regra.

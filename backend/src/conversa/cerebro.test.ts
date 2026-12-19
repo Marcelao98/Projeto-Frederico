@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { NadaEncontrado, type YoutubeDados } from "../audio/fontes/youtube";
 import { ReprodutorFalso } from "../audio/reprodutorFalso";
+import { filtrosDeFabrica } from "@painel/navegador/filtros";
+import { Biblioteca } from "../catalogo/biblioteca";
 import { PASTA_CATALOGO } from "../catalogo/compilar";
 import { CatalogoDoApp } from "../catalogo/servico";
 import { Acervo } from "../dados/acervo";
@@ -48,6 +50,13 @@ afterEach(async () => {
   rmSync(pasta, { recursive: true, force: true });
 });
 
+function ligarBiblioteca(): CatalogoDoApp {
+  const cat = new CatalogoDoApp(PASTA_CATALOGO, join(pasta, "catalogo.db"));
+  cat.preparar();
+  conversa.biblioteca = new Biblioteca(conversa.acervo, cat, new ModoDaMesa(join(pasta, "mesa.json")), { listar: filtrosDeFabrica });
+  return cat;
+}
+
 describe("Conversa", () => {
   it("busca no acervo e comandos", async () => {
     expect(await diz("toca calmo e hollow knight")).toMatch(/^Tocando \*\*/);
@@ -63,21 +72,18 @@ describe("Conversa", () => {
   });
 
   it("catálogo novo vem antes do acervo antigo", async () => {
-    conversa.catalogo = new CatalogoDoApp(PASTA_CATALOGO, join(pasta, "catalogo.db"));
-    conversa.catalogo.preparar();
+    const cat = ligarBiblioteca();
+    conversa.biblioteca!.mesa.mudar({ modo: "livre" });
     expect(await diz("toca pagode anos 90")).toMatch(/^Tocando \*\*/);
     const tocando = motor.estado().tocando!;
-    expect(conversa.catalogo.cat!.musicas.get(tocando.faixaId!)!.generos.has("pagode")).toBe(true);
+    expect(cat.cat!.musicas.get(tocando.faixaId!)!.generos.has("pagode")).toBe(true);
     expect(tocando.titulo).toContain(" - ");
     // o que o catálogo não entende inteiro continua indo pro acervo antigo e pro YouTube
     expect(await diz("toca uma coisa que nao tem no acervo zzz")).toContain("procurei no YouTube");
   });
 
   it("modo Mesa: a mesma regra do painel", async () => {
-    const cat = new CatalogoDoApp(PASTA_CATALOGO, join(pasta, "catalogo.db"));
-    cat.preparar();
-    conversa.catalogo = cat;
-    conversa.mesa = new ModoDaMesa(join(pasta, "mesa.json"));
+    const cat = ligarBiblioteca();
     const naFila = () => [motor.estado().tocando, ...motor.estado().proximas].filter((x) => x !== null);
     for (const pedido of ["toca triste", "toca música triste", "toca combate", "toca taverna animada"]) {
       await diz(pedido);

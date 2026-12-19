@@ -4,7 +4,6 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { MESA_PADRAO, cabeNaMesa } from "@painel/navegador/imersao";
 import { calar } from "../registro";
 import { PASTA_CATALOGO, compilar } from "./compilar";
 import { CatalogoDoApp } from "./servico";
@@ -57,29 +56,14 @@ describe("CatalogoDoApp", () => {
     expect(musica(r.musicas.at(-1)!.faixaId).generos.has("rock")).toBe(true);
   });
 
-  it("modo Mesa: a regra em cima do catálogo de verdade", () => {
-    const faixas = cat.faixasParaAcervo();
-    const naMesa = faixas.filter((f) => cabeNaMesa(f.id, f.ficha, MESA_PADRAO));
-    expect(naMesa.length).toBeGreaterThan(4000);
-    for (const f of naMesa) {
-      const m = musica(f.id);
-      const generos = [...m.generos.keys()];
-      expect(generos.some((g) => ["trilha-sonora", "classica", "ambiente"].includes(g)), f.nome).toBe(true);
-      expect(m.generos.has("trilha-de-novela"), f.nome).toBe(false);
-      expect(m.tem_voz && !m.tags.has("coral"), f.nome).toBeFalsy();
-    }
-    const tristes = naMesa.filter((f) => f.ficha!.climas.includes("triste"));
-    expect(tristes.length).toBeGreaterThan(150);
-    expect(faixas.filter((f) => f.ficha!.climas.includes("triste")).length).toBeGreaterThan(tristes.length);
-    for (const id of new Set(faixas.flatMap((f) => [...f.ficha!.climas, ...f.ficha!.lugares, ...f.ficha!.ocasioes, ...f.ficha!.generos])))
-      expect(cat.nomesDosFiltros[id], id).toBeTruthy();
-  });
-
   it("a ficha segue os temas que o mestre mudou", () => {
-    const base = { id: "elden-ring-tema-principal", nome: "x", link: "x", escopo: "faixa_individual", origem: { nome: "Elden Ring", tipo: "jogo" }, temas: [], categorias: ["descanso"] };
-    expect(cat.comFicha(base).ficha!.cenas).toContain("rpg-abertura");
-    expect(cat.comFicha(base, true).ficha).toMatchObject({ cenas: ["rpg-descanso"], climas: [], energia: 4, mesa: true });
-    expect(cat.comFicha({ ...base, id: "ensinada" }).ficha).toMatchObject({ cenas: ["rpg-descanso"], mesa: true, canto: false });
+    const base = { id: "elden-ring-tema-principal", nome: "x", link: "x", escopo: "faixa_individual", origem: { nome: "Elden Ring", tipo: "jogo" }, temas: [], categorias: [] };
+    expect(cat.comFicha(base).ficha!.marcas).toEqual(expect.arrayContaining(["rpg: abertura da sessão", "trilha sonora"]));
+    const mudada = cat.comFicha(base, true).ficha!;
+    expect(mudada.energia).toBe(4);
+    expect(mudada.marcas).toContain("trilha sonora");
+    expect(mudada.marcas.some((m) => m.startsWith("rpg:"))).toBe(false);
+    expect(cat.comFicha({ ...base, id: "ensinada" }).ficha).toMatchObject({ ensinada: true, canto: false });
   });
 
   it("palavra que não conhece deixa pro resto", () => {
@@ -144,7 +128,7 @@ describe("CatalogoDoApp", () => {
   });
 
   it("as faixas pro modo Acervo têm temas, categorias e link", () => {
-    const faixas = cat.faixasParaAcervo();
+    const faixas = cat.faixasOriginais();
     expect(faixas.length).toBeGreaterThan(9000);
     const doRpgAntigo = [...cat.cat!.musicas.values()].filter((x) => x.lote === "rpg-legado").map((x) => x.id);
     expect(doRpgAntigo.length).toBeGreaterThan(500);
@@ -154,6 +138,5 @@ describe("CatalogoDoApp", () => {
     expect(elden.temas).toContain("anos 2020");
     expect(elden.categorias).toContain("epico");
     expect(faixas.some((f) => f.temas.includes("instrumental"))).toBe(true);
-    expect(cat.faixasParaAcervo(new Set([elden.id])).some((f) => f.id === elden.id)).toBe(false);
   });
 });

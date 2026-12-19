@@ -59,9 +59,11 @@ npm run app:build    # gera o instalador (.msi/.exe no Windows) em src-tauri/tar
   ("Freddy, toca…"). Enquanto você digita, ele mostra quantas faixas do
   acervo batem, completa franquia e clima com **Tab** e lembra os pedidos
   anteriores com **↑ ↓**. Quando a fila anda sozinha, ele avisa no chat.
-- **Playlist**: as músicas do modo atual (Mesa ou Livre), com busca e filtros
-  que começam pela cena ("o que está acontecendo?") e mostram quantas sobram
-  em cada opção. Marca várias (Shift pega o intervalo) e manda pra fila, pra
+- **Playlist**: as músicas do modo atual (Mesa ou Livre), com um campo só de
+  filtro: digita, ele sugere o tema, e cada um vira etiqueta. Clicar no "e"
+  troca por "ou"; clicar na etiqueta troca pra "sem". Dá pra escrever o filtro
+  inteiro, ver todos os temas, salvar com nome (vale no chat) e criar temas.
+  Marca várias (Shift pega o intervalo) e manda pra fila, pra
   uma playlist ou pra uma coleção. "Colar links" lê até 200 links ou uma
   playlist do YouTube. A fila (até 500) reordena arrastando, e as anotações da
   música que toca aparecem embaixo dela.
@@ -69,7 +71,7 @@ npm run app:build    # gera o instalador (.msi/.exe no Windows) em src-tauri/tar
   playlists e coleções (pastas de campanha). Cada música pode ter uma nota
   geral e marcas de tempo; clicar na marca pula pra ela.
 - **Mesa ou Livre** (botão no alto): na Mesa só toca trilha, clássica e
-  ambiente sem letra cantada; no Livre, tudo. Vale pro chat, pras telas e pro
+  ambiente sem letra cantada (a regra é um filtro que dá pra mudar); no Livre, tudo. Vale pro chat, pras telas e pro
   Discord.
 - **Acervo**: as faixas numa tabela, como planilha. Muda o nome e os temas
   ali mesmo (salva ao sair do campo ou no Enter; Esc desfaz), filtra por

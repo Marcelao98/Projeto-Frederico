@@ -137,7 +137,9 @@ em outro processo). O desenho inteiro: [`docs/ARQUITETURA.md`](../docs/ARQUITETU
 | `POST /acervo/planilha?aplicar=` | manda o CSV editado: sem `aplicar`, só o resumo do que muda |
 | `GET /playlists`, `PUT /playlists/{id}`, `DELETE /playlists/{id}` | playlists e álbuns salvos, com anotações |
 | `GET /colecoes`, `PUT /colecoes/{id}`, `DELETE /colecoes/{id}` | coleções (pastas de playlists, álbuns e músicas) |
-| `GET /mesa`, `PUT /mesa`, `PUT /mesa/musicas/{id}` | modo Mesa ou Livre, e a correção de uma música |
+| `GET /mesa`, `PUT /mesa`, `PUT /mesa/musicas/{id}` | modo Mesa ou Livre, a regra da Mesa e a correção de uma música |
+| `GET /filtros`, `PUT /filtros/{id}`, `DELETE /filtros/{id}` | filtros salvos |
+| `POST /acervo/temas` | põe e tira temas de várias músicas |
 | `POST /youtube/lote` | lê vários links ou uma playlist do YouTube |
 | `GET /discord`, `PUT/DELETE /discord/token`, `POST /discord/religar` | o bot: situação, servidores e canais; guardar/esquecer o token |
 | `POST /discord/entrar`, `POST /discord/sair`, `PUT /discord/ouvir-aqui` | entrar na call, sair, ouvir a call na caixa |

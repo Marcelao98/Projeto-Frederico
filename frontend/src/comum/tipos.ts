@@ -14,23 +14,19 @@ export interface Faixa {
   temas: string[];
   categorias?: string[];
   comentario_pessoal?: string;
-  /** O que o catálogo sabe dela, pros filtros e pro modo Mesa (vem no GET /acervo). */
+  /** O que o catálogo sabe dela, pros filtros (vem no GET /acervo). */
   ficha?: Ficha;
 }
 
-/** As marcas de uma música no catálogo (os ids de acervo/catalogo/tags.csv e generos.csv). */
+/** O que o catálogo sabe de uma música além dos temas dela. */
 export interface Ficha {
-  cenas: string[];
-  climas: string[];
-  lugares: string[];
-  ocasioes: string[];
-  /** Só as famílias ("trilha-sonora", "sertanejo"). */
-  generos: string[];
   energia: number | null; // 1 a 5
   /** Letra cantada (coral não conta). */
   canto: boolean;
-  /** Combina com a mesa, sem contar o canto (navegador/imersao.ts). */
-  mesa: boolean;
+  /** Os temas do catálogo que não estão na lista de temas da faixa (as do acervo antigo). */
+  marcas: string[];
+  /** O mestre ensinou essa música: o catálogo não sabe nada dela, e ela sempre cabe na mesa. */
+  ensinada?: true;
 }
 
 export interface VocabularioBruto {

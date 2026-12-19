@@ -24,7 +24,7 @@ import { gravarJson, lerJson } from "./arquivos";
 
 export const NAO_CLASSIFICADO = "não classificado";
 export const CAMPOS_EDITAVEIS = ["nome", "temas", "comentario_pessoal"] as const;
-export const MAX_TEMAS = 12;
+export const MAX_TEMAS = 60; // as do catálogo já vêm com até 30
 
 type CampoEditavel = (typeof CAMPOS_EDITAVEIS)[number];
 /** O que dá pra mudar numa faixa. Campo ausente (ou null) fica como está. */
@@ -52,6 +52,10 @@ const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b
 
 export class Acervo {
   readonly arquivoAjustes: string;
+  /** Muda a cada gravação: quem guarda contas sabe que tem que refazer. */
+  versao = 0;
+  /** As músicas do catálogo, como ele as dá (o servidor liga): também aceitam correção. */
+  doCatalogo: (id: string) => Faixa | undefined = () => undefined;
   private vocabularioMontado: Vocabulario | null = null;
 
   constructor(
@@ -96,6 +100,11 @@ export class Acervo {
     return [...faixas, ...this.aprendidas()];
   }
 
+  /** A faixa do catálogo com a correção do mestre. */
+  corrigida(f: Faixa, ajuste: Ajuste | undefined): Faixa {
+    return ajuste ? this.comCategorias({ ...f, ...ajuste }) : f;
+  }
+
   faixa(id: string): Faixa {
     const achada = this.faixas().find((f) => f.id === id);
     if (!achada) throw new FaixaNaoEncontrada(id);
@@ -129,7 +138,7 @@ export class Acervo {
       if (pedidos.comentario_pessoal != null) campos.comentario_pessoal = pedidos.comentario_pessoal;
 
       const aprendida = aprendidaPorId.get(id);
-      const original = base.get(id);
+      const original = base.get(id) ?? this.doCatalogo(id);
       if (aprendida) {
         const faixa = this.comCategorias({ ...aprendida, ...campos });
         Object.assign(aprendida, faixa);
@@ -150,6 +159,7 @@ export class Acervo {
       }
     }
 
+    this.versao++;
     if (mexeuAjustes) gravarJson(this.arquivoAjustes, { faixas: ajustes });
     if (mexeuAprendidas) gravarJson(this.arquivoAprendidas, { musicas: aprendidas });
     return resultado;
@@ -186,6 +196,7 @@ export class Acervo {
       videos.set(video, entrada);
       entradas.push(entrada);
     }
+    this.versao++;
     gravarJson(this.arquivoAprendidas, { musicas: [...this.aprendidas(), ...entradas] });
     return entradas;
   }

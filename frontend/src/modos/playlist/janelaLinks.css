@@ -80,11 +80,22 @@
 }
 
 .campo-busca-linha {
+  align-items: flex-start;
   display: flex;
   gap: 8px;
 }
 
-.campo-busca-linha .campo-busca {
+.campo-busca-linha .filtro {
   flex: 1;
   min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .campo-busca-linha {
+    flex-wrap: wrap;
+  }
+
+  .campo-busca-linha .filtro {
+    flex-basis: 100%;
+  }
 }

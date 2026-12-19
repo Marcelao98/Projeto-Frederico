@@ -26,19 +26,8 @@
   gap: 10px;
 }
 
-.acervo-filtros .campo-busca {
-  flex: 1 1 240px;
-}
-
-.acervo-filtros select {
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--borda-forte);
-  background: var(--painel-2);
-  color: var(--texto);
-  font: inherit;
-  font-size: 13.5px;
-  max-width: 260px;
+.acervo-filtros .filtro {
+  flex: 1 1 100%;
 }
 
 .marcar {

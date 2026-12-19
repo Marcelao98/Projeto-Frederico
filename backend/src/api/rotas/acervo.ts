@@ -10,6 +10,7 @@ import type { Estado } from "../estado";
 import { ErroHttp, Resposta, json, type Rotas } from "../http";
 import { objeto, texto, textoOpcional, textos } from "../validar";
 
+const MAX_POR_VEZ = 5_000; // mais que isso passa dos 200 ms que o som aguenta parado
 const LIMITE_DA_PLANILHA = 5_000_000; // bytes
 
 function nomeDaPlanilha(): string {
@@ -19,17 +20,27 @@ function nomeDaPlanilha(): string {
 }
 
 export function rotasDoAcervo(rotas: Rotas, estado: Estado): void {
-  const { acervo, catalogo } = estado;
+  const { acervo, catalogo, biblioteca } = estado;
 
   // O acervo antigo (com o que a mesa ensinou) + as músicas do catálogo novo, no mesmo
   // formato: os modos Acervo e Playlist do painel mostram tudo sem mudar nada.
   rotas.get("/acervo", async () => {
-    const faixas = acervo.faixas();
     await catalogo.tentado; // ligando agora: responde assim que o catálogo carregar
-    const doCatalogo = catalogo.faixasParaAcervo(new Set(faixas.map((f) => f.id)));
-    const ajustes = acervo.ajustes();
-    const antigas = faixas.map((f) => catalogo.comFicha(f, Boolean(ajustes[f.id]?.temas)));
-    return { musicas: [...antigas, ...doCatalogo], vocabulario: acervo.vocabulario(), nomesDosFiltros: catalogo.nomesDosFiltros, mesa: estado.mesa.estado() };
+    return {
+      musicas: biblioteca.faixas(),
+      vocabulario: acervo.vocabulario(),
+      grupos: biblioteca.grupos(),
+      mesa: estado.mesa.estado(),
+      filtros: estado.filtros.listar(),
+    };
+  });
+
+  // Põe e tira temas de várias músicas de uma vez; o tema que não existe nasce aqui.
+  rotas.post("/acervo/temas", async (pedido) => {
+    const o = objeto(await pedido.json());
+    const ids = textos(o, "ids", { max: MAX_POR_VEZ });
+    const mudou = biblioteca.mudarTemas(ids, textos(o, "por", { max: 30 }), textos(o, "tirar", { max: 30 }));
+    return { mudaram: mudou };
   });
 
   rotas.post("/acervo/faixas", async (pedido) => {
@@ -49,7 +60,7 @@ export function rotasDoAcervo(rotas: Rotas, estado: Estado): void {
     const o = objeto(await pedido.json());
     const campos = {
       nome: textoOpcional(o, "nome", { max: 300 }),
-      temas: o.temas == null ? undefined : textos(o, "temas", { max: 30 }),
+      temas: o.temas == null ? undefined : textos(o, "temas", { max: 60 }),
       comentario_pessoal: textoOpcional(o, "comentario", { max: 2000 }),
     };
     try {

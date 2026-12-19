@@ -138,13 +138,15 @@ export interface Promocao {
 export function promover(acervo: Acervo, caminho: string, soMostrar: boolean, vocabulario: Vocabulario = vocabularioOficial(acervo.pastaAcervo)): Promocao {
   const linhas: string[] = [];
   const ajustes = acervo.ajustes();
+  const ficam: typeof ajustes = {};
   if (Object.keys(ajustes).length) {
     const dataset = lerDataset(caminho);
     const porId = new Map(dataset.musicas.map((m) => [m.id, m]));
     for (const [id, campos] of Object.entries(ajustes)) {
       const faixa = porId.get(id) as (Faixa & Record<string, unknown>) | undefined;
       if (!faixa) {
-        linhas.push(`? ${id} não existe mais no acervo (ignorado)`);
+        linhas.push(`? ${id} não é do acervo oficial (é do catálogo): a correção continua na sua pasta`);
+        ficam[id] = campos;
         continue;
       }
       const mudou = Object.entries(campos)
@@ -157,7 +159,7 @@ export function promover(acervo: Acervo, caminho: string, soMostrar: boolean, vo
     }
     if (!soMostrar) {
       writeFileSync(caminho, formatar(dataset), "utf-8");
-      gravarJson(acervo.arquivoAjustes, { faixas: {} });
+      gravarJson(acervo.arquivoAjustes, { faixas: ficam });
     }
   }
   const aprendidas = acervo.aprendidas();

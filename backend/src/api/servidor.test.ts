@@ -271,9 +271,26 @@ describe("REST", () => {
     await f().pedir("DELETE", "/playlists/alb");
   });
 
+  it("filtros salvos e temas em várias de uma vez", async () => {
+    const filtros = (await f().pedir("GET", "/filtros")).json();
+    expect(filtros.length).toBeGreaterThan(10);
+    const meu = { id: "meu", nome: "Emboscada", expressao: "combate e floresta", fixado: true, atualizadaEm: 1 };
+    expect((await f().pedir("PUT", "/filtros/meu", { json: meu })).status).toBe(200);
+    expect((await f().pedir("PUT", "/filtros/meu", { json: { ...meu, expressao: "" } })).status).toBe(422);
+    expect((await f().pedir("DELETE", `/filtros/${filtros[0].id}`)).status).toBe(204);
+    const acervo = (await f().pedir("GET", "/acervo")).json();
+    expect(acervo.filtros.map((x: any) => x.id)).toEqual(["meu", ...filtros.slice(1).map((x: any) => x.id)]);
+    const ids = acervo.musicas.slice(-2).map((x: any) => x.id);
+    expect((await f().pedir("POST", "/acervo/temas", { json: { ids, por: ["sessão zero"], tirar: [] } })).json()).toEqual({ mudaram: 2 });
+    const depois = (await f().pedir("GET", "/acervo")).json();
+    expect(depois.musicas.filter((x: any) => x.temas.includes("sessão zero"))).toHaveLength(2);
+    expect(depois.grupos["sessao zero"]).toBe("meus");
+    expect((await f().pedir("POST", "/acervo/temas", { json: { ids, por: [], tirar: ["Sessão Zero"] } })).json()).toEqual({ mudaram: 2 });
+  });
+
   it("modo Mesa: troca, corrige uma música e avisa os painéis", async () => {
     const painel = await f().conectar();
-    expect((await f().pedir("GET", "/mesa")).json()).toEqual({ modo: "mesa", aceitaCanto: false, correcoes: {} });
+    expect((await f().pedir("GET", "/mesa")).json()).toMatchObject({ modo: "mesa", correcoes: {} });
     const fora = (await f().pedir("POST", "/catalogo/buscar", { json: { texto: "sertanejo" } })).json();
     expect(fora.fora).toBe(true);
     const id = fora.musicas[0].faixaId;

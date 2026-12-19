@@ -139,7 +139,7 @@ mesmos em `backend/src/`, com `.ts`. O único Python que sobrou é o
   "Diagnóstico" (`GET /diagnostico`).
 - **API** (`backend/src/api/`): `node:http` + `ws`, sem framework. O
   `servidor.ts` só monta as peças; rotas em `api/rotas/<assunto>.ts`
-  (sistema, acervo, catalogo, mesa, playlists, colecoes, youtube, discord); o canal de tempo
+  (sistema, acervo, catalogo, mesa, filtros, playlists, colecoes, youtube, discord); o canal de tempo
   real em `api/canal.ts`. A entrada do programa é `src/principal.ts`.
 - **Porta do Freddy: 47824**, só em `127.0.0.1`. O **Porteiro**
   (`api/porteiro.ts`) confere TODO pedido, HTTP e WebSocket: Host só
@@ -150,20 +150,25 @@ mesmos em `backend/src/`, com `.ts`. O único Python que sobrou é o
   livre (`api/clienteDeTeste.ts`). Link externo quem abre é o backend
   (`POST /abrir`, lista fechada de sites). Não abrir pra rede sem login
   (Fase 3).
-- **Modo Mesa e modo Livre** (v0.9.0): a regra do que cabe na sessão é
-  `navegador/imersao.ts` e os filtros são `navegador/filtro.ts`; o backend e o
-  painel usam os dois. Cada música leva uma `ficha` (cenas, climas, lugares,
-  energia, canto), que o `catalogo/servico.ts` monta. O modo e as correções do
-  mestre ficam no `mesa.json` (`dados/mesa.ts`), e quem muda avisa todos os
-  painéis (mensagem `mesa` no `/ws`). Na Mesa, o que está fora ou vem do
-  YouTube só toca depois de um "toca assim mesmo".
+- **O filtro é um texto** (v0.9.0): `(combate ou chefe) e floresta sem coral`.
+  Quem lê, escreve e edita é `navegador/expressao.ts`; o que cada palavra
+  quer dizer sai do dicionário (`navegador/temas.ts`), montado das próprias
+  músicas. **Não criar lista fixa de temas, cenas ou climas na tela.** Tudo
+  que filtra usa isso: o campo (`componentes/filtro/`), os filtros salvos
+  (`filtros.json`), a regra da Mesa (`mesa.json`, `navegador/imersao.ts`) e o
+  chat. Coisa nova (cenas, coleção que se atualiza, um agente de IA bem mais
+  pra frente) entra escrevendo esse texto, sem outro formato.
+- **`catalogo/biblioteca.ts` junta tudo** no backend: acervo antigo, catálogo,
+  correções do mestre (também em música do catálogo), modo Mesa e a busca do
+  chat. Na Mesa, o que está fora ou vem do YouTube só toca depois de um "toca
+  assim mesmo".
 - **Nunca rodar o yt-dlp vídeo por vídeo em sequência:** em 19/12/2026, 19
   seguidos fizeram o YouTube pedir login, e aí nenhuma música toca. Pra ler
   muitos links, `audio/fontes/lote.ts` (consulta pública de título + uma
   chamada por grupo de 50).
 - **Anotações** (`comum/guardados.ts`): a marca de tempo tem `id` que nunca
   muda; é por ele que o soundboard vai chamar a marca.
-- **Dados do mestre** (playlists e álbuns, `colecoes.json`, `mesa.json`, `ajustes.json` com as correções de
+- **Dados do mestre** (playlists e álbuns, `colecoes.json`, `mesa.json`, `filtros.json`, `ajustes.json` com as correções de
   nome/temas, `aprendidas.json` com as faixas novas, `discord.json`,
   `freddy.log`, o yt-dlp baixado, o `catalogo.db`) ficam na pasta do usuário
   (`~/.local/share/Freddy`, `%APPDATA%\Freddy`), nunca no repositório. O

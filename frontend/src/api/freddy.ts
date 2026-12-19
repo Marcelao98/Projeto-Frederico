@@ -6,6 +6,7 @@
 
 import type { Faixa, Musica, VocabularioBruto } from "../comum/tipos";
 import type { Lote } from "../comum/youtube";
+import type { FiltroSalvo } from "../navegador/filtros";
 import type { EstadoDaMesa, Modo } from "../navegador/imersao";
 import { criarArmazem } from "../estado/armazem";
 import type { Colecao, PlaylistSalva } from "../comum/guardados";
@@ -13,6 +14,7 @@ import pacote from "../../package.json";
 
 export const ENDERECO_PADRAO = "127.0.0.1:47824";
 const PRAZO_DA_SAUDE_MS = 800;
+const TEMAS_POR_VEZ = 5_000; // o limite de POST /acervo/temas
 
 /** A versão deste painel: o backend que vem junto no app tem que ser a mesma. */
 export const VERSAO_DO_PAINEL: string = pacote.version;
@@ -141,11 +143,29 @@ export class ApiFreddy {
   }
 
   acervo() {
-    return this.pedir<{ musicas: Faixa[]; vocabulario: VocabularioBruto; nomesDosFiltros: Record<string, string>; mesa: EstadoDaMesa }>("/acervo");
+    return this.pedir<{ musicas: Faixa[]; vocabulario: VocabularioBruto; grupos: Record<string, string>; mesa: EstadoDaMesa; filtros: FiltroSalvo[] }>("/acervo");
   }
 
-  /** Troca o modo (Mesa ou Livre) ou se a Mesa aceita letra cantada. */
-  mudarMesa(mudanca: { modo?: Modo; aceitaCanto?: boolean }) {
+  /** Põe e tira temas de várias músicas. */
+  async mudarTemas(ids: string[], por: string[], tirar: string[]) {
+    let mudaram = 0;
+    for (let i = 0; i < ids.length; i += TEMAS_POR_VEZ) {
+      const corpo = JSON.stringify({ ids: ids.slice(i, i + TEMAS_POR_VEZ), por, tirar });
+      mudaram += (await this.pedir<{ mudaram: number }>("/acervo/temas", { method: "POST", body: corpo })).mudaram;
+    }
+    return { mudaram };
+  }
+
+  salvarFiltro(f: FiltroSalvo) {
+    return this.pedir<FiltroSalvo>(`/filtros/${encodeURIComponent(f.id)}`, { method: "PUT", body: JSON.stringify(f) });
+  }
+
+  excluirFiltro(id: string) {
+    return this.pedir<void>(`/filtros/${encodeURIComponent(id)}`, { method: "DELETE" });
+  }
+
+  /** Troca o modo (Mesa ou Livre) ou a regra do que cabe na Mesa. */
+  mudarMesa(mudanca: { modo?: Modo; regra?: string }) {
     return this.pedir<EstadoDaMesa>("/mesa", { method: "PUT", body: JSON.stringify(mudanca) });
   }
 

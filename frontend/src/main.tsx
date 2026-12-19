@@ -8,6 +8,7 @@ import { App } from "./App";
 import { acervoAtual, montarAcervo } from "./estado/acervo";
 import { ApiFreddy, VERSAO_DO_PAINEL, discord, esperarFreddy, freddy, versoesBatem, type EstadoDiscord } from "./api/freddy";
 import { usarColecoesDoFreddy } from "./estado/colecoes";
+import { filtrosSalvos } from "./estado/filtros";
 import { mesaAtual } from "./estado/mesa";
 import { definirAvisoDeFalha, usarPlaylistsDoFreddy } from "./estado/playlists";
 import { aplicarTema, temaAtual } from "./estado/temas";
@@ -53,7 +54,8 @@ async function iniciar() {
     raiz.render(<TelaDeAbertura situacao="sem-freddy" />);
     return;
   }
-  acervoAtual.escrever(montarAcervo(acervo.musicas, acervo.vocabulario, acervo.nomesDosFiltros));
+  acervoAtual.escrever(montarAcervo(acervo.musicas, acervo.vocabulario, acervo.grupos));
+  filtrosSalvos.escrever(acervo.filtros);
   mesaAtual.escrever(acervo.mesa);
 
   const motor = new MotorRemoto(api.urlDoMotor);

@@ -9,6 +9,7 @@ import vocabularioJson from "@acervo/vocabulario.json";
 import { MAX_RESULTADOS_DA_BUSCA, buscarPorTags, montarVocabulario, sortear, type Vocabulario } from "../navegador/busca";
 import { normalizar } from "../comum/texto";
 import type { Faixa, VocabularioBruto } from "../comum/tipos";
+import { Dicionario } from "../navegador/temas";
 import { criarArmazem } from "./armazem";
 
 export interface Contagem {
@@ -19,9 +20,10 @@ export interface Contagem {
 export interface Acervo {
   faixas: Faixa[];
   vocabulario: Vocabulario;
-  /** O vocabulário como veio, e os nomes das opções dos filtros (pra montar o acervo de um modo). */
+  /** O vocabulário como veio (pra montar o acervo de um modo). */
   bruto: VocabularioBruto;
-  nomesDosFiltros: Record<string, string>;
+  /** Tudo que dá pra filtrar (de todas as músicas, mesmo no acervo de um modo). */
+  readonly dicionario: Dicionario;
   /** Categorias de busca, da mais usada pra menos. */
   categorias: Contagem[];
   /** Franquias (origens), da maior pra menor. */
@@ -33,7 +35,8 @@ export interface Acervo {
   sortearDaBusca(texto: string): { escolhidas: Faixa[]; total: number };
 }
 
-export function montarAcervo(faixas: Faixa[], bruto: VocabularioBruto, nomesDosFiltros: Record<string, string> = {}): Acervo {
+export function montarAcervo(faixas: Faixa[], bruto: VocabularioBruto, grupos: Record<string, string> = {}, pronto?: Dicionario): Acervo {
+  let dicionario = pronto;
   const vocabulario = montarVocabulario(bruto);
   const porId = new Map(faixas.map((f) => [f.id, f]));
 
@@ -58,7 +61,9 @@ export function montarAcervo(faixas: Faixa[], bruto: VocabularioBruto, nomesDosF
     faixas,
     vocabulario,
     bruto,
-    nomesDosFiltros,
+    get dicionario() {
+      return (dicionario ??= new Dicionario(faixas, vocabulario, grupos));
+    },
     categorias,
     origens,
     porId: (id) => porId.get(id),
@@ -78,10 +83,10 @@ export const acervoAtual = criarArmazem<Acervo>(montarAcervo([], vocabularioJson
 
 /** Busca o acervo do Freddy de novo (depois de editar ou ensinar faixa). */
 export async function recarregarAcervo(api: {
-  acervo(): Promise<{ musicas: Faixa[]; vocabulario: VocabularioBruto; nomesDosFiltros?: Record<string, string> }>;
+  acervo(): Promise<{ musicas: Faixa[]; vocabulario: VocabularioBruto; grupos?: Record<string, string> }>;
 }) {
   const novo = await api.acervo();
-  acervoAtual.escrever(montarAcervo(novo.musicas, novo.vocabulario, novo.nomesDosFiltros));
+  acervoAtual.escrever(montarAcervo(novo.musicas, novo.vocabulario, novo.grupos));
 }
 
 // As categorias ficam sem acento no JSON ("epico"); na tela, com.

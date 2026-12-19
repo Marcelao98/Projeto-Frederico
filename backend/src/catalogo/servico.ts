@@ -18,8 +18,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "./sqlite";
 import type { Faixa, Ficha, Musica } from "@painel/comum/tipos";
 import { sortear } from "@painel/navegador/busca";
-import { fichaDasCategorias, marcasDasCategorias } from "@painel/navegador/filtro";
-import { cabeNaMesa, combinaComMesa, type EstadoDaMesa } from "@painel/navegador/imersao";
+import { chaveDoTema } from "@painel/navegador/temas";
 import { registro, textoDoErro } from "../registro";
 import { VERSAO } from "../versao";
 import { compilar } from "./compilar";
@@ -62,8 +61,7 @@ interface Carregado {
     tipoObra: Map<string, string>;
     apelidos: Map<string, string[]>;
   };
-  gavetas: Map<string, string>; // tag → clima, cenario, ocasiao...
-  nomesDosFiltros: Record<string, string>; // tag ou família de gênero → o nome na tela
+  grupos: Record<string, string>; // tema → clima, cenario, cena, genero... (navegador/temas.ts)
 }
 
 // Catálogo já carregado neste processo (mesmos CSV, mesma versão): não recompila.
@@ -79,10 +77,11 @@ export interface ResultadoDaBusca {
   fora?: boolean;
 }
 
+const SEM_FAIXAS: Faixa[] = [];
+
 export class CatalogoDoApp {
   private dentro: Carregado | null = null;
   private faixas: Faixa[] | null = null;
-  private readonly fichas = new Map<string, Ficha>();
   erro: string | null = null;
   private avisarTentado!: () => void;
   /** Resolve quando a primeira carga termina, dando certo (`pronto`) ou não (`erro`). */
@@ -179,7 +178,6 @@ export class CatalogoDoApp {
     let dentro = JA_CARREGADO.get(memoria);
     if (!dentro) JA_CARREGADO.set(memoria, (dentro = this.carregar(arquivoDb)));
     this.faixas = null;
-    this.fichas.clear();
     this.dentro = dentro;
     this.erro = null;
     this.avisarTentado();
@@ -234,11 +232,15 @@ export class CatalogoDoApp {
           tipoObra: pares("SELECT id AS k, tipo AS v FROM obra"),
           apelidos,
         },
-        gavetas: pares("SELECT id AS k, gaveta AS v FROM tag"),
-        nomesDosFiltros: Object.fromEntries([
-          ...pares("SELECT id AS k, nome AS v FROM tag WHERE gaveta IN ('clima', 'cenario', 'ocasiao')"),
-          ...pares("SELECT id AS k, nome AS v FROM genero WHERE pai IS NULL OR pai = ''"),
-        ]),
+        // O primeiro que chega fica: um nome repetido vale pelo grupo mais útil.
+        grupos: Object.fromEntries(
+          [
+            ...[...apelidos.values()].flat().map((a) => [a, "de"]),
+            ...linhas<{ nome: string }>("SELECT nome FROM genero").map((g) => [g.nome, "genero"]),
+            ...linhas<{ id: string; nome: string; gaveta: string }>("SELECT id, nome, gaveta FROM tag").map((x) => [x.nome, x.id.startsWith("rpg-") ? "cena" : x.gaveta]),
+            ["instrumental", "instrumento"],
+          ].map(([nome, grupo]) => [chaveDoTema(nome), grupo]),
+        ),
       };
     } finally {
       con.close();
@@ -251,10 +253,8 @@ export class CatalogoDoApp {
    * link vivo. Temas = os nomes das tags, gêneros e a década; as categorias vêm das
    * tags (mesmos nomes do vocabulário do acervo).
    */
-  faixasParaAcervo(jaTem: Set<string> = new Set()): Faixa[] {
-    if (!this.dentro) return [];
-    this.faixas ??= this.montarFaixas(this.dentro);
-    return this.faixas.filter((f) => !jaTem.has(f.id));
+  faixasOriginais(): Faixa[] {
+    return this.dentro ? (this.faixas ??= this.montarFaixas(this.dentro)) : SEM_FAIXAS;
   }
 
   private montarFaixas({ cat, rotulos }: Carregado): Faixa[] {
@@ -286,43 +286,31 @@ export class CatalogoDoApp {
     return faixas;
   }
 
-  /** As marcas da música, pros filtros e pro modo Mesa; undefined se o catálogo não conhece. */
+  /** O que o catálogo sabe da música além dos temas; undefined se ele não conhece. */
   ficha(mid: string): Ficha | undefined {
     const m = this.dentro?.cat.musicas.get(mid);
-    if (!this.dentro || !m) return undefined;
-    const { gavetas, cat } = this.dentro;
-    const tags = [...m.tags.keys()];
-    const da = (gaveta: string) => tags.filter((t) => gavetas.get(t) === gaveta);
-    const ocasioes = da("ocasiao");
-    const cenas = ocasioes.filter((t) => t.startsWith("rpg-"));
-    const generos = new Set(m.generos.keys());
-    return {
-      cenas,
-      climas: da("clima"),
-      lugares: da("cenario"),
-      ocasioes: ocasioes.filter((t) => !t.startsWith("rpg-")),
-      generos: [...generos].filter((g) => !cat.pai.get(g)),
-      energia: m.energia,
-      canto: Boolean(m.tem_voz) && !m.tags.has("coral"),
-      mesa: combinaComMesa({ generos, temCena: cenas.length > 0, temVoz: Boolean(m.tem_voz) }),
-    };
+    return m && { energia: m.energia, canto: Boolean(m.tem_voz) && !m.tags.has("coral"), marcas: [] };
   }
 
   /**
-   * A faixa do acervo antigo com a ficha do catálogo. Se o mestre mudou os
-   * temas, as cenas e os climas saem dos temas dele. Faixa que a mesa ensinou
-   * só tem as categorias, e sempre cabe na mesa.
+   * A faixa do acervo antigo com o que o catálogo sabe dela. Se o mestre mudou
+   * os temas, as cenas e os climas são só os dele; o resto (gênero,
+   * instrumento, lugar) continua.
    */
   comFicha(faixa: Faixa, temasDoMestre = false): Faixa {
     const ficha = this.ficha(faixa.id);
-    const categorias = faixa.categorias ?? [];
-    if (!ficha) return { ...faixa, ficha: fichaDasCategorias(categorias) };
-    return { ...faixa, ficha: temasDoMestre ? { ...ficha, ...marcasDasCategorias(categorias) } : ficha };
+    if (!this.dentro || !ficha) return { ...faixa, ficha: { energia: null, canto: false, marcas: [], ensinada: true } };
+    const m = this.dentro.cat.musicas.get(faixa.id)!;
+    const { rotulos, grupos } = this.dentro;
+    const marcas = [...[...m.tags.keys()].map((t) => rotulos.tag.get(t) ?? t), ...[...m.generos.keys()].map((g) => rotulos.genero.get(g) ?? g)];
+    if (m.tem_voz === 0) marcas.push("instrumental");
+    const ficam = temasDoMestre ? marcas.filter((t) => !["cena", "clima"].includes(grupos[chaveDoTema(t)])) : marcas;
+    return { ...faixa, ficha: { ...ficha, marcas: ficam } };
   }
 
-  /** Os nomes das opções dos filtros (tag ou família de gênero → nome). */
-  get nomesDosFiltros(): Record<string, string> {
-    return this.dentro?.nomesDosFiltros ?? {};
+  /** De que grupo é cada tema do catálogo (chave → grupo). */
+  get gruposDosTemas(): Record<string, string> {
+    return this.dentro?.grupos ?? {};
   }
 
   /** A música no formato da fila ({titulo, link, faixaId, origem}); null se não tem como tocar. */
@@ -346,20 +334,14 @@ export class CatalogoDoApp {
    * catálogo não reconheceu ("toca aquela do shrek"): melhor deixar pro acervo
    * antigo e pro YouTube do que tocar outra coisa.
    */
-  buscar(pedido: string, quantas = MAX_POR_PEDIDO, mesa?: EstadoDaMesa): ResultadoDaBusca {
-    if (!mesa || mesa.modo === "livre") return this.escolher(pedido, quantas);
-    const dentro = this.escolher(pedido, quantas, (mid) => cabeNaMesa(mid, this.fichaGuardada(mid), mesa));
+  buscar(pedido: string, quantas = MAX_POR_PEDIDO, cabe?: (mid: string) => boolean): ResultadoDaBusca {
+    if (!cabe) return this.escolher(pedido, quantas);
+    const dentro = this.escolher(pedido, quantas, cabe);
     if (dentro.entendeu && !dentro.aproximado) return dentro;
     // "triste e pagode": o triste da mesa não é o que pediram; o certo existe, mas está fora.
     const tudo = this.escolher(pedido, quantas);
     if (dentro.entendeu && tudo.aproximado) return dentro;
     return tudo.entendeu ? { ...tudo, fora: true } : tudo;
-  }
-
-  private fichaGuardada(mid: string): Ficha | undefined {
-    let ficha = this.fichas.get(mid);
-    if (!ficha && (ficha = this.ficha(mid))) this.fichas.set(mid, ficha);
-    return ficha;
   }
 
   private escolher(pedido: string, quantas: number, aceita?: (mid: string) => boolean): ResultadoDaBusca {

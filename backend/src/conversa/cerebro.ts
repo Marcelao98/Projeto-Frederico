@@ -12,7 +12,6 @@ import { MAX_RESULTADOS_DA_BUSCA, buscarPorTags, sortear } from "@painel/navegad
 import {
   MESA_PADRAO,
   NADA_PRA_CONFIRMAR,
-  cabeNaMesa,
   comandoDeModo,
   falaDoModo,
   falaDoYoutubeNaMesa,
@@ -22,9 +21,8 @@ import {
 } from "@painel/navegador/imersao";
 import { interpretarPedido, type Pedido } from "@painel/navegador/pedido";
 import { NadaEncontrado, motivoEmPortugues, type YoutubeDados } from "../audio/fontes/youtube";
-import type { CatalogoDoApp } from "../catalogo/servico";
+import type { Biblioteca } from "../catalogo/biblioteca";
 import type { Acervo } from "../dados/acervo";
-import type { ModoDaMesa } from "../dados/mesa";
 import { acharPlaylist, mesmoNome, type Playlists } from "../dados/playlists";
 import { MAX_FILA, novoUid, type EventoMotor, type Motor, type Onde } from "../salas/motor";
 
@@ -82,10 +80,8 @@ function avisoDeLimite(entraram: number, total: number): string {
 }
 
 export class Conversa {
-  /** O CatalogoDoApp, quando o servidor liga (api/servidor.ts). */
-  catalogo: CatalogoDoApp | null = null;
-  /** O modo Mesa ou Livre (null = Livre). */
-  mesa: ModoDaMesa | null = null;
+  /** As músicas, os filtros e o modo Mesa, quando o servidor liga (api/servidor.ts). */
+  biblioteca: Biblioteca | null = null;
   /** O que espera um "toca assim mesmo" (fora da mesa, ou veio do YouTube). */
   private oferta: Musica[] | null = null;
 
@@ -114,13 +110,13 @@ export class Conversa {
   }
 
   private get modoAtual(): EstadoDaMesa {
-    return this.mesa?.estado() ?? { ...MESA_PADRAO, modo: "livre" };
+    return this.biblioteca?.mesa.estado() ?? { ...MESA_PADRAO, modo: "livre" };
   }
 
   private async modo(comando: ComandoDeModo): Promise<string> {
     if (comando.acao === "qual") return falaDoModo(this.modoAtual.modo, false);
     if (comando.acao === "trocar") {
-      this.mesa?.mudar({ modo: comando.modo });
+      this.biblioteca?.mesa.mudar({ modo: comando.modo });
       return falaDoModo(this.modoAtual.modo, true);
     }
     const musicas = this.oferta;
@@ -203,10 +199,9 @@ export class Conversa {
 
   private async tocarBusca(busca: string): Promise<string> {
     this.oferta = null;
-    const mesa = this.modoAtual;
-    // 1º o catálogo novo (entende gênero, época, ocasião, gíria); se ele não entender
+    // 1º os filtros e os temas do mestre, e o catálogo novo (entende gênero, época, ocasião, gíria); se ele não entender
     // o pedido inteiro, o acervo antigo (tem o que a mesa ensinou); por fim, o YouTube.
-    const doCatalogo = this.catalogo?.pronto ? this.catalogo.buscar(busca, undefined, mesa) : null;
+    const doCatalogo = this.biblioteca?.buscar(busca);
     let musicas: Musica[];
     let total: number;
     if (doCatalogo?.fora) {
@@ -216,7 +211,7 @@ export class Conversa {
     if (doCatalogo?.musicas.length) {
       ({ musicas, total } = doCatalogo);
     } else {
-      const faixas = this.acervo.faixas().filter((f) => cabeNaMesa(f.id, this.catalogo?.ficha(f.id), mesa));
+      const faixas = this.biblioteca?.antigasDoModo() ?? this.acervo.faixas();
       const achadas = buscarPorTags(busca, faixas, this.acervo.vocabularioDaBusca());
       if (!achadas.length) return this.buscaLivre(busca);
       total = achadas.length;

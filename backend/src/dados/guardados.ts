@@ -7,10 +7,12 @@ export class Guardados<T extends { id: string }> {
     readonly arquivo: string,
     /** O nome da lista dentro do arquivo: { "playlists": [...] }. */
     private readonly chave: string,
+    /** O que vem de fábrica, enquanto o mestre não mexeu (o arquivo não existe). */
+    private readonly deFabrica: () => T[] = () => [],
   ) {}
 
   listar(): T[] {
-    return lerJson<Record<string, T[]>>(this.arquivo, {})[this.chave] ?? [];
+    return lerJson<Record<string, T[]>>(this.arquivo, {})[this.chave] ?? this.deFabrica();
   }
 
   /** Cria ou substitui (pelo id) e põe no topo da lista. */

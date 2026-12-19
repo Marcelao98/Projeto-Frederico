@@ -1,42 +1,34 @@
 /**
  * Modo Mesa e modo Livre: o que cabe na sessão sem quebrar a imersão.
  *
- * Mesa: só trilha, clássica e ambiente, com cena de RPG marcada ou
- * instrumental, sem novela e (a não ser que o mestre aceite) sem letra
- * cantada. Coral pode. Livre: tudo. O mestre corrige música por música, e a
- * correção dele vale mais que a regra. Um código só: o backend (chat do
- * Discord e catálogo) e o painel usam este arquivo.
+ * Mesa: o que passa na regra, que é um filtro como os outros (expressao.ts) e
+ * o mestre muda como quiser. Livre: tudo. A correção que ele fez numa música
+ * vale mais que a regra. Um código só: o backend (chat do Discord e catálogo)
+ * e o painel usam este arquivo.
  */
 
 import { normalizar } from "../comum/texto";
-import type { Ficha } from "../comum/tipos";
+import type { Faixa } from "../comum/tipos";
+import type { Dicionario } from "./temas";
 
 export type Modo = "mesa" | "livre";
 
 export interface EstadoDaMesa {
   modo: Modo;
-  /** No modo Mesa, deixa entrar música com letra cantada. */
-  aceitaCanto: boolean;
+  /** O filtro do que cabe na mesa. */
+  regra: string;
   /** O que o mestre disse de cada música (id → cabe na mesa?). */
   correcoes: Record<string, boolean>;
 }
 
-export const MESA_PADRAO: EstadoDaMesa = { modo: "mesa", aceitaCanto: false, correcoes: {} };
+/** A de fábrica: trilha, clássica e ambiente; fora novela e letra cantada (coral pode). */
+export const REGRA_DE_FABRICA = '("trilha sonora" ou "música clássica" ou ambiente) sem "trilha de novela" sem "letra cantada"';
+export const MESA_PADRAO: EstadoDaMesa = { modo: "mesa", regra: REGRA_DE_FABRICA, correcoes: {} };
 
-const GENEROS_DA_MESA = ["trilha-sonora", "classica", "ambiente"];
-
-/** A regra, pelos dados do catálogo (os gêneros já com os pais). O canto é conferido à parte. */
-export function combinaComMesa(m: { generos: ReadonlySet<string>; temCena: boolean; temVoz: boolean }): boolean {
-  if (!GENEROS_DA_MESA.some((g) => m.generos.has(g)) || m.generos.has("trilha-de-novela")) return false;
-  return m.temCena || !m.temVoz;
-}
-
-/** Sem ficha (a mesa ensinou essa música): cabe. */
-export function cabeNaMesa(id: string | undefined, ficha: Ficha | undefined, mesa: EstadoDaMesa): boolean {
-  if (mesa.modo === "livre") return true;
-  if (id !== undefined && Object.hasOwn(mesa.correcoes, id)) return mesa.correcoes[id];
-  if (!ficha) return true;
-  return ficha.mesa && (mesa.aceitaCanto || !ficha.canto);
+/** O teste do que cabe na mesa, pronto pra rodar em todas (não olha o modo). */
+export function testeDaMesa(mesa: EstadoDaMesa, dicionario: Dicionario): (f: Faixa) => boolean {
+  const passa = dicionario.compilar(dicionario.ler(mesa.regra));
+  return (f) => (Object.hasOwn(mesa.correcoes, f.id) ? mesa.correcoes[f.id] : f.ficha?.ensinada === true || passa(f));
 }
 
 export type ComandoDeModo = { acao: "trocar"; modo: Modo } | { acao: "qual" } | { acao: "assim_mesmo" };
@@ -56,7 +48,7 @@ export function comandoDeModo(texto: string): ComandoDeModo | null {
 
 export const NOME_DO_MODO: Record<Modo, string> = { mesa: "Mesa", livre: "Livre" };
 export const EXPLICACAO_DO_MODO: Record<Modo, string> = {
-  mesa: "só trilha, clássica e ambiente, pra não quebrar a imersão",
+  mesa: "só o que cabe na sua regra, pra não quebrar a imersão",
   livre: "todas as músicas, sem filtro",
 };
 

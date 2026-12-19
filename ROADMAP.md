@@ -206,9 +206,13 @@ Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
    - **Entrega 5: Fechar a 0.9.0**
      - [ ] 5.1 Acertar o que o Marcelo achou nos testes
      - [x] 5.2 Atualizar a versão e a documentação
-3. **v0.10.0**: cenas.
+   - **Entrega 6: Filtro livre** (pedido no teste de 19/12: nada fixo, fácil de mexer)
+     - [x] 6.1 Campo único com e/ou/sem, filtros salvos, temas próprios e regra da Mesa editável
+3. **v0.10.0**: cenas (uma cena pode usar um filtro salvo).
 4. **v0.11.0**: soundboard.
 5. **v0.12.0**: camadas.
+6. **Bem mais pra frente: agente de IA.** Ele só precisa escrever o texto de um
+   filtro (`navegador/expressao.ts`): a tela mostra as etiquetas e o mestre corrige.
 
 ### A ordem anterior (09/12/2026)
 

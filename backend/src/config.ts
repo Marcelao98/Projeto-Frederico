@@ -100,6 +100,7 @@ export const hostsDe = (c: Config): string[] => [`127.0.0.1:${c.porta}`, `localh
 
 export const arquivoPlaylists = (c: Config) => join(c.pasta, "playlists.json");
 export const arquivoColecoes = (c: Config) => join(c.pasta, "colecoes.json");
+export const arquivoFiltros = (c: Config) => join(c.pasta, "filtros.json");
 export const arquivoDiscord = (c: Config) => join(c.pasta, "discord.json");
 export const arquivoMesa = (c: Config) => join(c.pasta, "mesa.json");
 export const arquivoAprendidas = (c: Config) => join(c.pasta, "aprendidas.json");

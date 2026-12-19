@@ -11,12 +11,12 @@
  *   - palavras de preenchimento ("uma", "música", "de", "clima"...) são ignoradas.
  */
 
-import { normalizar, palavra } from "../comum/texto";
+import { normalizar, normalizarGuardando, palavra } from "../comum/texto";
 import type { Faixa, VocabularioBruto } from "../comum/tipos";
 
 export const MAX_RESULTADOS_DA_BUSCA = 15;
 
-const PALAVRAS_DE_PREENCHIMENTO = new Set([
+export const PALAVRAS_DE_PREENCHIMENTO = new Set([
   "musica", "musicas", "som", "sons", "faixa", "faixas", "trilha", "sonora",
   "algo", "alguma", "algum", "uma", "um", "umas", "uns",
   "de", "do", "da", "dos", "das", "a", "o", "as", "os",
@@ -67,7 +67,7 @@ export function montarVocabulario(bruto: VocabularioBruto): Vocabulario {
 /** Categorias que os temas crus de uma faixa dão a ela, em ordem alfabética. */
 export function categoriasDosTemas(temas: string[], vocabulario: Vocabulario): string[] {
   const categorias = new Set<string>();
-  for (const tema of temas) for (const c of vocabulario.porTema.get(normalizar(tema)) ?? []) categorias.add(c);
+  for (const tema of temas) for (const c of vocabulario.porTema.get(normalizarGuardando(tema)) ?? []) categorias.add(c);
   return [...categorias].sort();
 }
 

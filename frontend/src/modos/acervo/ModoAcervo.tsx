@@ -8,13 +8,14 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { CampoFiltro } from "../../componentes/filtro/CampoFiltro";
+import { useFiltro } from "../../componentes/filtro/useFiltro";
 import { Icone } from "../../componentes/Icone";
 import { recarregarAcervo, rotuloCategoria, type Acervo } from "../../estado/acervo";
 import { freddy, type ApiFreddy, type ResumoDaPlanilha } from "../../api/freddy";
 import { abrirMenuDaMusica } from "../../estado/menuRapido";
 import { useArmazem } from "../../estado/useArmazem";
 import { useMotor } from "../../motor/contexto";
-import { normalizar } from "../../comum/texto";
 import { musicaDaFaixa, type Faixa } from "../../comum/tipos";
 import { separarTemas } from "../chat/revisao";
 import "./acervo.css";
@@ -26,8 +27,7 @@ const semTema = (f: Faixa) => f.temas.length === 0 || f.temas.includes(SEM_TEMA)
 
 export function ModoAcervo({ acervo }: { acervo: Acervo }) {
   const api = useArmazem(freddy);
-  const [busca, setBusca] = useState("");
-  const [origem, setOrigem] = useState("");
+  const filtro = useFiltro(acervo.dicionario, acervo.faixas);
   const [soSemTema, setSoSemTema] = useState(false);
   const [limite, setLimite] = useState(PAGINA);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -40,15 +40,8 @@ export function ModoAcervo({ acervo }: { acervo: Acervo }) {
   };
   useEffect(() => () => clearTimeout(prazo.current), []);
 
-  const faixas = useMemo(() => {
-    const termo = normalizar(busca);
-    return acervo.faixas.filter(
-      (f) =>
-        (!origem || f.origem.nome === origem) &&
-        (!soSemTema || semTema(f)) &&
-        (!termo || normalizar(`${f.nome} ${f.origem.nome} ${f.temas.join(" ")}`).includes(termo)),
-    );
-  }, [acervo, busca, origem, soSemTema]);
+  const faixas = useMemo(() => (soSemTema ? filtro.resultado.filter(semTema) : filtro.resultado), [filtro.resultado, soSemTema]);
+  useEffect(() => setLimite(PAGINA), [filtro.texto, soSemTema]);
   const quantasSemTema = useMemo(() => acervo.faixas.filter(semTema).length, [acervo]);
 
   return (
@@ -68,27 +61,7 @@ export function ModoAcervo({ acervo }: { acervo: Acervo }) {
       )}
 
       <div className="acervo-filtros">
-        <div className="campo-busca">
-          <Icone nome="busca" tamanho={16} />
-          <input
-            value={busca}
-            onChange={(e) => {
-              setBusca(e.target.value);
-              setLimite(PAGINA);
-            }}
-            placeholder="Filtra por nome, franquia ou tema"
-            aria-label="Filtrar o acervo"
-            spellCheck={false}
-          />
-        </div>
-        <select value={origem} onChange={(e) => setOrigem(e.target.value)} aria-label="Franquia">
-          <option value="">Todas as franquias</option>
-          {acervo.origens.map((o) => (
-            <option key={o.nome} value={o.nome}>
-              {o.nome} ({o.quantas})
-            </option>
-          ))}
-        </select>
+        <CampoFiltro filtro={filtro} dica="Filtra por tema, jogo, artista ou nome" />
         <label className="marcar">
           <input type="checkbox" checked={soSemTema} onChange={(e) => setSoSemTema(e.target.checked)} />
           Só sem tema ({quantasSemTema})

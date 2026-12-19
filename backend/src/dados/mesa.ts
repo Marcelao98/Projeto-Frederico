@@ -20,7 +20,7 @@ export class ModoDaMesa {
     }
     this.atual = {
       modo: salvo.modo === "livre" ? "livre" : MESA_PADRAO.modo,
-      aceitaCanto: salvo.aceitaCanto === true,
+      regra: salvo.regra?.trim() || MESA_PADRAO.regra,
       correcoes: { ...salvo.correcoes },
     };
   }
@@ -29,11 +29,12 @@ export class ModoDaMesa {
     return this.atual;
   }
 
-  mudar(mudanca: { modo?: Modo; aceitaCanto?: boolean }): EstadoDaMesa {
+  mudar(mudanca: { modo?: Modo; regra?: string }): EstadoDaMesa {
     return this.gravar({
       ...this.atual,
       ...(mudanca.modo !== undefined ? { modo: mudanca.modo } : {}),
-      ...(mudanca.aceitaCanto !== undefined ? { aceitaCanto: mudanca.aceitaCanto } : {}),
+      // Regra vazia volta pra de fábrica: "cabe tudo" já é o modo Livre.
+      ...(mudanca.regra !== undefined ? { regra: mudanca.regra.trim() || MESA_PADRAO.regra } : {}),
     });
   }
 

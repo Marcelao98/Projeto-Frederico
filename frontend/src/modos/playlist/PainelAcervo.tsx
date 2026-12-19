@@ -1,16 +1,16 @@
-/** As músicas pra montar a fila: busca e filtros (Filtros.tsx), no modo Mesa ou Livre. */
+/** As músicas pra montar a fila: o filtro (componentes/filtro/), no modo Mesa ou Livre. */
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
-import { FILTRO_VAZIO, aplicarFiltro, temFiltro } from "../../navegador/filtro";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { CampoFiltro } from "../../componentes/filtro/CampoFiltro";
+import { FiltrosSalvos } from "../../componentes/filtro/FiltrosSalvos";
+import { useFiltro } from "../../componentes/filtro/useFiltro";
+import { BotaoTemas } from "./BotaoTemas";
 import { JanelaLinks } from "./JanelaLinks";
-import { Filtros } from "./Filtros";
 import { clicarNaCaixinha, marcar, type Marcadas } from "./marcadas";
 import { BotaoPlaylist } from "./BotaoPlaylist";
 import { CartaoMusica } from "../../componentes/CartaoMusica";
 import { Icone } from "../../componentes/Icone";
 import { rotuloCategoria, type Acervo } from "../../estado/acervo";
-import { mesaAtual } from "../../estado/mesa";
-import { useArmazem } from "../../estado/useArmazem";
 import { useEstadoDoMotor, useMotor } from "../../motor/contexto";
 import { MAX_FILA, type Onde } from "../../motor/tipos";
 import { MAX_RESULTADOS_DA_BUSCA, sortear } from "../../navegador/busca";
@@ -32,11 +32,9 @@ export function PainelAcervo({
 }) {
   const motor = useMotor();
   const { tocando } = useEstadoDoMotor();
-  const [busca, setBusca] = useState("");
-  const { modo } = useArmazem(mesaAtual);
-  const [escolhido, setFiltro] = useState(FILTRO_VAZIO);
-  // Gênero e ocasião só existem no modo Livre: na Mesa eles deixariam a lista vazia.
-  const filtro = useMemo(() => (modo === "mesa" ? { ...escolhido, generos: [], ocasioes: [] } : escolhido), [modo, escolhido]);
+  const [link, setLink] = useState<string | null>(null);
+  const filtro = useFiltro(acervo.dicionario, acervo.faixas);
+  const { resultado } = filtro;
   const [limite, setLimite] = useState(PAGINA);
   // As marcadas ficam ao trocar de filtro: dá pra juntar de vários lugares antes de mandar.
   const [marcadas, setMarcadas] = useState<Marcadas<Faixa>>(new Map());
@@ -44,11 +42,8 @@ export function PainelAcervo({
   /** O texto da janela de colar links (null = fechada). */
   const [colando, setColando] = useState<string | null>(null);
 
-  const link = extrairLinkYoutube(busca);
-  const achadas = useMemo(() => (busca.trim() && !link ? acervo.buscar(busca) : acervo.faixas), [acervo, busca, link]);
-  const { faixas: resultado, contagens } = useMemo(() => aplicarFiltro(achadas, filtro), [achadas, filtro]);
-
-  const filtrando = Boolean(busca.trim()) || temFiltro(filtro);
+  useEffect(() => setLimite(PAGINA), [resultado]);
+  const ids = useMemo(() => [...marcadas.keys()], [marcadas]);
 
   const escolhidas = [...marcadas.values()].map(musicaDaFaixa);
   const todasMarcadas = resultado.length > 0 && resultado.every((f) => marcadas.has(f.id));
@@ -73,12 +68,6 @@ export function PainelAcervo({
     return r.entraram === musicas.length;
   }
 
-  function limparFiltros() {
-    setBusca("");
-    setFiltro(FILTRO_VAZIO);
-    setLimite(PAGINA);
-  }
-
   return (
     <section className="painel painel-acervo" aria-label="Acervo">
       <header className="painel-topo">
@@ -89,30 +78,21 @@ export function PainelAcervo({
       </header>
 
       <div className="campo-busca-linha">
-        <div className="campo-busca">
-          <Icone nome="busca" tamanho={16} />
-          <input
-            value={busca}
-            onChange={(e) => {
-              setBusca(e.target.value);
-              setLimite(PAGINA);
-            }}
-            onPaste={(e) => {
-              const colado = e.clipboardData.getData("text");
-              if (!pareceLote(colado)) return; // um link só continua aqui mesmo
-              e.preventDefault();
-              setColando(colado);
-            }}
-            placeholder='Busca ("chefe sem elden ring") ou cola um link'
-            aria-label="Buscar no acervo"
-            spellCheck={false}
-          />
-          {busca && (
-            <button className="botao-icone pequeno" onClick={() => setBusca("")} title="Limpar busca">
-              <Icone nome="x" tamanho={14} />
-            </button>
-          )}
-        </div>
+        <CampoFiltro
+          filtro={filtro}
+          dica="Digita um tema, um jogo ou cola um link"
+          aoDigitar={(texto) => {
+            const achado = extrairLinkYoutube(texto);
+            if (achado !== link) setLink(achado);
+            return achado !== null;
+          }}
+          aoColar={(e) => {
+            const colado = e.clipboardData.getData("text");
+            if (!pareceLote(colado)) return; // um link só continua aqui mesmo
+            e.preventDefault();
+            setColando(colado);
+          }}
+        />
         <button className="botao" onClick={() => setColando("")} title="Vários links, ou uma playlist do YouTube">
           <Icone nome="mais" tamanho={15} /> Colar links
         </button>
@@ -121,15 +101,7 @@ export function PainelAcervo({
         <JanelaLinks textoInicial={colando} fechar={() => setColando(null)} porNaFila={(m) => por(m, "fim")} avisar={avisar} editar={editar} />
       )}
 
-      <Filtros
-        filtro={filtro}
-        contagens={contagens}
-        nomes={acervo.nomesDosFiltros}
-        mudar={(novo) => {
-          setFiltro(novo);
-          setLimite(PAGINA);
-        }}
-      />
+      <FiltrosSalvos filtro={filtro} avisar={avisar} />
 
       <div className="acervo-acoes">
         <label className="marcar" title="Só as que o filtro mostra. Shift na caixinha marca o intervalo.">
@@ -141,11 +113,6 @@ export function PainelAcervo({
           />
           Marcar todas ({resultado.length.toLocaleString("pt-BR")})
         </label>
-        {filtrando && (
-          <button className="botao-texto" onClick={limparFiltros}>
-            Limpar busca e filtros
-          </button>
-        )}
         <div className="grupo-botoes">
           <button
             className="botao"
@@ -167,6 +134,7 @@ export function PainelAcervo({
             <Icone nome="mais" tamanho={15} /> Pôr na fila
           </button>
           <BotaoPlaylist musicas={escolhidas} rotulo="Guardar" avisar={avisar} editando={editando} editar={editar} />
+          <BotaoTemas ids={ids} avisar={avisar} />
           <button className="botao-texto" onClick={() => setMarcadas(new Map())}>
             Desmarcar
           </button>
@@ -205,7 +173,7 @@ export function PainelAcervo({
           </li>
         ))}
         {!resultado.length && !link && (
-          <li className="vazio">Nada com esses filtros. Tenta tirar um clima ou trocar a busca.</li>
+          <li className="vazio">Nenhuma música com esse filtro. Tira uma etiqueta, ou clica num "e" pra virar "ou".</li>
         )}
       </ul>
       {resultado.length > limite && (
