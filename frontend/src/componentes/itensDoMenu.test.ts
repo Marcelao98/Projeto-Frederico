@@ -37,7 +37,7 @@ describe("menu do botão direito", () => {
     motor = new MotorLocal(mudo);
     avisos = [];
     copiado = [];
-    pecas = { motor, avisar: (t) => avisos.push(t), escolherPlaylist() {}, copiar: async (t) => void copiado.push(t) };
+    pecas = { motor, avisar: (t) => avisos.push(t), escolherPlaylist() {}, copiar: async (t) => void copiado.push(t), mesa: { cabe: () => null, corrigir: async () => {} } };
     playlists.escrever([]);
     temaAtual.escrever("frederico");
     await motor.executar({ tipo: "adicionar", musicas: [m(1), m(2)] });
@@ -54,6 +54,16 @@ describe("menu do botão direito", () => {
     await usar(itens, "Copiar o link");
     expect(copiado).toEqual([m(3).link]);
     expect(avisos.at(-1)).toBe("Link copiado");
+  });
+
+  it("diz se cabe na mesa e guarda o contrário", async () => {
+    const corrigidas: [string, boolean][] = [];
+    const com = (cabe: boolean): PecasDoMenu => ({ ...pecas, mesa: { cabe: () => cabe, corrigir: async (x, c) => void corrigidas.push([x.titulo, c]) } });
+    await usar(itensDaMusica({ musica: m(3) }, com(true)), "Não cabe na mesa");
+    await usar(itensDaMusica({ musica: m(4) }, com(false)), "Cabe na mesa");
+    expect(corrigidas).toEqual([["Música 3", false], ["Música 4", true]]);
+    expect(avisos).toEqual(['"Música 3" não toca mais no modo Mesa', '"Música 4" agora toca no modo Mesa']);
+    expect(itensDaMusica({ musica: m(5) }, pecas).some((i) => /mesa/.test(i.nome))).toBe(false); // de fora do acervo
   });
 
   it("na fila: toca a que já está lá e tira da fila", async () => {

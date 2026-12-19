@@ -25,6 +25,7 @@ async function conectar(freddy: FreddyDeTeste): Promise<{ painel: PainelDeTeste;
   const estado = await painel.receber();
   expect(estado.tipo).toBe("estado");
   expect((await painel.receber()).tipo).toBe("progresso");
+  expect((await painel.receber()).tipo).toBe("mesa");
   expect((await painel.receber()).tipo).toBe("discord");
   return { painel, estado: estado.estado };
 }
@@ -221,6 +222,25 @@ describe("REST", () => {
     expect(r.musicas.every((x: any) => x.link.startsWith("https://www.youtube.com/") && x.faixaId)).toBe(true);
     expect((await f().pedir("POST", "/catalogo/buscar", { json: { texto: "zzzxqw" } })).json().musicas).toEqual([]);
     expect((await f().pedir("POST", "/catalogo/buscar", { json: { texto: "" } })).status).toBe(422);
+  });
+
+  it("modo Mesa: troca, corrige uma música e avisa os painéis", async () => {
+    const painel = await f().conectar();
+    expect((await f().pedir("GET", "/mesa")).json()).toEqual({ modo: "mesa", aceitaCanto: false, correcoes: {} });
+    const fora = (await f().pedir("POST", "/catalogo/buscar", { json: { texto: "sertanejo" } })).json();
+    expect(fora.fora).toBe(true);
+    const id = fora.musicas[0].faixaId;
+    expect((await f().pedir("PUT", `/mesa/musicas/${id}`, { json: { cabe: true } })).json().correcoes).toEqual({ [id]: true });
+    const agora = (await f().pedir("POST", "/catalogo/buscar", { json: { texto: "sertanejo" } })).json();
+    expect(agora.fora).toBeUndefined();
+    expect(agora.musicas.map((x: any) => x.faixaId)).toEqual([id]);
+    expect((await f().pedir("PUT", `/mesa/musicas/${id}`, { json: { cabe: null } })).json().correcoes).toEqual({});
+    expect((await f().pedir("PUT", "/mesa", { json: { modo: "livre" } })).json().modo).toBe("livre");
+    expect((await f().pedir("POST", "/catalogo/buscar", { json: { texto: "sertanejo" } })).json().fora).toBeUndefined();
+    expect((await f().pedir("PUT", "/mesa", { json: { modo: "outro" } })).status).toBe(422);
+    let aviso: any;
+    do aviso = await painel.receberDoTipo("mesa"); while (aviso.mesa.modo !== "livre");
+    painel.socket.close();
   });
 
   it("acervo traz também as músicas do catálogo", async () => {

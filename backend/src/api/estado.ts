@@ -4,6 +4,7 @@ import type { YoutubeDados } from "../audio/fontes/youtube";
 import type { CatalogoDoApp } from "../catalogo/servico";
 import type { Config } from "../config";
 import type { Acervo } from "../dados/acervo";
+import type { ModoDaMesa } from "../dados/mesa";
 import type { Playlists } from "../dados/playlists";
 import type { Segredos } from "../dados/segredos";
 import type { Motor, Reprodutor } from "../salas/motor";
@@ -14,6 +15,7 @@ export interface Estado {
   config: Config;
   acervo: Acervo;
   catalogo: CatalogoDoApp;
+  mesa: ModoDaMesa;
   playlists: Playlists;
   youtube: YoutubeDados;
   segredos: Segredos;

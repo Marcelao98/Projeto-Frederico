@@ -45,7 +45,8 @@ type MensagemDoFreddy =
   | { tipo: "evento"; evento: EventoMotor }
   | { tipo: "resposta"; id: number | null; ok: boolean; resultado?: unknown; erro?: string }
   | { tipo: "pong" }
-  | { tipo: "discord"; discord: unknown };
+  | { tipo: "discord"; discord: unknown }
+  | { tipo: "mesa"; mesa: unknown };
 
 interface Pendente {
   resolver(r: unknown): void;
@@ -109,7 +110,7 @@ export class MotorRemoto implements Motor {
   };
 
   /** Mensagens do Freddy que não são do motor (ex.: "discord", o estado do bot). */
-  aoMensagem(tipo: "discord", ouvinte: (dados: unknown) => void) {
+  aoMensagem(tipo: "discord" | "mesa", ouvinte: (dados: unknown) => void) {
     const ouvintes = this.ouvintesExtras.get(tipo) ?? new Set();
     ouvintes.add(ouvinte);
     this.ouvintesExtras.set(tipo, ouvintes);
@@ -232,6 +233,9 @@ export class MotorRemoto implements Motor {
         return;
       case "discord":
         for (const o of this.ouvintesExtras.get("discord") ?? []) o(msg.discord);
+        return;
+      case "mesa":
+        for (const o of this.ouvintesExtras.get("mesa") ?? []) o(msg.mesa);
         return;
     }
   }

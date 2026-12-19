@@ -10,6 +10,7 @@ import { Icone } from "../../componentes/Icone";
 import { TextoRico } from "../../componentes/TextoRico";
 import { acervoAtual, recarregarAcervo, rotuloCategoria, sugestoesDeBusca, type Acervo } from "../../estado/acervo";
 import { freddy, type ApiFreddy } from "../../api/freddy";
+import { mesaAtual } from "../../estado/mesa";
 import { tituloDoLink } from "../../estado/tituloDoLink";
 import { useArmazem } from "../../estado/useArmazem";
 import { useMotor } from "../../motor/contexto";
@@ -59,6 +60,7 @@ function tituloComFreddy(api: ApiFreddy | null) {
 export function ModoChat({ acervo }: { acervo: Acervo }) {
   const motor = useMotor();
   const api = useArmazem(freddy);
+  const mesa = useArmazem(mesaAtual);
   const mensagens = useArmazem(historico);
   const [texto, setTexto] = useState("");
   const [pensando, setPensando] = useState(false);
@@ -98,6 +100,7 @@ export function ModoChat({ acervo }: { acervo: Acervo }) {
           buscarNoCatalogo: api ? (t) => api.buscarNoCatalogo(t) : undefined,
           buscarNoYoutube: api ? (t) => api.buscarNoYoutube(t) : undefined,
           editarTemas: editarTemasCom(api),
+          modo: api ? { atual: mesa.modo, trocar: async (modo) => mesaAtual.escrever(await api.mudarMesa({ modo })) } : undefined,
         })),
       );
     } catch (e) {
@@ -159,7 +162,7 @@ export function ModoChat({ acervo }: { acervo: Acervo }) {
         ) : (
           <ol className="chat-mensagens">
             {mensagens.map((m) => (
-              <Mensagem key={m.id} mensagem={m} />
+              <Mensagem key={m.id} mensagem={m} enviar={enviar} />
             ))}
             {pensando && (
               <li className="mensagem freddy">
@@ -283,7 +286,7 @@ function BoasVindas({ acervo, enviar }: { acervo: Acervo; enviar: (t: string) =>
   );
 }
 
-function Mensagem({ mensagem }: { mensagem: MensagemChat }) {
+function Mensagem({ mensagem, enviar }: { mensagem: MensagemChat; enviar: (t: string) => Promise<void> }) {
   const motor = useMotor();
   const hora = new Date(mensagem.quando).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   const musicas = mensagem.musicas ?? [];
@@ -309,6 +312,18 @@ function Mensagem({ mensagem }: { mensagem: MensagemChat }) {
         <div className="balao-texto">
           <TextoRico texto={mensagem.texto} />
         </div>
+        {mensagem.oferta && (
+          <div className="era-essa">
+            <button className="chip" onClick={() => void enviar("toca assim mesmo")}>
+              Tocar assim mesmo
+            </button>
+            {!mensagem.oferta.doYoutube && (
+              <button className="chip" onClick={() => void enviar("modo livre")}>
+                Ir pro modo Livre
+              </button>
+            )}
+          </div>
+        )}
         {mensagem.pergunta && <EraEssa mensagem={mensagem} musica={mensagem.pergunta} />}
         {mensagem.revisao && <TaCerto revisao={mensagem.revisao} />}
         {musicas.length > 0 && (

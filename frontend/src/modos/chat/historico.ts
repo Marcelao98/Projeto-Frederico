@@ -2,7 +2,7 @@
 
 import { criarArmazem } from "../../estado/armazem";
 import type { Musica } from "../../comum/tipos";
-import type { RespostaFreddy } from "./conversa";
+import type { Oferta, RespostaFreddy } from "./conversa";
 import type { Revisao } from "./revisao";
 
 export interface MensagemChat {
@@ -14,6 +14,8 @@ export interface MensagemChat {
   pergunta?: Musica;
   /** "Tá certo?" sobre os temas de uma faixa (some quando respondem). */
   revisao?: Revisao;
+  /** Esperando um "toca assim mesmo" (some quando tocam ou quando vem outro pedido). */
+  oferta?: Oferta;
   /** Aviso pequeno do narrador (o que mudou fora do chat). */
   discreta?: boolean;
   quando: number;
@@ -26,18 +28,24 @@ export const historico = criarArmazem<MensagemChat[]>([]);
 
 export function registrar(
   autor: MensagemChat["autor"],
-  { texto, musicas, pergunta, revisao }: RespostaFreddy,
+  { texto, musicas, pergunta, revisao, oferta }: RespostaFreddy,
   discreta = false,
 ) {
   // Uma revisão nova (ou resposta digitada) fecha os botões das anteriores.
   if (autor === "voce" || revisao) fecharRevisoes();
-  const mensagem: MensagemChat = { id: proximoId++, autor, texto, musicas, pergunta, revisao, discreta, quando: Date.now() };
+  if (autor === "voce") fecharOfertas();
+  const mensagem: MensagemChat = { id: proximoId++, autor, texto, musicas, pergunta, revisao, oferta, discreta, quando: Date.now() };
   historico.escrever((lista) => [...lista, mensagem].slice(-MAX_MENSAGENS));
 }
 
 export function fecharRevisoes() {
   if (!historico.ler().some((m) => m.revisao)) return;
   historico.escrever((lista) => lista.map((m) => (m.revisao ? { ...m, revisao: undefined } : m)));
+}
+
+function fecharOfertas() {
+  if (!historico.ler().some((m) => m.oferta)) return;
+  historico.escrever((lista) => lista.map((m) => (m.oferta ? { ...m, oferta: undefined } : m)));
 }
 
 /** Fecha o "era essa?" de uma mensagem (já responderam). */

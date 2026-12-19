@@ -15,6 +15,7 @@ export function atenderPainel(socket: WebSocket, estado: Estado): void {
   paineis.enviar({ tipo: "ola", protocolo: PROTOCOLO, versao: VERSAO, som: somDe(estado) }, socket);
   paineis.enviar({ tipo: "estado", estado: motor.estado() }, socket);
   paineis.enviar({ tipo: "progresso", posicao: progresso.posicao, duracao: progresso.duracao }, socket);
+  paineis.enviar({ tipo: "mesa", mesa: estado.mesa.estado() }, socket);
   paineis.enviar({ tipo: "discord", discord: estado.bot.estado() }, socket);
 
   // Uma mensagem de cada vez, na ordem em que chegaram.

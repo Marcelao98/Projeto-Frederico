@@ -59,3 +59,24 @@ export const EXPLICACAO_DO_MODO: Record<Modo, string> = {
   mesa: "só trilha, clássica e ambiente, pra não quebrar a imersão",
   livre: "todas as músicas, sem filtro",
 };
+
+/** O que o Freddy diz quando só achou fora da mesa. `como` é o jeito de chamar ("" no painel, "@Freddy " no Discord). */
+export function falaForaDaMesa(busca: string, titulos: string[], negrito: (t: string) => string, como = ""): string {
+  const oque =
+    titulos.length === 1
+      ? `${negrito(titulos[0])} está fora do modo Mesa.`
+      : `"${busca}" está fora do modo Mesa (o que eu achei quebra a imersão).`;
+  return `${oque} Pra tocar só desta vez: **${como}toca assim mesmo**. Pra liberar tudo: **${como}modo livre**.`;
+}
+
+/** No modo Mesa, o que vem do YouTube espera a confirmação. */
+export function falaDoYoutubeNaMesa(busca: string, titulo: string, negrito: (t: string) => string, como = ""): string {
+  return (
+    `Não tinha "${busca}" no modo Mesa. No YouTube achei ${negrito(titulo)}. ` +
+    `É essa? Pra tocar: **${como}toca assim mesmo**. Se não for, cola o link da certa.`
+  );
+}
+
+export const falaDoModo = (modo: Modo, trocou: boolean) =>
+  `${trocou ? "Agora é" : "Você está no"} modo **${NOME_DO_MODO[modo]}**: ${EXPLICACAO_DO_MODO[modo]}.`;
+export const NADA_PRA_CONFIRMAR = "Não tem nada esperando confirmação. Me diz o que tocar.";

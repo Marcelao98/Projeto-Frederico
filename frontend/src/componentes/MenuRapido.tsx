@@ -6,6 +6,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Musica } from "../comum/tipos";
+import { freddy } from "../api/freddy";
+import { acervoAtual } from "../estado/acervo";
+import { cabeHoje, mesaAtual } from "../estado/mesa";
 import { menuDoSistema, menuRapido, type MenuAberto } from "../estado/menuRapido";
 import { playlists } from "../estado/playlists";
 import { modoAtual } from "../estado/preferencias";
@@ -68,6 +71,14 @@ function Painel({ aberto, avisar }: { aberto: MenuAberto; avisar: (t: string) =>
     avisar,
     escolherPlaylist: setGuardando,
     copiar: async (texto) => navigator.clipboard.writeText(texto),
+    mesa: {
+      cabe: (m) => cabeHoje(m, acervoAtual.ler(), mesaAtual.ler()),
+      corrigir: async (m, cabe) => {
+        const api = freddy.ler();
+        if (!api || !m.faixaId) throw new Error("sem o Freddy");
+        mesaAtual.escrever(await api.corrigirNaMesa(m.faixaId, cabe));
+      },
+    },
   };
   const irPara: ItemDoMenu[] = MODOS.filter((m) => !m.emBreve && m.id !== modo).map((m) => ({
     nome: `Ir pra ${m.nome}`,

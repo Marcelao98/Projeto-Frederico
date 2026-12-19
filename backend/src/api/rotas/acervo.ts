@@ -29,7 +29,7 @@ export function rotasDoAcervo(rotas: Rotas, estado: Estado): void {
     const doCatalogo = catalogo.faixasParaAcervo(new Set(faixas.map((f) => f.id)));
     const ajustes = acervo.ajustes();
     const antigas = faixas.map((f) => catalogo.comFicha(f, Boolean(ajustes[f.id]?.temas)));
-    return { musicas: [...antigas, ...doCatalogo], vocabulario: acervo.vocabulario(), nomesDosFiltros: catalogo.nomesDosFiltros };
+    return { musicas: [...antigas, ...doCatalogo], vocabulario: acervo.vocabulario(), nomesDosFiltros: catalogo.nomesDosFiltros, mesa: estado.mesa.estado() };
   });
 
   rotas.post("/acervo/faixas", async (pedido) => {

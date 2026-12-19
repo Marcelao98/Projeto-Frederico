@@ -124,6 +124,35 @@ describe("prévia e autocompletar", () => {
     expect(c.motor.estado().tocando?.faixaId).toBe("raca-negra-cheia-de-manias");
   });
 
+  it("modo Mesa: o que está fora espera confirmação, e outro pedido cancela", async () => {
+    const c = ctx();
+    const ironMan = { titulo: "Black Sabbath - Iron Man", link: "https://www.youtube.com/watch?v=im1", faixaId: "iron-man" };
+    const trocas: string[] = [];
+    const modo = { atual: "mesa" as const, trocar: async (m: string) => void trocas.push(m) };
+    const mesa = { ...c, modo, buscarNoCatalogo: async () => ({ musicas: [ironMan], total: 1, fora: true }) };
+    const r = await responder("toca iron man", mesa);
+    expect(r.texto).toContain("está fora do modo Mesa");
+    expect(r.oferta?.musicas).toEqual([ironMan]);
+    expect(c.motor.estado().tocando).toBeNull();
+    await responder("fila", mesa);
+    expect((await responder("toca assim mesmo", mesa)).texto).toContain("Não tem nada esperando");
+    await responder("toca iron man", mesa);
+    expect((await responder("toca assim mesmo", mesa)).texto).toBe("Tocando **Black Sabbath - Iron Man**");
+    expect((await responder("modo livre", mesa)).texto).toMatch(/^Agora é modo \*\*Livre\*\*/);
+    expect(trocas).toEqual(["livre"]);
+  });
+
+  it("modo Mesa: o YouTube só toca depois de confirmar, e aí dá pra ensinar", async () => {
+    const c = ctx();
+    const achado = { titulo: "Um Vídeo", link: "https://www.youtube.com/watch?v=yt1" };
+    const mesa = { ...c, modo: { atual: "mesa" as const, trocar: async () => {} }, buscarNoYoutube: async () => achado };
+    expect((await responder("toca zzz yyy", mesa)).oferta).toEqual({ musicas: [achado], doYoutube: true });
+    expect(c.motor.estado().tocando).toBeNull();
+    const r = await responder("toca assim mesmo", mesa);
+    expect(c.motor.estado().tocando?.titulo).toBe("Um Vídeo");
+    expect(r.pergunta).toEqual(achado);
+  });
+
   it("catálogo que não entendeu (ou caiu) deixa o pedido pro acervo antigo", async () => {
     for (const buscarNoCatalogo of [
       async () => null,

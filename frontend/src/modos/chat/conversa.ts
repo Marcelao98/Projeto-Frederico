@@ -9,6 +9,15 @@
 import type { Acervo } from "../../estado/acervo";
 import type { Motor } from "../../motor/tipos";
 import { MAX_FILA } from "../../motor/tipos";
+import {
+  NADA_PRA_CONFIRMAR,
+  comandoDeModo,
+  falaDoModo,
+  falaDoYoutubeNaMesa,
+  falaForaDaMesa,
+  type ComandoDeModo,
+  type Modo,
+} from "../../navegador/imersao";
 import { interpretarPedido, type Pedido } from "../../navegador/pedido";
 import { normalizar } from "../../comum/texto";
 import { musicaDaFaixa, type Musica } from "../../comum/tipos";
@@ -19,6 +28,13 @@ import { ehComandoDeRevisao, separarTemas, tentarRevisao, type Revisao } from ".
 
 export { separarTemas };
 
+/** O que o modo Mesa segurou até o mestre confirmar. */
+export interface Oferta {
+  musicas: Musica[];
+  /** Veio do YouTube: depois de tocar, dá pra ensinar pro acervo. */
+  doYoutube: boolean;
+}
+
 export interface RespostaFreddy {
   texto: string;
   /** Músicas citadas na resposta, pra tela mostrar como cartões. */
@@ -27,6 +43,8 @@ export interface RespostaFreddy {
   pergunta?: Musica;
   /** "Tá certo?": os temas de uma faixa do acervo, pra confirmar ou corrigir. */
   revisao?: Revisao;
+  /** Espera um "toca assim mesmo". */
+  oferta?: Oferta;
 }
 
 export interface Contexto {
@@ -35,7 +53,9 @@ export interface Contexto {
   /** Descobre o título de um link colado; null se não der. */
   tituloDoLink?: (link: string) => Promise<string | null>;
   /** O catálogo novo (só com o Freddy ligado); null se ele não entendeu o pedido inteiro. */
-  buscarNoCatalogo?: (texto: string) => Promise<{ musicas: Musica[]; total: number } | null>;
+  buscarNoCatalogo?: (texto: string) => Promise<{ musicas: Musica[]; total: number; fora?: boolean } | null>;
+  /** O modo em uso e como trocar (sem isto, é o Livre). */
+  modo?: { atual: Modo; trocar: (modo: Modo) => Promise<unknown> };
   /** Busca livre no YouTube (só com o Freddy ligado); null se não achou. */
   buscarNoYoutube?: (texto: string) => Promise<Musica | null>;
   /** Grava temas novos numa faixa (só com o Freddy ligado). */
@@ -60,6 +80,10 @@ export const AJUDA = [
   "• **fila** · **limpa a fila**",
   "• **volume 30** · **aumenta** · **abaixa** · **qual o volume?**",
   "",
+  "O que pode tocar:",
+  "• **modo mesa**: só trilha, clássica e ambiente, pra não quebrar a imersão",
+  "• **modo livre**: tudo, do sertanejo ao metal",
+  "",
   "Playlists salvas:",
   "• **playlists**: mostra as que você salvou",
   "• **toca a playlist sessão 12**: troca a fila por ela",
@@ -79,10 +103,14 @@ export type Previa =
   | { tipo: "acervo"; descricao: string }
   | { tipo: "ajuda" };
 
+const PREVIA_DO_MODO = { trocar: "trocar o modo", qual: "dizer o modo", assim_mesmo: "tocar a que está esperando" };
+
 /** O que o Freddy vai entender, antes de mandar: a prévia embaixo do campo. */
 export function previa(texto: string, acervo: Acervo): Previa | null {
   const semNome = texto.replace(NOMES_DO_FREDDY_RE, "");
   if (AJUDA_RE.test(normalizar(semNome))) return { tipo: "ajuda" };
+  const modo = comandoDeModo(semNome);
+  if (modo) return { tipo: "acervo", descricao: PREVIA_DO_MODO[modo.acao] };
   const doAcervo = ehComandoDeRevisao(semNome) ?? ehComandoDePlaylist(semNome);
   if (doAcervo) return { tipo: "acervo", descricao: doAcervo };
   const pedido = interpretarPedido(semNome);
@@ -119,6 +147,10 @@ export async function responder(texto: string, ctx: Contexto): Promise<RespostaF
   const semNome = texto.replace(NOMES_DO_FREDDY_RE, "");
   if (AJUDA_RE.test(normalizar(semNome))) return { texto: AJUDA };
 
+  const modo = comandoDeModo(semNome);
+  if (modo) return executarModo(modo, ctx);
+  ofertaAtual = null;
+
   const daRevisao = await tentarRevisao(semNome, ctx, (t) => interpretarPedido(t) !== null);
   if (daRevisao) return daRevisao;
   const daPlaylist = await tentarPlaylist(semNome, ctx.motor);
@@ -133,6 +165,47 @@ export async function responder(texto: string, ctx: Contexto): Promise<RespostaF
     };
   }
   return executarPedido(pedido, ctx);
+}
+
+// A última oferta: qualquer outro pedido cancela.
+let ofertaAtual: Oferta | null = null;
+
+function oferecer(texto: string, oferta: Oferta): RespostaFreddy {
+  ofertaAtual = oferta;
+  return { texto, oferta };
+}
+
+async function executarModo(comando: ComandoDeModo, ctx: Contexto): Promise<RespostaFreddy> {
+  const atual = ctx.modo?.atual ?? "livre";
+  if (comando.acao === "qual") return { texto: falaDoModo(atual, false) };
+  if (comando.acao === "trocar") {
+    await ctx.modo?.trocar(comando.modo);
+    return { texto: falaDoModo(comando.modo, true) };
+  }
+  const oferta = ofertaAtual;
+  if (!oferta) return { texto: NADA_PRA_CONFIRMAR };
+  const resposta = await porNaFila(oferta.musicas, "", ctx.motor);
+  if (!resposta.musicas) return resposta; // fila cheia: a oferta continua valendo
+  ofertaAtual = null;
+  if (!oferta.doYoutube) return resposta;
+  return {
+    ...resposta,
+    texto: `${resposta.texto}\nSe for a certa, me diz os climas dela que eu guardo no acervo.`,
+    pergunta: oferta.musicas[0],
+  };
+}
+
+async function porNaFila(musicas: Musica[], aviso: string, motor: Motor): Promise<RespostaFreddy> {
+  const r = await motor.executar({ tipo: "adicionar", musicas });
+  if (!r.entraram) return { texto: filaCheia() };
+  const entraram = musicas.slice(0, r.entraram);
+  if (r.comecou) {
+    const resto = r.entraram - 1;
+    const complemento = resto ? `, mais ${resto} na fila` : "";
+    return { texto: `Tocando ${mostrar(entraram[0].titulo)}${complemento}${aviso}`, musicas: entraram };
+  }
+  const plural = r.entraram > 1 ? "s" : "";
+  return { texto: `Adicionei ${r.entraram} música${plural} na fila${aviso}`, musicas: entraram };
 }
 
 async function executarPedido(pedido: Pedido, ctx: Contexto): Promise<RespostaFreddy> {
@@ -157,6 +230,10 @@ async function executarPedido(pedido: Pedido, ctx: Contexto): Promise<RespostaFr
       // 1º o catálogo novo (gênero, época, ocasião, gíria); se ele não entender o pedido
       // inteiro, o acervo antigo (tem o que a mesa ensinou); por fim, o YouTube.
       const doCatalogo = (await ctx.buscarNoCatalogo?.(pedido.busca).catch(() => null)) ?? null;
+      if (doCatalogo?.fora) {
+        const titulos = doCatalogo.musicas.map((m) => m.titulo);
+        return oferecer(falaForaDaMesa(pedido.busca, titulos, mostrar), { musicas: doCatalogo.musicas, doYoutube: false });
+      }
       let musicas: Musica[];
       let total: number;
       if (doCatalogo?.musicas.length) {
@@ -164,7 +241,7 @@ async function executarPedido(pedido: Pedido, ctx: Contexto): Promise<RespostaFr
       } else {
         const doAcervo = acervo.sortearDaBusca(pedido.busca);
         if (!doAcervo.escolhidas.length) {
-          if (ctx.buscarNoYoutube) return buscaLivre(pedido.busca, motor, ctx.buscarNoYoutube);
+          if (ctx.buscarNoYoutube) return buscaLivre(pedido.busca, motor, ctx.buscarNoYoutube, ctx.modo?.atual === "mesa");
           return {
             texto:
               `Não achei nada pra "${pedido.busca}" no acervo. ` +
@@ -175,16 +252,7 @@ async function executarPedido(pedido: Pedido, ctx: Contexto): Promise<RespostaFr
         total = doAcervo.total;
       }
       const aviso = total > musicas.length ? ` (achei ${total}, sorteei ${musicas.length})` : "";
-      const r = await motor.executar({ tipo: "adicionar", musicas });
-      if (!r.entraram) return { texto: filaCheia() };
-      const entraram = musicas.slice(0, r.entraram);
-      if (r.comecou) {
-        const resto = r.entraram - 1;
-        const complemento = resto ? `, mais ${resto} na fila` : "";
-        return { texto: `Tocando ${mostrar(entraram[0].titulo)}${complemento}${aviso}`, musicas: entraram };
-      }
-      const plural = r.entraram > 1 ? "s" : "";
-      return { texto: `Adicionei ${r.entraram} música${plural} na fila${aviso}`, musicas: entraram };
+      return porNaFila(musicas, aviso, motor);
     }
     case "pular": {
       const r = await motor.executar({ tipo: "pular" });
@@ -235,6 +303,7 @@ async function buscaLivre(
   busca: string,
   motor: Motor,
   buscarNoYoutube: (texto: string) => Promise<Musica | null>,
+  confirmar: boolean,
 ): Promise<RespostaFreddy> {
   let musica: Musica | null;
   try {
@@ -244,6 +313,7 @@ async function buscaLivre(
     return { texto: `Não achei "${busca}" no acervo, e o YouTube deu problema (${motivo})` };
   }
   if (!musica) return { texto: `Não achei nada pra "${busca}", nem no acervo nem no YouTube` };
+  if (confirmar) return oferecer(falaDoYoutubeNaMesa(busca, musica.titulo, mostrar), { musicas: [musica], doYoutube: true });
   const r = await motor.executar({ tipo: "adicionar", musicas: [musica] });
   if (!r.entraram) return { texto: filaCheia() };
   const onde = r.comecou ? "tocando" : `na fila (posição ${r.posicao})`;

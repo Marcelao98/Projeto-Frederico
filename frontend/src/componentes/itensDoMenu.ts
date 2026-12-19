@@ -25,6 +25,8 @@ export interface PecasDoMenu {
   /** Mostra a lista de playlists pra guardar a música. */
   escolherPlaylist: (musica: Musica) => void;
   copiar: (texto: string) => Promise<void>;
+  /** O modo Mesa: a música cabe? (null = não é do acervo), e a correção do mestre. */
+  mesa: { cabe: (musica: Musica) => boolean | null; corrigir: (musica: Musica, cabe: boolean) => Promise<void> };
 }
 
 async function por(musica: Musica, onde: Onde, { motor, avisar }: PecasDoMenu) {
@@ -50,7 +52,24 @@ export function itensDaMusica({ musica, tocar, extras = [] }: MenuAberto, pecas:
           () => pecas.avisar("Não consegui copiar o link"),
         ),
     },
+    ...daMesa(musica, pecas),
     ...extras,
+  ];
+}
+
+function daMesa(musica: Musica, { mesa, avisar }: PecasDoMenu): ItemDoMenu[] {
+  const cabe = mesa.cabe(musica);
+  if (cabe === null) return [];
+  return [
+    {
+      nome: cabe ? "Não cabe na mesa" : "Cabe na mesa",
+      icone: cabe ? "x" : "mais",
+      fazer: () =>
+        void mesa.corrigir(musica, !cabe).then(
+          () => avisar(cabe ? `"${musica.titulo}" não toca mais no modo Mesa` : `"${musica.titulo}" agora toca no modo Mesa`),
+          () => avisar("Não consegui guardar"),
+        ),
+    },
   ];
 }
 

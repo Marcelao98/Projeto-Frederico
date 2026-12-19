@@ -9,14 +9,27 @@
 
 import type { Musica } from "@painel/comum/tipos";
 import { MAX_RESULTADOS_DA_BUSCA, buscarPorTags, sortear } from "@painel/navegador/busca";
+import {
+  MESA_PADRAO,
+  NADA_PRA_CONFIRMAR,
+  cabeNaMesa,
+  comandoDeModo,
+  falaDoModo,
+  falaDoYoutubeNaMesa,
+  falaForaDaMesa,
+  type ComandoDeModo,
+  type EstadoDaMesa,
+} from "@painel/navegador/imersao";
 import { interpretarPedido, type Pedido } from "@painel/navegador/pedido";
 import { NadaEncontrado, motivoEmPortugues, type YoutubeDados } from "../audio/fontes/youtube";
 import type { CatalogoDoApp } from "../catalogo/servico";
 import type { Acervo } from "../dados/acervo";
+import type { ModoDaMesa } from "../dados/mesa";
 import { acharPlaylist, mesmoNome, type Playlists } from "../dados/playlists";
 import { MAX_FILA, novoUid, type EventoMotor, type Motor, type Onde } from "../salas/motor";
 
 const MOSTRADAS_NA_FILA = 10;
+const COMO_CHAMAR = "@Freddy ";
 
 export const AJUDA = [
   "Me chama com **@Freddy** e pede do seu jeito:",
@@ -25,6 +38,7 @@ export const AJUDA = [
   "• **pula** · **pausa** · **continua** · **para** · **repete** · **fila** · **limpa a fila**",
   "• **volume 30** · **aumenta** · **abaixa**",
   "• **playlists** · **toca a playlist sessão 12** · **põe a playlist cripta na fila** · **salva a fila como sessão 12**",
+  "• **modo mesa** (só o que cabe na sessão) · **modo livre** (tudo)",
   "• **sai**: saio da call",
   "O resto (escolher canal, arrumar o acervo, montar playlist) é no painel do Freddy.",
 ].join("\n");
@@ -70,6 +84,10 @@ function avisoDeLimite(entraram: number, total: number): string {
 export class Conversa {
   /** O CatalogoDoApp, quando o servidor liga (api/servidor.ts). */
   catalogo: CatalogoDoApp | null = null;
+  /** O modo Mesa ou Livre (null = Livre). */
+  mesa: ModoDaMesa | null = null;
+  /** O que espera um "toca assim mesmo" (fora da mesa, ou veio do YouTube). */
+  private oferta: Musica[] | null = null;
 
   constructor(
     readonly motor: Motor,
@@ -82,6 +100,9 @@ export class Conversa {
     texto = texto.trim();
     if (!texto || AJUDA_RE.test(texto)) return AJUDA;
 
+    const modo = comandoDeModo(texto);
+    if (modo) return this.modo(modo);
+
     const playlist = this.playlist(texto);
     if (playlist !== null) return playlist;
 
@@ -90,6 +111,24 @@ export class Conversa {
       return "Não entendi. Tenta **@Freddy toca calmo e hollow knight**, **@Freddy pula** ou **@Freddy ajuda**.";
     }
     return this.executar(pedido);
+  }
+
+  private get modoAtual(): EstadoDaMesa {
+    return this.mesa?.estado() ?? { ...MESA_PADRAO, modo: "livre" };
+  }
+
+  private async modo(comando: ComandoDeModo): Promise<string> {
+    if (comando.acao === "qual") return falaDoModo(this.modoAtual.modo, false);
+    if (comando.acao === "trocar") {
+      this.mesa?.mudar({ modo: comando.modo });
+      return falaDoModo(this.modoAtual.modo, true);
+    }
+    const musicas = this.oferta;
+    if (!musicas) return NADA_PRA_CONFIRMAR;
+    const r = await this.por(musicas);
+    if (!r.entraram) return this.filaCheia();
+    this.oferta = null;
+    return this.falaDoQueEntrou(musicas, r, "");
   }
 
   static querSair(texto: string): boolean {
@@ -163,15 +202,22 @@ export class Conversa {
   }
 
   private async tocarBusca(busca: string): Promise<string> {
+    this.oferta = null;
+    const mesa = this.modoAtual;
     // 1º o catálogo novo (entende gênero, época, ocasião, gíria); se ele não entender
     // o pedido inteiro, o acervo antigo (tem o que a mesa ensinou); por fim, o YouTube.
-    const doCatalogo = this.catalogo?.pronto ? this.catalogo.buscar(busca) : null;
+    const doCatalogo = this.catalogo?.pronto ? this.catalogo.buscar(busca, undefined, mesa) : null;
     let musicas: Musica[];
     let total: number;
+    if (doCatalogo?.fora) {
+      this.oferta = doCatalogo.musicas;
+      return falaForaDaMesa(busca, doCatalogo.musicas.map((m) => m.titulo), negrito, COMO_CHAMAR);
+    }
     if (doCatalogo?.musicas.length) {
       ({ musicas, total } = doCatalogo);
     } else {
-      const achadas = buscarPorTags(busca, this.acervo.faixas(), this.acervo.vocabularioDaBusca());
+      const faixas = this.acervo.faixas().filter((f) => cabeNaMesa(f.id, this.catalogo?.ficha(f.id), mesa));
+      const achadas = buscarPorTags(busca, faixas, this.acervo.vocabularioDaBusca());
       if (!achadas.length) return this.buscaLivre(busca);
       total = achadas.length;
       musicas = sortear(achadas, MAX_RESULTADOS_DA_BUSCA).map((f) => ({
@@ -184,6 +230,10 @@ export class Conversa {
     const aviso = total > musicas.length ? ` (achei ${total}, sorteei ${musicas.length})` : "";
     const r = await this.por(musicas);
     if (!r.entraram) return this.filaCheia();
+    return this.falaDoQueEntrou(musicas, r, aviso);
+  }
+
+  private falaDoQueEntrou(musicas: Musica[], r: { entraram: number; comecou: boolean }, aviso: string): string {
     if (r.comecou) {
       const resto = r.entraram - 1;
       return `Tocando ${negrito(musicas[0].titulo)}${resto ? `, mais ${resto} na fila` : ""}${aviso}`;
@@ -204,6 +254,10 @@ export class Conversa {
       link: achada.link,
       ...(achada.duracaoSegundos != null ? { duracaoSegundos: achada.duracaoSegundos } : {}),
     };
+    if (this.modoAtual.modo === "mesa") {
+      this.oferta = [musica];
+      return falaDoYoutubeNaMesa(busca, musica.titulo, negrito, COMO_CHAMAR);
+    }
     const r = await this.por([musica]);
     if (!r.entraram) return this.filaCheia();
     const onde = r.comecou ? "tocando" : `na fila (posição ${r.posicao})`;

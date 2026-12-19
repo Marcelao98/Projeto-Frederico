@@ -23,12 +23,14 @@ export interface DefinicaoDeModo {
   descricao: string;
   Componente: ComponentType<PropsDeModo>;
   emBreve?: boolean;
+  /** Recebe o acervo inteiro mesmo no modo Mesa (a tela que arruma o acervo). */
+  mostraTudo?: boolean;
 }
 
 export const MODOS: DefinicaoDeModo[] = [
   { id: "chat", nome: "Chat", icone: "chat", descricao: "Pede em português", Componente: ModoChat },
   { id: "playlist", nome: "Playlist", icone: "lista", descricao: "Monta a fila na mão", Componente: ModoPlaylist },
-  { id: "acervo", nome: "Acervo", icone: "planilha", descricao: "Arruma nomes e temas", Componente: ModoAcervo },
+  { id: "acervo", nome: "Acervo", icone: "planilha", descricao: "Arruma nomes e temas", Componente: ModoAcervo, mostraTudo: true },
   {
     id: "mixer",
     nome: "Mixer",

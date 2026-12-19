@@ -276,11 +276,12 @@ export class Catalogo {
 
   // ---------- buscar ----------
 
-  buscar(pedido: string, limite = 15): Resposta[] {
-    return this.interpretar(pedido).map((p) => this.buscarParte(p, limite));
+  /** `aceita` deixa de fora as músicas que não podem entrar (o modo Mesa). */
+  buscar(pedido: string, limite = 15, aceita?: (musica: string) => boolean): Resposta[] {
+    return this.interpretar(pedido).map((p) => this.buscarParte(p, limite, aceita));
   }
 
-  private buscarParte(parte: Parte, limite: number): Resposta {
+  private buscarParte(parte: Parte, limite: number, aceita?: (musica: string) => boolean): Resposta {
     const melhor = new Map<string, number>();
     let aproximadoEmTodos = true;
     const ignorado: string[] = [];
@@ -290,7 +291,7 @@ export class Catalogo {
         ignorado.push(...ramo.livre);
         livre = [];
       }
-      const { pontos, exato } = this.pontuar(ramo.grupos, livre);
+      const { pontos, exato } = this.pontuar(ramo.grupos, livre, aceita);
       aproximadoEmTodos &&= !exato;
       for (const [mid, p] of pontos) melhor.set(mid, Math.max(melhor.get(mid) ?? 0, p));
     }
@@ -313,12 +314,13 @@ export class Catalogo {
     return padroes.every((p) => p.test(texto));
   }
 
-  private pontuar(grupos: Grupo[], livre: RegExp[]): { pontos: Map<string, number>; exato: boolean } {
+  private pontuar(grupos: Grupo[], livre: RegExp[], aceita?: (musica: string) => boolean): { pontos: Map<string, number>; exato: boolean } {
     const exigidos = new Set(grupos.filter((g) => forte(g) && !g.negado));
     const negados = grupos.filter((g) => g.negado);
     const maiorForca = (m: MusicaDoCatalogo, g: Grupo) => Math.max(...g.alvos.map((a) => this.forca(m, a)));
     const candidatos: { cumpridos: number; pontos: number; mid: string }[] = [];
     for (const [mid, m] of this.musicas) {
+      if (aceita && !aceita(mid)) continue;
       if (livre.length && !this.textoBate(mid, livre)) continue;
       if (negados.some((g) => maiorForca(m, g) >= 0.4)) continue;
       let pontos = 0;

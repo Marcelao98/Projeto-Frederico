@@ -19,6 +19,9 @@ export interface Contagem {
 export interface Acervo {
   faixas: Faixa[];
   vocabulario: Vocabulario;
+  /** O vocabulário como veio, e os nomes das opções dos filtros (pra montar o acervo de um modo). */
+  bruto: VocabularioBruto;
+  nomesDosFiltros: Record<string, string>;
   /** Categorias de busca, da mais usada pra menos. */
   categorias: Contagem[];
   /** Franquias (origens), da maior pra menor. */
@@ -30,7 +33,7 @@ export interface Acervo {
   sortearDaBusca(texto: string): { escolhidas: Faixa[]; total: number };
 }
 
-export function montarAcervo(faixas: Faixa[], bruto: VocabularioBruto): Acervo {
+export function montarAcervo(faixas: Faixa[], bruto: VocabularioBruto, nomesDosFiltros: Record<string, string> = {}): Acervo {
   const vocabulario = montarVocabulario(bruto);
   const porId = new Map(faixas.map((f) => [f.id, f]));
 
@@ -54,6 +57,8 @@ export function montarAcervo(faixas: Faixa[], bruto: VocabularioBruto): Acervo {
   return {
     faixas,
     vocabulario,
+    bruto,
+    nomesDosFiltros,
     categorias,
     origens,
     porId: (id) => porId.get(id),
@@ -72,9 +77,11 @@ export function montarAcervo(faixas: Faixa[], bruto: VocabularioBruto): Acervo {
 export const acervoAtual = criarArmazem<Acervo>(montarAcervo([], vocabularioJson as VocabularioBruto));
 
 /** Busca o acervo do Freddy de novo (depois de editar ou ensinar faixa). */
-export async function recarregarAcervo(api: { acervo(): Promise<{ musicas: Faixa[]; vocabulario: VocabularioBruto }> }) {
+export async function recarregarAcervo(api: {
+  acervo(): Promise<{ musicas: Faixa[]; vocabulario: VocabularioBruto; nomesDosFiltros?: Record<string, string> }>;
+}) {
   const novo = await api.acervo();
-  acervoAtual.escrever(montarAcervo(novo.musicas, novo.vocabulario));
+  acervoAtual.escrever(montarAcervo(novo.musicas, novo.vocabulario, novo.nomesDosFiltros));
 }
 
 // As categorias ficam sem acento no JSON ("epico"); na tela, com.

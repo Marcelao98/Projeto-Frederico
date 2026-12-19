@@ -12,6 +12,6 @@ export function rotasDoCatalogo(rotas: Rotas, estado: Estado): void {
   rotas.post("/catalogo/buscar", async (pedido) => {
     const frase = texto(objeto(await pedido.json()), "texto", { min: 1, max: 300 });
     if (!cat.pronto) throw new ErroHttp(503, "o catálogo ainda não está pronto");
-    return cat.buscar(frase);
+    return cat.buscar(frase, undefined, estado.mesa.estado());
   });
 }

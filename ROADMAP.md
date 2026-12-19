@@ -193,7 +193,7 @@ Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
      - [x] 1.4 Menu do botão direito, como o menu rápido do KOFstation
    - **Entrega 2: Modo Mesa e filtros**
      - [x] 2.1 Levar cena, lugar, energia e voz até a tela, com a regra do modo Mesa e do filtro
-     - [ ] 2.2 Ligar Mesa e Livre no chat e no Discord
+     - [x] 2.2 Ligar Mesa e Livre no chat e no Discord
      - [ ] 2.3 Fazer a tela de filtros por cena
    - **Entrega 3: Várias de uma vez**
      - [ ] 3.1 Aumentar a fila de 50 pra 500 músicas

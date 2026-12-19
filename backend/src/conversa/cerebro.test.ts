@@ -9,6 +9,7 @@ import { ReprodutorFalso } from "../audio/reprodutorFalso";
 import { PASTA_CATALOGO } from "../catalogo/compilar";
 import { CatalogoDoApp } from "../catalogo/servico";
 import { Acervo } from "../dados/acervo";
+import { ModoDaMesa } from "../dados/mesa";
 import { Playlists } from "../dados/playlists";
 import { Segredos, VARIAVEL } from "../dados/segredos";
 import { calar } from "../registro";
@@ -67,6 +68,32 @@ describe("Conversa", () => {
     expect(tocando.titulo).toContain(" - ");
     // o que o catálogo não entende inteiro continua indo pro acervo antigo e pro YouTube
     expect(await diz("toca uma coisa que nao tem no acervo zzz")).toContain("procurei no YouTube");
+  });
+
+  it("modo Mesa: a mesma regra do painel", async () => {
+    const cat = new CatalogoDoApp(PASTA_CATALOGO, join(pasta, "catalogo.db"));
+    cat.preparar();
+    conversa.catalogo = cat;
+    conversa.mesa = new ModoDaMesa(join(pasta, "mesa.json"));
+    const naFila = () => [motor.estado().tocando, ...motor.estado().proximas].filter((x) => x !== null);
+    for (const pedido of ["toca triste", "toca música triste", "toca combate", "toca taverna animada"]) {
+      await diz(pedido);
+      expect(naFila().length, pedido).toBeGreaterThan(0);
+      for (const x of naFila()) {
+        const generos = cat.cat!.musicas.get(x.faixaId!)!.generos;
+        expect(["trilha-sonora", "classica", "ambiente"].some((g) => generos.has(g)), `${pedido}: ${x.titulo}`).toBe(true);
+      }
+      await motor.executar({ tipo: "parar" });
+    }
+    expect(await diz("toca sertanejo")).toContain("fora do modo Mesa");
+    expect(naFila()).toEqual([]);
+    expect(await diz("toca uma coisa que nao tem no acervo zzz")).toContain("É essa?");
+    expect(naFila()).toEqual([]);
+    expect(await diz("toca assim mesmo")).toContain("Tocando");
+    expect(await diz("toca assim mesmo")).toContain("Não tem nada esperando");
+    await motor.executar({ tipo: "parar" });
+    expect(await diz("modo livre")).toContain("**Livre**");
+    expect(await diz("toca sertanejo")).toMatch(/^Tocando/);
   });
 
   it("link e busca livre", async () => {

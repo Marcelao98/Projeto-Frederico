@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BarraDoPlayer } from "./componentes/BarraDoPlayer";
 import { Calopsita } from "./componentes/Calopsita";
 import { Icone } from "./componentes/Icone";
 import { acervoAtual } from "./estado/acervo";
 import { discord, freddy } from "./api/freddy";
 import { JanelaDiscord } from "./componentes/JanelaDiscord";
+import { SeletorDeModo } from "./componentes/SeletorDeModo";
 import { MenuRapido } from "./componentes/MenuRapido";
+import { acervoNoModo, mesaAtual } from "./estado/mesa";
 import { modoAtual } from "./estado/preferencias";
 import { TEMAS, proximoTema, temaAtual } from "./estado/temas";
 import { useArmazem } from "./estado/useArmazem";
@@ -19,6 +21,8 @@ function digitando(alvo: EventTarget | null) {
 export function App() {
   const motor = useMotor();
   const acervo = useArmazem(acervoAtual);
+  const mesa = useArmazem(mesaAtual);
+  const noModo = useMemo(() => acervoNoModo(acervo, mesa), [acervo, mesa]);
   const { tocando, situacao } = useEstadoDoMotor();
   const idDoModo = useArmazem(modoAtual);
   const tema = useArmazem(temaAtual);
@@ -70,6 +74,8 @@ export function App() {
             <div className="marca-sub">o som da mesa</div>
           </div>
         </div>
+
+        <SeletorDeModo />
 
         <nav className="navegacao" aria-label="Modos">
           {MODOS.map((m, i) => (
@@ -140,7 +146,7 @@ export function App() {
       </aside>
 
       <main className="principal">
-        <modo.Componente acervo={acervo} />
+        <modo.Componente acervo={modo.mostraTudo ? acervo : noModo} />
       </main>
 
       <BarraDoPlayer />

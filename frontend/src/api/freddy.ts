@@ -5,6 +5,7 @@
  */
 
 import type { Faixa, Musica, VocabularioBruto } from "../comum/tipos";
+import type { EstadoDaMesa, Modo } from "../navegador/imersao";
 import { criarArmazem } from "../estado/armazem";
 import type { PlaylistSalva } from "../estado/playlists";
 import pacote from "../../package.json";
@@ -139,7 +140,17 @@ export class ApiFreddy {
   }
 
   acervo() {
-    return this.pedir<{ musicas: Faixa[]; vocabulario: VocabularioBruto }>("/acervo");
+    return this.pedir<{ musicas: Faixa[]; vocabulario: VocabularioBruto; nomesDosFiltros: Record<string, string>; mesa: EstadoDaMesa }>("/acervo");
+  }
+
+  /** Troca o modo (Mesa ou Livre) ou se a Mesa aceita letra cantada. */
+  mudarMesa(mudanca: { modo?: Modo; aceitaCanto?: boolean }) {
+    return this.pedir<EstadoDaMesa>("/mesa", { method: "PUT", body: JSON.stringify(mudanca) });
+  }
+
+  /** O mestre diz se a música cabe na mesa; null volta pra regra. */
+  corrigirNaMesa(id: string, cabe: boolean | null) {
+    return this.pedir<EstadoDaMesa>(`/mesa/musicas/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ cabe }) });
   }
 
   /** "Era essa?": ensina a faixa. ErroDoFreddy 409 se já está no acervo. */
@@ -237,9 +248,9 @@ export class ApiFreddy {
   }
 
   /** O catálogo novo: as músicas do pedido, ou null se ele não entendeu (ou ainda não está pronto). */
-  async buscarNoCatalogo(texto: string): Promise<{ musicas: Musica[]; total: number } | null> {
+  async buscarNoCatalogo(texto: string): Promise<{ musicas: Musica[]; total: number; fora?: boolean } | null> {
     try {
-      const r = await this.pedir<{ musicas: Musica[]; total: number }>("/catalogo/buscar", {
+      const r = await this.pedir<{ musicas: Musica[]; total: number; fora?: boolean }>("/catalogo/buscar", {
         method: "POST",
         body: JSON.stringify({ texto }),
       });

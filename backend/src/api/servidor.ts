@@ -17,9 +17,10 @@ import { ReprodutorFalso } from "../audio/reprodutorFalso";
 import { ReprodutorMesa } from "../audio/reprodutorMesa";
 import { abrirSaidaLocal } from "../audio/saidas/caixa";
 import { CatalogoDoApp } from "../catalogo/servico";
-import { CATALOGO_PRONTO, PASTA_ACERVO, arquivoAprendidas, arquivoDiscord, arquivoPlaylists, criarConfig, hostsDe, type Config } from "../config";
+import { CATALOGO_PRONTO, PASTA_ACERVO, arquivoAprendidas, arquivoDiscord, arquivoMesa, arquivoPlaylists, criarConfig, hostsDe, type Config } from "../config";
 import { Conversa } from "../conversa/cerebro";
 import { Acervo } from "../dados/acervo";
+import { ModoDaMesa } from "../dados/mesa";
 import { Playlists } from "../dados/playlists";
 import { Segredos } from "../dados/segredos";
 import { BotDoFreddy } from "../integracoes/discord/bot";
@@ -34,6 +35,7 @@ import { Porteiro } from "./porteiro";
 import { rotasDoAcervo } from "./rotas/acervo";
 import { rotasDoCatalogo } from "./rotas/catalogo";
 import { rotasDoDiscord } from "./rotas/discord";
+import { rotasDaMesa } from "./rotas/mesa";
 import { rotasDasPlaylists } from "./rotas/playlists";
 import { rotasDoSistema } from "./rotas/sistema";
 import { rotasDoYoutube } from "./rotas/youtube";
@@ -107,6 +109,7 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
     return {
       config,
       acervo: new Acervo(arquivoAprendidas(config)),
+      mesa: new ModoDaMesa(arquivoMesa(config)),
       playlists: new Playlists(arquivoPlaylists(config)),
       youtube: pecas.youtube ?? new YoutubeDoYtdlp(ytdlp!),
       segredos: new Segredos(arquivoDiscord(config)),
@@ -120,12 +123,14 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
   })();
   const conversa = new Conversa(semBot.motor, semBot.acervo, semBot.playlists, semBot.youtube);
   conversa.catalogo = semBot.catalogo;
+  conversa.mesa = semBot.mesa;
   const bot = (pecas.criarBot ?? ((e) => new BotDoFreddy(e.motor, e.reprodutor, conversa, e.segredos)))(semBot, conversa);
   const estado: Estado = { ...semBot, bot };
+  estado.mesa.aoMudar = () => estado.paineis.enviar({ tipo: "mesa", mesa: estado.mesa.estado() });
   bot.aoMudar = () => estado.paineis.enviar({ tipo: "discord", discord: bot.estado() });
 
   const rotas = new Rotas();
-  for (const registrar of [rotasDoSistema, rotasDoAcervo, rotasDoCatalogo, rotasDasPlaylists, rotasDoYoutube, rotasDoDiscord]) {
+  for (const registrar of [rotasDoSistema, rotasDoAcervo, rotasDoCatalogo, rotasDaMesa, rotasDasPlaylists, rotasDoYoutube, rotasDoDiscord]) {
     registrar(rotas, estado);
   }
 

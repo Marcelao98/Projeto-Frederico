@@ -19,7 +19,7 @@ import { DatabaseSync } from "./sqlite";
 import type { Faixa, Ficha, Musica } from "@painel/comum/tipos";
 import { sortear } from "@painel/navegador/busca";
 import { fichaDasCategorias, marcasDasCategorias } from "@painel/navegador/filtro";
-import { combinaComMesa } from "@painel/navegador/imersao";
+import { cabeNaMesa, combinaComMesa, type EstadoDaMesa } from "@painel/navegador/imersao";
 import { registro, textoDoErro } from "../registro";
 import { VERSAO } from "../versao";
 import { compilar } from "./compilar";
@@ -73,11 +73,16 @@ export interface ResultadoDaBusca {
   musicas: Musica[];
   total: number;
   entendeu: boolean;
+  /** Alguma parte do pedido só foi atendida pela metade. */
+  aproximado?: boolean;
+  /** No modo Mesa: o que atende o pedido está fora da mesa (é oferta, não pra tocar direto). */
+  fora?: boolean;
 }
 
 export class CatalogoDoApp {
   private dentro: Carregado | null = null;
   private faixas: Faixa[] | null = null;
+  private readonly fichas = new Map<string, Ficha>();
   erro: string | null = null;
   private avisarTentado!: () => void;
   /** Resolve quando a primeira carga termina, dando certo (`pronto`) ou não (`erro`). */
@@ -174,6 +179,7 @@ export class CatalogoDoApp {
     let dentro = JA_CARREGADO.get(memoria);
     if (!dentro) JA_CARREGADO.set(memoria, (dentro = this.carregar(arquivoDb)));
     this.faixas = null;
+    this.fichas.clear();
     this.dentro = dentro;
     this.erro = null;
     this.avisarTentado();
@@ -340,11 +346,28 @@ export class CatalogoDoApp {
    * catálogo não reconheceu ("toca aquela do shrek"): melhor deixar pro acervo
    * antigo e pro YouTube do que tocar outra coisa.
    */
-  buscar(pedido: string, quantas = MAX_POR_PEDIDO): ResultadoDaBusca {
+  buscar(pedido: string, quantas = MAX_POR_PEDIDO, mesa?: EstadoDaMesa): ResultadoDaBusca {
+    if (!mesa || mesa.modo === "livre") return this.escolher(pedido, quantas);
+    const dentro = this.escolher(pedido, quantas, (mid) => cabeNaMesa(mid, this.fichaGuardada(mid), mesa));
+    if (dentro.entendeu && !dentro.aproximado) return dentro;
+    // "triste e pagode": o triste da mesa não é o que pediram; o certo existe, mas está fora.
+    const tudo = this.escolher(pedido, quantas);
+    if (dentro.entendeu && tudo.aproximado) return dentro;
+    return tudo.entendeu ? { ...tudo, fora: true } : tudo;
+  }
+
+  private fichaGuardada(mid: string): Ficha | undefined {
+    let ficha = this.fichas.get(mid);
+    if (!ficha && (ficha = this.ficha(mid))) this.fichas.set(mid, ficha);
+    return ficha;
+  }
+
+  private escolher(pedido: string, quantas: number, aceita?: (mid: string) => boolean): ResultadoDaBusca {
     const vazio: ResultadoDaBusca = { musicas: [], total: 0, entendeu: false };
     const d = this.dentro;
     if (!d) return vazio;
-    const respostas = d.cat.buscar(pedido, TAMANHO_DO_SORTEIO).filter((r) => r.achados.length);
+    const partes = d.cat.buscar(pedido, TAMANHO_DO_SORTEIO, aceita);
+    const respostas = partes.filter((r) => r.achados.length);
     if (!respostas.length || respostas.some((r) => r.ignorado.length)) return vazio;
     const porParte = Math.max(1, Math.floor(quantas / respostas.length));
     const musicas: Musica[] = [];
@@ -364,6 +387,7 @@ export class CatalogoDoApp {
         if (m) musicas.push(m);
       }
     }
-    return { musicas, total, entendeu: musicas.length > 0 };
+    const aproximado = respostas.length < partes.length || respostas.some((r) => r.aproximado);
+    return { musicas, total, entendeu: musicas.length > 0, ...(aproximado ? { aproximado } : {}) };
   }
 }
