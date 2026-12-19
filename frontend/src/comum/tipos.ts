@@ -14,6 +14,23 @@ export interface Faixa {
   temas: string[];
   categorias?: string[];
   comentario_pessoal?: string;
+  /** O que o catálogo sabe dela, pros filtros e pro modo Mesa (vem no GET /acervo). */
+  ficha?: Ficha;
+}
+
+/** As marcas de uma música no catálogo (os ids de acervo/catalogo/tags.csv e generos.csv). */
+export interface Ficha {
+  cenas: string[];
+  climas: string[];
+  lugares: string[];
+  ocasioes: string[];
+  /** Só as famílias ("trilha-sonora", "sertanejo"). */
+  generos: string[];
+  energia: number | null; // 1 a 5
+  /** Letra cantada (coral não conta). */
+  canto: boolean;
+  /** Combina com a mesa, sem contar o canto (navegador/imersao.ts). */
+  mesa: boolean;
 }
 
 export interface VocabularioBruto {

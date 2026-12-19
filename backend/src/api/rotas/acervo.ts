@@ -27,7 +27,9 @@ export function rotasDoAcervo(rotas: Rotas, estado: Estado): void {
     const faixas = acervo.faixas();
     await catalogo.tentado; // ligando agora: responde assim que o catálogo carregar
     const doCatalogo = catalogo.faixasParaAcervo(new Set(faixas.map((f) => f.id)));
-    return { musicas: [...faixas, ...doCatalogo], vocabulario: acervo.vocabulario() };
+    const ajustes = acervo.ajustes();
+    const antigas = faixas.map((f) => catalogo.comFicha(f, Boolean(ajustes[f.id]?.temas)));
+    return { musicas: [...antigas, ...doCatalogo], vocabulario: acervo.vocabulario(), nomesDosFiltros: catalogo.nomesDosFiltros };
   });
 
   rotas.post("/acervo/faixas", async (pedido) => {

@@ -16,8 +16,10 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "./sqlite";
-import type { Faixa, Musica } from "@painel/comum/tipos";
+import type { Faixa, Ficha, Musica } from "@painel/comum/tipos";
 import { sortear } from "@painel/navegador/busca";
+import { fichaDasCategorias, marcasDasCategorias } from "@painel/navegador/filtro";
+import { combinaComMesa } from "@painel/navegador/imersao";
 import { registro, textoDoErro } from "../registro";
 import { VERSAO } from "../versao";
 import { compilar } from "./compilar";
@@ -60,6 +62,8 @@ interface Carregado {
     tipoObra: Map<string, string>;
     apelidos: Map<string, string[]>;
   };
+  gavetas: Map<string, string>; // tag → clima, cenario, ocasiao...
+  nomesDosFiltros: Record<string, string>; // tag ou família de gênero → o nome na tela
 }
 
 // Catálogo já carregado neste processo (mesmos CSV, mesma versão): não recompila.
@@ -224,6 +228,11 @@ export class CatalogoDoApp {
           tipoObra: pares("SELECT id AS k, tipo AS v FROM obra"),
           apelidos,
         },
+        gavetas: pares("SELECT id AS k, gaveta AS v FROM tag"),
+        nomesDosFiltros: Object.fromEntries([
+          ...pares("SELECT id AS k, nome AS v FROM tag WHERE gaveta IN ('clima', 'cenario', 'ocasiao')"),
+          ...pares("SELECT id AS k, nome AS v FROM genero WHERE pai IS NULL OR pai = ''"),
+        ]),
       };
     } finally {
       con.close();
@@ -265,9 +274,49 @@ export class CatalogoDoApp {
         origem: { nome: naFila.origem ?? "", tipo: m.obra ? (rotulos.tipoObra.get(m.obra) ?? "jogo") : "artista" },
         temas: [...new Set(temas)],
         categorias,
+        ficha: this.ficha(mid),
       });
     }
     return faixas;
+  }
+
+  /** As marcas da música, pros filtros e pro modo Mesa; undefined se o catálogo não conhece. */
+  ficha(mid: string): Ficha | undefined {
+    const m = this.dentro?.cat.musicas.get(mid);
+    if (!this.dentro || !m) return undefined;
+    const { gavetas, cat } = this.dentro;
+    const tags = [...m.tags.keys()];
+    const da = (gaveta: string) => tags.filter((t) => gavetas.get(t) === gaveta);
+    const ocasioes = da("ocasiao");
+    const cenas = ocasioes.filter((t) => t.startsWith("rpg-"));
+    const generos = new Set(m.generos.keys());
+    return {
+      cenas,
+      climas: da("clima"),
+      lugares: da("cenario"),
+      ocasioes: ocasioes.filter((t) => !t.startsWith("rpg-")),
+      generos: [...generos].filter((g) => !cat.pai.get(g)),
+      energia: m.energia,
+      canto: Boolean(m.tem_voz) && !m.tags.has("coral"),
+      mesa: combinaComMesa({ generos, temCena: cenas.length > 0, temVoz: Boolean(m.tem_voz) }),
+    };
+  }
+
+  /**
+   * A faixa do acervo antigo com a ficha do catálogo. Se o mestre mudou os
+   * temas, as cenas e os climas saem dos temas dele. Faixa que a mesa ensinou
+   * só tem as categorias, e sempre cabe na mesa.
+   */
+  comFicha(faixa: Faixa, temasDoMestre = false): Faixa {
+    const ficha = this.ficha(faixa.id);
+    const categorias = faixa.categorias ?? [];
+    if (!ficha) return { ...faixa, ficha: fichaDasCategorias(categorias) };
+    return { ...faixa, ficha: temasDoMestre ? { ...ficha, ...marcasDasCategorias(categorias) } : ficha };
+  }
+
+  /** Os nomes das opções dos filtros (tag ou família de gênero → nome). */
+  get nomesDosFiltros(): Record<string, string> {
+    return this.dentro?.nomesDosFiltros ?? {};
   }
 
   /** A música no formato da fila ({titulo, link, faixaId, origem}); null se não tem como tocar. */
