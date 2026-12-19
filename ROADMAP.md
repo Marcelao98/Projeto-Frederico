@@ -202,7 +202,7 @@ Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
    - **Entrega 4: Álbuns, coleções e anotações**
      - [x] 4.1 Guardar álbuns e coleções, com cópia de segurança das playlists
      - [x] 4.2 Fazer a tela de álbuns e coleções, com envio das músicas marcadas
-     - [ ] 4.3 Pôr anotações por trecho da música
+     - [x] 4.3 Pôr anotações por trecho da música
    - **Entrega 5: Fechar a 0.9.0**
      - [ ] 5.1 Acertar o que o Marcelo achou nos testes
      - [ ] 5.2 Atualizar a versão e a documentação

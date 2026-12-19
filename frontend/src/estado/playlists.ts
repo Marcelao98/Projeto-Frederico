@@ -5,10 +5,11 @@
  * app e pro navegador). Sem ele, no navegador (localStorage), como antes.
  */
 
+import { SEM_NOTAS, comNotas } from "../navegador/notas";
 import { novoUid } from "../navegador/fila";
 import { normalizar } from "../comum/texto";
 import { videoId } from "../comum/youtube";
-import type { PlaylistSalva } from "../comum/guardados";
+import type { NotasDaMusica, PlaylistSalva } from "../comum/guardados";
 import type { Musica } from "../comum/tipos";
 import { criarArmazem } from "./armazem";
 import type { ApiFreddy } from "../api/freddy";
@@ -65,6 +66,12 @@ export function salvarPlaylist(nome: string, musicas: Musica[]): PlaylistSalva {
   const existente = playlists.ler().find((p) => mesmoNome(p.nome, nome));
   // As anotações e o tipo da que já existia continuam.
   return gravar({ ...existente, id: existente?.id ?? novoUid(), nome: nome.trim(), musicas: musicas.map(musicaLimpa), atualizadaEm: Date.now() });
+}
+
+/** Muda as anotações de uma música nesta playlist ou álbum. */
+export function anotarNaPlaylist(id: string, musica: Musica, mudanca: (n: NotasDaMusica) => NotasDaMusica) {
+  const video = videoId(musica.link);
+  mudarPlaylist(id, (p) => ({ notas: comNotas(p.notas, video, mudanca(p.notas?.[video] ?? SEM_NOTAS)) }));
 }
 
 /** O álbum de uma obra. Se já existe uma lista com esse nome, devolve ela sem mexer. */

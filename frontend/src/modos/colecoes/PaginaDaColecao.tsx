@@ -4,10 +4,12 @@ import { useState } from "react";
 import { CartaoMusica } from "../../componentes/CartaoMusica";
 import { Icone } from "../../componentes/Icone";
 import { musicasDaColecao } from "../../comum/guardados";
-import { colecoes, excluirColecao, mudarColecao, porPlaylistNaColecao, renomearColecao } from "../../estado/colecoes";
+import { videoId } from "../../comum/youtube";
+import { anotarNaColecao, colecoes, excluirColecao, mudarColecao, porPlaylistNaColecao, renomearColecao } from "../../estado/colecoes";
 import { playlists } from "../../estado/playlists";
 import { useArmazem } from "../../estado/useArmazem";
 import { useMotor } from "../../motor/contexto";
+import { Anotacoes, BotaoDeNotas } from "../playlist/Anotacoes";
 import { BotaoExcluir } from "../playlist/BotaoExcluir";
 import { CampoNome } from "../playlist/CampoNome";
 import { porPlaylistNaFila, tocarPlaylist } from "../playlist/usarPlaylist";
@@ -20,6 +22,7 @@ export function PaginaDaColecao({ id, abrir, avisar }: { id: string; abrir: (a: 
   const listas = useArmazem(playlists);
   const colecao = useArmazem(colecoes).find((c) => c.id === id);
   const [escolhendo, setEscolhendo] = useState(false);
+  const [anotando, setAnotando] = useState<string | null>(null);
   if (!colecao) return null;
 
   const dentro = colecao.playlists.flatMap((p) => listas.find((l) => l.id === p) ?? []);
@@ -115,6 +118,11 @@ export function PaginaDaColecao({ id, abrir, avisar }: { id: string; abrir: (a: 
                   menu={{ extras: [{ nome: "Tirar da coleção", icone: "x", fazer: tirar }] }}
                   acoes={
                     <>
+                      <BotaoDeNotas
+                        notas={colecao.notas?.[videoId(m.link)]}
+                        aberto={anotando === m.link}
+                        clicar={() => setAnotando(anotando === m.link ? null : m.link)}
+                      />
                       <button
                         className="botao-icone pequeno"
                         onClick={() => void motor.executar({ tipo: "adicionar", musicas: [m], onde: "agora" })}
@@ -128,6 +136,14 @@ export function PaginaDaColecao({ id, abrir, avisar }: { id: string; abrir: (a: 
                     </>
                   }
                 />
+                {anotando === m.link && (
+                  <Anotacoes
+                    musica={m}
+                    notas={colecao.notas?.[videoId(m.link)]}
+                    mudar={(mudanca) => anotarNaColecao(id, m, mudanca)}
+                    avisar={avisar}
+                  />
+                )}
               </li>
             );
           })}

@@ -7,9 +7,11 @@
 import { useState, type DragEvent, type KeyboardEvent } from "react";
 import { CartaoMusica } from "../../componentes/CartaoMusica";
 import { Icone } from "../../componentes/Icone";
-import { excluirPlaylist, moverNaPlaylist, mudarPlaylist, playlists, removerDaPlaylist, renomearPlaylist } from "../../estado/playlists";
+import { anotarNaPlaylist, excluirPlaylist, moverNaPlaylist, mudarPlaylist, playlists, removerDaPlaylist, renomearPlaylist } from "../../estado/playlists";
+import { videoId } from "../../comum/youtube";
 import { useArmazem } from "../../estado/useArmazem";
 import { useMotor } from "../../motor/contexto";
+import { Anotacoes, BotaoDeNotas } from "./Anotacoes";
 import { BotaoExcluir } from "./BotaoExcluir";
 import { CampoNome } from "./CampoNome";
 import { tocarPlaylist, porPlaylistNaFila } from "./usarPlaylist";
@@ -29,6 +31,8 @@ export function EditorDePlaylist({
   const playlist = useArmazem(playlists).find((p) => p.id === id);
   const [arrastado, setArrastado] = useState<number | null>(null);
   const [alvo, setAlvo] = useState<number | null>(null);
+  /** O link da música com as anotações abertas. */
+  const [anotando, setAnotando] = useState<string | null>(null);
 
   if (!playlist) {
     return (
@@ -49,7 +53,7 @@ export function EditorDePlaylist({
   }
 
   function teclar(e: KeyboardEvent, i: number) {
-    if (!e.altKey || !playlist) return;
+    if (!e.altKey || !playlist || e.target !== e.currentTarget) return; // escrevendo uma nota, as setas são do texto
     if (e.key === "ArrowUp" && i > 0) {
       e.preventDefault();
       moverNaPlaylist(id, i, i - 1);
@@ -105,7 +109,7 @@ export function EditorDePlaylist({
         {playlist.musicas.map((m, i) => (
           <li
             key={`${m.link}-${i}`}
-            draggable
+            draggable={anotando !== m.link}
             tabIndex={0}
             className={`${arrastado === i ? "arrastando" : ""} ${alvo === i ? "alvo" : ""}`}
             onDragStart={(e) => {
@@ -133,11 +137,33 @@ export function EditorDePlaylist({
               compacto
               menu={{ extras: [{ nome: "Tirar da playlist", icone: "x", fazer: () => removerDaPlaylist(id, i) }] }}
               acoes={
-                <button className="botao-icone pequeno" onClick={() => removerDaPlaylist(id, i)} title="Tirar da playlist">
-                  <Icone nome="x" tamanho={14} />
-                </button>
+                <>
+                  <BotaoDeNotas
+                    notas={playlist.notas?.[videoId(m.link)]}
+                    aberto={anotando === m.link}
+                    clicar={() => setAnotando(anotando === m.link ? null : m.link)}
+                  />
+                  <button
+                    className="botao-icone pequeno"
+                    onClick={() => void motor.executar({ tipo: "adicionar", musicas: [m], onde: "agora" })}
+                    title="Tocar agora"
+                  >
+                    <Icone nome="tocar" tamanho={14} />
+                  </button>
+                  <button className="botao-icone pequeno" onClick={() => removerDaPlaylist(id, i)} title="Tirar da playlist">
+                    <Icone nome="x" tamanho={14} />
+                  </button>
+                </>
               }
             />
+            {anotando === m.link && (
+              <Anotacoes
+                musica={m}
+                notas={playlist.notas?.[videoId(m.link)]}
+                mudar={(mudanca) => anotarNaPlaylist(id, m, mudanca)}
+                avisar={avisar}
+              />
+            )}
           </li>
         ))}
         {playlist.musicas.length > 0 && (

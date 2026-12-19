@@ -127,6 +127,7 @@
 
 .lista-fila li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
   border-radius: var(--raio-p);

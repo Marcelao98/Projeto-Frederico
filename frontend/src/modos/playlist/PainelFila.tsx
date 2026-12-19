@@ -9,6 +9,7 @@ import { useArmazem } from "../../estado/useArmazem";
 import { useEstadoDoMotor, useMotor } from "../../motor/contexto";
 import { MAX_FILA, type ItemDaFila } from "../../motor/tipos";
 import { BotaoExcluir } from "./BotaoExcluir";
+import { NotasDaQueToca } from "./NotasDaQueToca";
 import { EditorDePlaylist } from "./EditorDePlaylist";
 import { porPlaylistNaFila, tocarPlaylist } from "./usarPlaylist";
 
@@ -89,7 +90,10 @@ function Fila({ avisar, editar }: { avisar: (texto: string) => void; editar: (id
           {repetir && <span className="selo">repetindo</span>}
         </div>
         {tocando ? (
-          <CartaoMusica musica={tocando} ativo />
+          <>
+            <CartaoMusica musica={tocando} ativo />
+            <NotasDaQueToca musica={tocando} />
+          </>
         ) : (
           <div className="vazio">Nada tocando. Põe música pelo acervo ou pelo chat.</div>
         )}

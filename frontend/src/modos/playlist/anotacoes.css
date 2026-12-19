@@ -1,0 +1,96 @@
+/* ---------- anotações por trecho ---------- */
+
+.anotacoes {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 2px 4px 8px 44px;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+}
+
+.anotacoes textarea,
+.anotacoes input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--borda);
+  border-radius: 7px;
+  background: var(--painel);
+  color: var(--texto);
+  font: inherit;
+  font-size: 13.5px;
+  resize: vertical;
+}
+
+.anotacoes textarea:focus,
+.anotacoes input:focus {
+  outline: none;
+  border-color: var(--acento-borda);
+}
+
+.marcas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.marcas li,
+.lista-fila .marcas li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 4px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+  font-size: 13.5px;
+}
+
+.marcas li.atual,
+.lista-fila .marcas li.atual {
+  border-left-color: var(--acento);
+  background: var(--acento-fraco);
+}
+
+.marca-tempo {
+  min-width: 44px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: var(--acento-texto);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.marca-tempo:hover {
+  background: var(--acento-fraco);
+}
+
+.anotacoes .marca-tempo-campo {
+  flex: 0 0 76px;
+}
+
+.notas-da-que-toca {
+  max-height: 180px;
+  overflow-y: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--acento-borda);
+}
+
+.notas-da-que-toca p {
+  margin: 2px 0 6px;
+  white-space: pre-wrap;
+  font-size: 13.5px;
+}
+
+@media (max-width: 760px) {
+  .anotacoes {
+    margin-left: 4px;
+  }
+}

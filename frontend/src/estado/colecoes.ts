@@ -1,10 +1,11 @@
 /** Coleções: pastas com playlists, álbuns e músicas soltas ("Campanha do Lich"). Moram no Freddy. */
 
 import type { ApiFreddy } from "../api/freddy";
-import type { Colecao } from "../comum/guardados";
+import type { Colecao, NotasDaMusica } from "../comum/guardados";
 import { normalizar } from "../comum/texto";
 import type { Musica } from "../comum/tipos";
 import { videoId } from "../comum/youtube";
+import { SEM_NOTAS, comNotas } from "../navegador/notas";
 import { novoUid } from "../navegador/fila";
 import { criarArmazem } from "./armazem";
 import { MAX_NA_PLAYLIST, musicaLimpa, noFreddy } from "./playlists";
@@ -44,6 +45,12 @@ export function renomearColecao(id: string, nome: string): string | null {
   if (outra && outra.id !== id) return `já existe uma coleção "${limpo}"`;
   mudarColecao(id, () => ({ nome: limpo }));
   return null;
+}
+
+/** Muda as anotações de uma música solta desta coleção. */
+export function anotarNaColecao(id: string, musica: Musica, mudanca: (n: NotasDaMusica) => NotasDaMusica) {
+  const video = videoId(musica.link);
+  mudarColecao(id, (c) => ({ notas: comNotas(c.notas, video, mudanca(c.notas?.[video] ?? SEM_NOTAS)) }));
 }
 
 /** Apaga só a pasta: as playlists e os álbuns dela continuam salvos. */
