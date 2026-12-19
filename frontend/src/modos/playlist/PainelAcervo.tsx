@@ -1,10 +1,14 @@
-/** O acervo pra montar a playlist: busca, filtro por franquia e por clima. */
+/** As músicas pra montar a fila: busca e filtros (Filtros.tsx), no modo Mesa ou Livre. */
 
 import { useMemo, useState, type ReactNode } from "react";
+import { FILTRO_VAZIO, aplicarFiltro, temFiltro } from "../../navegador/filtro";
+import { Filtros } from "./Filtros";
 import { BotaoPlaylist } from "./BotaoPlaylist";
 import { CartaoMusica } from "../../componentes/CartaoMusica";
 import { Icone } from "../../componentes/Icone";
 import { rotuloCategoria, type Acervo } from "../../estado/acervo";
+import { mesaAtual } from "../../estado/mesa";
+import { useArmazem } from "../../estado/useArmazem";
 import { useEstadoDoMotor, useMotor } from "../../motor/contexto";
 import type { Onde } from "../../motor/tipos";
 import { MAX_RESULTADOS_DA_BUSCA, sortear } from "../../navegador/busca";
@@ -27,19 +31,17 @@ export function PainelAcervo({
   const motor = useMotor();
   const { tocando } = useEstadoDoMotor();
   const [busca, setBusca] = useState("");
-  const [origem, setOrigem] = useState<string | null>(null);
-  const [categorias, setCategorias] = useState<Set<string>>(new Set());
+  const { modo } = useArmazem(mesaAtual);
+  const [escolhido, setFiltro] = useState(FILTRO_VAZIO);
+  // Gênero e ocasião só existem no modo Livre: na Mesa eles deixariam a lista vazia.
+  const filtro = useMemo(() => (modo === "mesa" ? { ...escolhido, generos: [], ocasioes: [] } : escolhido), [modo, escolhido]);
   const [limite, setLimite] = useState(PAGINA);
 
   const link = extrairLinkYoutube(busca);
-  const resultado = useMemo(() => {
-    let faixas = busca.trim() && !link ? acervo.buscar(busca) : acervo.faixas;
-    if (origem) faixas = faixas.filter((f) => f.origem.nome === origem);
-    if (categorias.size) faixas = faixas.filter((f) => [...categorias].every((c) => f.categorias?.includes(c)));
-    return faixas;
-  }, [acervo, busca, link, origem, categorias]);
+  const achadas = useMemo(() => (busca.trim() && !link ? acervo.buscar(busca) : acervo.faixas), [acervo, busca, link]);
+  const { faixas: resultado, contagens } = useMemo(() => aplicarFiltro(achadas, filtro), [achadas, filtro]);
 
-  const filtrando = Boolean(busca.trim() || origem || categorias.size);
+  const filtrando = Boolean(busca.trim()) || temFiltro(filtro);
 
   async function por(musicas: Musica[], onde: Onde) {
     const r = await motor.executar({ tipo: "adicionar", musicas, onde });
@@ -50,20 +52,9 @@ export function PainelAcervo({
     else if (!r.comecou) avisar(`${musicas[0].titulo} na fila (posição ${r.posicao})`);
   }
 
-  function alternarCategoria(c: string) {
-    setLimite(PAGINA);
-    setCategorias((atual) => {
-      const nova = new Set(atual);
-      if (nova.has(c)) nova.delete(c);
-      else nova.add(c);
-      return nova;
-    });
-  }
-
   function limparFiltros() {
     setBusca("");
-    setOrigem(null);
-    setCategorias(new Set());
+    setFiltro(FILTRO_VAZIO);
     setLimite(PAGINA);
   }
 
@@ -95,47 +86,23 @@ export function PainelAcervo({
         )}
       </div>
 
-      <div className="filtro-linha" role="group" aria-label="Franquia">
-        <button className={`chip ${origem === null ? "ligado" : ""}`} onClick={() => setOrigem(null)}>
-          Todas
-        </button>
-        {acervo.origens.map((o) => (
-          <button
-            key={o.nome}
-            className={`chip ${origem === o.nome ? "ligado" : ""}`}
-            onClick={() => {
-              setOrigem(origem === o.nome ? null : o.nome);
-              setLimite(PAGINA);
-            }}
-          >
-            {o.nome}
-            <span className="contagem">{o.quantas}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="filtro-categorias" role="group" aria-label="Clima">
-        {acervo.categorias
-          .filter((c) => c.quantas > 0)
-          .map((c) => (
-            <button
-              key={c.nome}
-              className={`chip pequeno ${categorias.has(c.nome) ? "ligado" : ""}`}
-              onClick={() => alternarCategoria(c.nome)}
-              aria-pressed={categorias.has(c.nome)}
-            >
-              {rotuloCategoria(c.nome)}
-            </button>
-          ))}
-      </div>
+      <Filtros
+        filtro={filtro}
+        contagens={contagens}
+        nomes={acervo.nomesDosFiltros}
+        mudar={(novo) => {
+          setFiltro(novo);
+          setLimite(PAGINA);
+        }}
+      />
 
       <div className="acervo-acoes">
         {filtrando ? (
           <button className="botao-texto" onClick={limparFiltros}>
-            Limpar filtros
+            Limpar busca e filtros
           </button>
         ) : (
-          <span className="apagado">Tudo. Filtra por franquia, clima ou busca.</span>
+          <span className="apagado">Tudo que cabe no modo. Filtra ou busca.</span>
         )}
         <div className="grupo-botoes">
           <button

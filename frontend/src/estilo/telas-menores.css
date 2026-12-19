@@ -11,6 +11,10 @@
   .painel-acervo {
     min-height: 520px;
   }
+
+  .lista-acervo {
+    min-height: 300px;
+  }
 }
 
 @media (max-width: 760px) {
@@ -69,12 +73,6 @@
 
   .playlist-grade {
     gap: 12px;
-  }
-
-  .filtro-categorias {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
   }
 
   .painel {

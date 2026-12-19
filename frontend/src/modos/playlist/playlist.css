@@ -62,20 +62,6 @@
   color: var(--texto);
 }
 
-.filtro-linha {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
-}
-
-.filtro-categorias {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
 .acervo-acoes,
 .fila-acoes {
   display: flex;
