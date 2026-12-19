@@ -63,7 +63,8 @@ backend/
 │   ├── integracoes/discord/  o bot (bot.ts) e a call (voz.ts)
 │   ├── catalogo/           o banco do Fredify: compilar, consulta, servico (+ bloco, importar, ost)
 │   ├── dados/              acervo (+ ajustes e aprendidas do mestre), acervoOficial,
-│   │                       manutencao, playlists, planilha, segredos, arquivos
+│   │                       manutencao, playlists, guardados (coleções), mesa, planilha,
+│   │                       segredos, arquivos
 │   └── api/                servidor.ts (monta), porteiro.ts, canal.ts (/ws), rotas/
 └── ferramentas/            pelo terminal: acervo.ts, catalogo-bloco.ts, catalogo-ost.ts
                             e empacotar.mjs (monta o backend que vai no app)
@@ -73,10 +74,10 @@ frontend/
 │   ├── api/                falar com o Freddy: freddy.ts (REST), motorRemoto.ts (/ws)
 │   ├── motor/              o contrato do motor (tipos, contexto do React, casos)
 │   ├── estado/             o que a tela guarda: acervo, playlists, temas, preferências
-│   ├── modos/              uma pasta por tela (chat, playlist, acervo, mixer), cada uma com seu .css
+│   ├── modos/              uma pasta por tela (chat, playlist, acervo, colecoes, mixer), cada uma com seu .css
 │   ├── componentes/        barra do player, calopsita, janela do Discord...
 │   ├── comum/              tipos, texto, links do YouTube
-│   ├── navegador/          o MotorLocal, o pedido e a busca (o backend roda esse motor)
+│   ├── navegador/          o MotorLocal, o pedido, a busca, o modo Mesa, os filtros e as notas
 │   │                       e também a lógica que o backend usa (alias @painel)
 │   └── estilo/             base.css, temas.css (um por ave), telas-menores.css
 └── src-tauri/              a casca em Rust

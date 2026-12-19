@@ -104,7 +104,7 @@ src/
     ├── canal.ts       o canal de tempo real (/ws)
     ├── protocolo.ts   as mensagens do /ws (validadas)
     ├── paineis.ts     os painéis conectados (todos veem a mesma fila)
-    └── rotas/         sistema, acervo, catalogo, playlists, youtube, discord
+    └── rotas/         sistema, acervo, catalogo, mesa, playlists, colecoes, youtube, discord
 
 ferramentas/
 ├── acervo.ts          npm run acervo -- extrair | mesclar | categorizar | promover
@@ -135,7 +135,10 @@ em outro processo). O desenho inteiro: [`docs/ARQUITETURA.md`](../docs/ARQUITETU
 | `GET /acervo/planilha` | o acervo em CSV (`;`, com acentos certos pro Excel) |
 | `POST /acervo/planilha/salvar` | salva o CSV na pasta Downloads (o jeito que funciona no app) |
 | `POST /acervo/planilha?aplicar=` | manda o CSV editado: sem `aplicar`, só o resumo do que muda |
-| `GET /playlists`, `PUT /playlists/{id}`, `DELETE /playlists/{id}` | playlists salvas |
+| `GET /playlists`, `PUT /playlists/{id}`, `DELETE /playlists/{id}` | playlists e álbuns salvos, com anotações |
+| `GET /colecoes`, `PUT /colecoes/{id}`, `DELETE /colecoes/{id}` | coleções (pastas de playlists, álbuns e músicas) |
+| `GET /mesa`, `PUT /mesa`, `PUT /mesa/musicas/{id}` | modo Mesa ou Livre, e a correção de uma música |
+| `POST /youtube/lote` | lê vários links ou uma playlist do YouTube |
 | `GET /discord`, `PUT/DELETE /discord/token`, `POST /discord/religar` | o bot: situação, servidores e canais; guardar/esquecer o token |
 | `POST /discord/entrar`, `POST /discord/sair`, `PUT /discord/ouvir-aqui` | entrar na call, sair, ouvir a call na caixa |
 | `GET /youtube/info?link=` | título e duração de um link |

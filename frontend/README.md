@@ -59,14 +59,18 @@ npm run app:build    # gera o instalador (.msi/.exe no Windows) em src-tauri/tar
   ("Freddy, toca…"). Enquanto você digita, ele mostra quantas faixas do
   acervo batem, completa franquia e clima com **Tab** e lembra os pedidos
   anteriores com **↑ ↓**. Quando a fila anda sozinha, ele avisa no chat.
-- **Playlist**: o acervo inteiro com busca, filtro por franquia e por
-  clima (os mesmos de cima), e a fila do lado. Toca agora, toca a seguir
-  ou põe no fim. Arrasta pra reordenar (ou Alt+↑↓), embaralha, tira, salva
-  com nome e carrega depois. O 📁 de cada faixa põe ela numa playlist salva
-  (ou numa nova) sem tocar nada; clicar numa playlist salva abre ela pra
-  editar (tirar, reordenar, renomear) sem mexer na fila. "Tocar" uma
-  playlist troca a fila por ela; o ＋ acrescenta no fim.
-
+- **Playlist**: as músicas do modo atual (Mesa ou Livre), com busca e filtros
+  que começam pela cena ("o que está acontecendo?") e mostram quantas sobram
+  em cada opção. Marca várias (Shift pega o intervalo) e manda pra fila, pra
+  uma playlist ou pra uma coleção. "Colar links" lê até 200 links ou uma
+  playlist do YouTube. A fila (até 500) reordena arrastando, e as anotações da
+  música que toca aparecem embaixo dela.
+- **Coleções**: álbuns (nascem prontos de um jogo, filme ou artista),
+  playlists e coleções (pastas de campanha). Cada música pode ter uma nota
+  geral e marcas de tempo; clicar na marca pula pra ela.
+- **Mesa ou Livre** (botão no alto): na Mesa só toca trilha, clássica e
+  ambiente sem letra cantada; no Livre, tudo. Vale pro chat, pras telas e pro
+  Discord.
 - **Acervo**: as faixas numa tabela, como planilha. Muda o nome e os temas
   ali mesmo (salva ao sair do campo ou no Enter; Esc desfaz), filtra por
   franquia ou "só sem tema", e toca a faixa pra ouvir antes de marcar.
@@ -129,7 +133,8 @@ src/
 │   │               revisao.ts (temas pelo chat), playlistsChat.ts (playlists pelo chat),
 │   │               narrador.ts (o que mudou fora do chat)
 │   ├── acervo/     ModoAcervo (tabela editável + planilha)
-│   ├── playlist/   ModoPlaylist, PainelAcervo, PainelFila, editor de playlist
+│   ├── playlist/   ModoPlaylist, PainelAcervo, Filtros, JanelaLinks, PainelFila, editor, anotações
+│   ├── colecoes/   ModoColecoes e a página de uma coleção
 │   └── mixer/      ModoEmBreve
 ├── componentes/ barra do player, cartão de música, ícones, a calopsita, JanelaDiscord
 ├── comum/      tipos (Faixa, Musica), texto, links do YouTube

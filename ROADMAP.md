@@ -4,7 +4,7 @@ O Freddy é o som da mesa de RPG: você pede a música em português, ele toca
 pro seu Discord (ou pro seu microfone), e o mestre controla tudo por um
 painel com a cara do Frederico, a calopsita de verdade.
 
-Atualizado em 07/12/2026 (v0.8.0).
+Atualizado em 19/12/2026 (v0.9.0, em teste com o Marcelo).
 
 ## Onde estamos
 
@@ -12,7 +12,7 @@ Atualizado em 07/12/2026 (v0.8.0).
 |---|---|
 | **Cérebro musical** (entender pedidos, buscar no acervo, fila, aprender faixa nova) | ✅ pronto (`frontend/src/navegador/`, usado também pelo backend) |
 | **Acervo e catálogo** (10.065 músicas: as 560 marcadas por clima + o catálogo do Fredify) | ✅ pronto, curadoria contínua |
-| **Painel** (Chat, Playlist, Acervo, 5 plumagens) | ✅ pronto; sempre pelo Freddy (sem modo navegador desde a v0.8.1) |
+| **Painel** (Chat, Playlist, Acervo, Coleções, 7 temas de aves, modo Mesa e modo Livre) | ✅ pronto; sempre pelo Freddy (sem modo navegador desde a v0.8.1) |
 | **App desktop** (Tauri) com instaladores no GitHub (Windows, Linux, Mac) | ✅ pronto (v0.5.x): liga o backend sozinho, sem terminal |
 | **Backend próprio** (TypeScript no Node desde a v0.8.0) | ✅ pronto, vai dentro do app |
 | **Bot do Discord do Freddy** | ✅ toca na call desde a v0.5.2 (DAVE resolvido) |
@@ -181,7 +181,7 @@ Atualizado em 07/12/2026 (v0.8.0).
 ## Próximos passos (ordem proposta em 19/12/2026)
 
 Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
-(esperando o "pode ir" do Marcelo). Ele passa na frente da ordem de 09/12, abaixo.
+(aprovado; as entregas 1 a 4 estão prontas, sem publicar). Ele passa na frente da ordem de 09/12, abaixo.
 
 1. **v0.8.1**: commitada em 19/12; falta o teste com som e na call, e publicar.
 2. **v0.9.0**: sem emojis, temas de aves brasileiras, modo Mesa e modo Livre,
@@ -205,7 +205,7 @@ Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
      - [x] 4.3 Pôr anotações por trecho da música
    - **Entrega 5: Fechar a 0.9.0**
      - [ ] 5.1 Acertar o que o Marcelo achou nos testes
-     - [ ] 5.2 Atualizar a versão e a documentação
+     - [x] 5.2 Atualizar a versão e a documentação
 3. **v0.10.0**: cenas.
 4. **v0.11.0**: soundboard.
 5. **v0.12.0**: camadas.

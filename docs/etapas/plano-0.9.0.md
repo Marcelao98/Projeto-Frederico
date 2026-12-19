@@ -99,7 +99,7 @@ A regra fica num lugar só e serve pro painel e pro Discord, como manda o `AGENT
 | Filtro | `frontend/src/navegador/filtro.ts` (novo) | aplica os filtros e conta as opções |
 | Dados da música | `comum/tipos.ts`, `backend/src/catalogo/servico.ts` | a tela passa a receber cena, lugar, energia, voz, ano e gênero |
 | Pedido em português | `catalogo/consulta.ts`, `conversa/cerebro.ts`, `modos/chat/conversa.ts` | respeita Mesa ou Livre, inclusive no YouTube |
-| Modo escolhido | `preferencias.json`, rota em `api/rotas/` | o Discord e o painel usam o mesmo |
+| Modo escolhido | `mesa.json`, rota em `api/rotas/` | o Discord e o painel usam o mesmo |
 | Tela de músicas | `modos/playlist/PainelAcervo.tsx` | filtros novos, seleção múltipla |
 | Colar links | `api/rotas/youtube.ts`, `audio/fontes/ytdlp.ts` | lê vários links e playlists |
 | Fila | `motor/tipos.ts` | limite de 500 |

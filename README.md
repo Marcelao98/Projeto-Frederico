@@ -17,8 +17,11 @@ um app que você baixa e abre:
 
 - pede música em português ("toca triste e bloodborne"), num acervo de 607
   faixas marcadas por clima, ou busca livre no YouTube ("era essa?");
-- Chat, Playlist (com playlists salvas pra cada sessão) e Acervo (arrumar
-  as tags no painel, pelo chat ou numa planilha);
+- modo **Mesa** (só o que não quebra a imersão) e modo **Livre** (tudo), com
+  filtros que começam pela cena;
+- Chat, Playlist (marca várias, cola links, playlists salvas pra cada sessão),
+  Coleções (álbuns e campanhas, com anotações por trecho da música) e Acervo
+  (arrumar as tags no painel, pelo chat ou numa planilha);
 - toca na caixa de som ou numa call do Discord, pelo bot dele
   (guia em `docs/discord.md`), com `@Freddy toca...` no chat.
 
