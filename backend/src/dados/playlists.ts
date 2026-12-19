@@ -1,39 +1,26 @@
 /**
- * Playlists salvas, num JSON na pasta do mestre (ver config.pastaPadrao).
- *
- * Mesmo formato do PlaylistSalva do painel (frontend/src/estado/playlists.ts):
- * {id, nome, musicas, atualizadaEm}. A lista fica da mais recente pra mais velha.
+ * Playlists e álbuns salvos, num JSON na pasta do mestre (ver config.pastaPadrao).
+ * O formato é o de frontend/src/comum/guardados.ts.
  */
 
-import type { Musica } from "@painel/comum/tipos";
-import { gravarJson, lerJson } from "./arquivos";
+import { copyFileSync, existsSync } from "node:fs";
+import type { PlaylistSalva } from "@painel/comum/guardados";
+import { Guardados } from "./guardados";
 
-export interface PlaylistSalva {
-  id: string;
-  nome: string;
-  musicas: Musica[];
-  atualizadaEm: number;
-}
+export type { PlaylistSalva };
 
-export class Playlists {
-  constructor(readonly arquivo: string) {}
+export class Playlists extends Guardados<PlaylistSalva> {
+  /** Como as playlists estavam antes da 0.9.0 (álbuns e anotações) gravar pela primeira vez. */
+  readonly copia: string;
 
-  listar(): PlaylistSalva[] {
-    return lerJson<{ playlists: PlaylistSalva[] }>(this.arquivo, { playlists: [] }).playlists;
+  constructor(arquivo: string) {
+    super(arquivo, "playlists");
+    this.copia = arquivo.replace(/\.json$/, "") + ".antes-da-0.9.0.json";
   }
 
-  /** Cria ou substitui (pelo id) e põe no topo da lista. */
-  salvar(playlist: PlaylistSalva): PlaylistSalva {
-    gravarJson(this.arquivo, { playlists: [playlist, ...this.listar().filter((p) => p.id !== playlist.id)] });
-    return playlist;
-  }
-
-  excluir(id: string): boolean {
-    const lista = this.listar();
-    const restantes = lista.filter((p) => p.id !== id);
-    if (restantes.length === lista.length) return false;
-    gravarJson(this.arquivo, { playlists: restantes });
-    return true;
+  protected override gravar(lista: PlaylistSalva[]): void {
+    if (existsSync(this.arquivo) && !existsSync(this.copia)) copyFileSync(this.arquivo, this.copia);
+    super.gravar(lista);
   }
 }
 

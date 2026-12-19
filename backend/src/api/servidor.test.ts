@@ -1,6 +1,6 @@
 /** O servidor de ponta a ponta: REST e WebSocket, com reprodutor falso e pasta temporária. */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ligarFreddyDeTeste, m, PAINEL, type FreddyDeTeste, type PainelDeTeste } from "./clienteDeTeste";
@@ -242,6 +242,33 @@ describe("REST", () => {
     expect(r.musicas.every((x: any) => x.link.startsWith("https://www.youtube.com/") && x.faixaId)).toBe(true);
     expect((await f().pedir("POST", "/catalogo/buscar", { json: { texto: "zzzxqw" } })).json().musicas).toEqual([]);
     expect((await f().pedir("POST", "/catalogo/buscar", { json: { texto: "" } })).status).toBe(422);
+  });
+
+  it("álbum com anotações, coleção, e a cópia das playlists antigas", async () => {
+    const arquivo = join(f().pasta, "playlists.json");
+    const antiga = JSON.stringify({ playlists: [{ id: "velha", nome: "Sessão 1", musicas: [m(1)], atualizadaEm: 1 }] });
+    writeFileSync(arquivo, antiga);
+    expect((await f().pedir("GET", "/playlists")).json()).toEqual(JSON.parse(antiga).playlists); // a antiga abre igual
+    const notas = { v1: { geral: "entrada calma", marcas: [{ id: "a", inicio: 92, texto: "o lich aparece" }] } };
+    const album = { id: "alb", nome: "Hollow Knight", tipo: "album", musicas: [m(1)], notas, atualizadaEm: 2 };
+    expect((await f().pedir("PUT", "/playlists/alb", { json: album })).json()).toEqual(album);
+    expect((await f().pedir("GET", "/playlists")).json().map((p: any) => p.id)).toEqual(["alb", "velha"]);
+    const copia = join(f().pasta, "playlists.antes-da-0.9.0.json");
+    expect(readFileSync(copia, "utf-8")).toBe(antiga);
+    await f().pedir("DELETE", "/playlists/velha");
+    expect(readFileSync(copia, "utf-8"), "a cópia é só a primeira").toBe(antiga);
+
+    const colecao = { id: "c", nome: "Campanha do Lich", playlists: ["alb"], musicas: [m(2)], atualizadaEm: 3 };
+    expect((await f().pedir("PUT", "/colecoes/c", { json: colecao })).json()).toEqual(colecao);
+    expect((await f().pedir("DELETE", "/colecoes/c")).status).toBe(204);
+    expect((await f().pedir("GET", "/colecoes")).json()).toEqual([]);
+    expect((await f().pedir("GET", "/playlists")).json(), "apagar a coleção não apaga o álbum").toHaveLength(1);
+
+    const torta = { ...album, notas: { v1: { marcas: [{ id: "a", inicio: -1, texto: "x" }] } } };
+    expect((await f().pedir("PUT", "/playlists/alb", { json: torta })).status).toBe(422);
+    expect((await f().pedir("PUT", "/playlists/alb", { json: { ...album, tipo: "disco" } })).status).toBe(422);
+    expect((await f().pedir("DELETE", "/colecoes/c")).status).toBe(404);
+    await f().pedir("DELETE", "/playlists/alb");
   });
 
   it("modo Mesa: troca, corrige uma música e avisa os painéis", async () => {

@@ -16,6 +16,7 @@
  *     {"tipo": "discord", "discord": {...}}   o bot (o mesmo de GET /discord), a cada mudança
  */
 
+import type { Notas } from "@painel/comum/guardados";
 import type { Musica } from "@painel/comum/tipos";
 import type { Comando, Onde } from "../salas/motor";
 import {
@@ -48,6 +49,26 @@ export function validarMusica(bruto: unknown, local: string): Musica {
 
 export function validarMusicas(o: Objeto, max: number, local: string): Musica[] {
   return lista(o, "musicas", { max }, local).map((m, i) => validarMusica(m, `${local}.musicas.${i}`));
+}
+
+/** As anotações de uma playlist, álbum ou coleção (por vídeo); undefined se não veio nenhuma. */
+export function validarNotas(o: Objeto, local: string): Notas | undefined {
+  if (o.notas === undefined || o.notas === null) return undefined;
+  const onde = `${local}.notas`;
+  const entradas = Object.entries(objeto(o.notas, onde));
+  if (entradas.length > MAX_MUSICAS_POR_PEDIDO) throw new Invalido(onde, `no máximo ${MAX_MUSICAS_POR_PEDIDO} músicas`);
+  return Object.fromEntries(
+    entradas.map(([video, bruto]) => {
+      const daMusica = objeto(bruto, `${onde}.${video}`);
+      const geral = textoOpcional(daMusica, "geral", { max: 5000 }, `${onde}.${video}`);
+      const marcas = lista(daMusica, "marcas", { max: 200 }, `${onde}.${video}`).map((b, i) => {
+        const aqui = `${onde}.${video}.marcas.${i}`;
+        const m = objeto(b, aqui);
+        return { id: texto(m, "id", { min: 1, max: 100 }, aqui), inicio: numero(m, "inicio", { min: 0 }, aqui), texto: texto(m, "texto", { max: 500 }, aqui) };
+      });
+      return [video, { ...(geral ? { geral } : {}), marcas }];
+    }),
+  );
 }
 
 const SEM_ARGUMENTO = ["pular", "pausar", "continuar", "alternar_pausa", "parar", "limpar_fila", "embaralhar"] as const;

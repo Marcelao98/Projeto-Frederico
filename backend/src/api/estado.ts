@@ -1,9 +1,11 @@
 /** As peças do Freddy que as rotas usam (o `app.state` de antes). */
 
+import type { Colecao } from "@painel/comum/guardados";
 import type { YoutubeDados } from "../audio/fontes/youtube";
 import type { CatalogoDoApp } from "../catalogo/servico";
 import type { Config } from "../config";
 import type { Acervo } from "../dados/acervo";
+import type { Guardados } from "../dados/guardados";
 import type { ModoDaMesa } from "../dados/mesa";
 import type { Playlists } from "../dados/playlists";
 import type { Segredos } from "../dados/segredos";
@@ -17,6 +19,7 @@ export interface Estado {
   catalogo: CatalogoDoApp;
   mesa: ModoDaMesa;
   playlists: Playlists;
+  colecoes: Guardados<Colecao>;
   youtube: YoutubeDados;
   segredos: Segredos;
   reprodutor: Reprodutor & { fechar?: () => void | Promise<void> };

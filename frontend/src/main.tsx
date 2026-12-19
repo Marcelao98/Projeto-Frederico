@@ -7,6 +7,7 @@ import "./estilo/base.css";
 import { App } from "./App";
 import { acervoAtual, montarAcervo } from "./estado/acervo";
 import { ApiFreddy, VERSAO_DO_PAINEL, discord, esperarFreddy, freddy, versoesBatem, type EstadoDiscord } from "./api/freddy";
+import { usarColecoesDoFreddy } from "./estado/colecoes";
 import { mesaAtual } from "./estado/mesa";
 import { definirAvisoDeFalha, usarPlaylistsDoFreddy } from "./estado/playlists";
 import { aplicarTema, temaAtual } from "./estado/temas";
@@ -62,8 +63,9 @@ async function iniciar() {
   // O modo Mesa ou Livre: também muda pelo Discord ou por outro painel.
   motor.aoMensagem("mesa", (m) => mesaAtual.escrever(m as EstadoDaMesa));
   definirAvisoDeFalha((e) =>
-    registrar("freddy", { texto: `Não consegui salvar a playlist no Freddy (${e instanceof Error ? e.message : e})` }),
+    registrar("freddy", { texto: `Não consegui guardar no Freddy (${e instanceof Error ? e.message : e})` }),
   );
+  usarColecoesDoFreddy(api).catch((e) => console.warn("Coleções do Freddy não vieram.", e));
   usarPlaylistsDoFreddy(api).catch((e) => console.warn("Playlists do Freddy não vieram.", e));
 
   // O Freddy avisa no chat quando a fila anda sozinha.

@@ -316,7 +316,8 @@ export class Conversa {
       ...(origem != null ? { origem } : {}),
       ...(duracaoSegundos != null ? { duracaoSegundos } : {}),
     });
-    this.playlists.salvar({ id: existente?.id ?? novoUid(), nome, musicas: todas.map(limpa), atualizadaEm: Date.now() });
+    // As anotações e o tipo da que já existia continuam.
+    this.playlists.salvar({ ...existente, id: existente?.id ?? novoUid(), nome, musicas: todas.map(limpa), atualizadaEm: Date.now() });
     return `${existente ? "Atualizei" : "Salvei"} a playlist ${negrito(nome)} com ${plural(todas.length, "música")}`;
   }
 

@@ -200,7 +200,7 @@ Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
      - [x] 3.2 Marcar várias na lista e mandar pra fila ou playlist
      - [x] 3.3 Colar vários links ou uma playlist do YouTube
    - **Entrega 4: Álbuns, coleções e anotações**
-     - [ ] 4.1 Guardar álbuns e coleções, com cópia de segurança das playlists
+     - [x] 4.1 Guardar álbuns e coleções, com cópia de segurança das playlists
      - [ ] 4.2 Fazer a tela de álbuns e coleções, com envio das músicas marcadas
      - [ ] 4.3 Pôr anotações por trecho da música
    - **Entrega 5: Fechar a 0.9.0**

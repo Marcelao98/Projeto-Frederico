@@ -17,9 +17,10 @@ import { ReprodutorFalso } from "../audio/reprodutorFalso";
 import { ReprodutorMesa } from "../audio/reprodutorMesa";
 import { abrirSaidaLocal } from "../audio/saidas/caixa";
 import { CatalogoDoApp } from "../catalogo/servico";
-import { CATALOGO_PRONTO, PASTA_ACERVO, arquivoAprendidas, arquivoDiscord, arquivoMesa, arquivoPlaylists, criarConfig, hostsDe, type Config } from "../config";
+import { CATALOGO_PRONTO, PASTA_ACERVO, arquivoAprendidas, arquivoColecoes, arquivoDiscord, arquivoMesa, arquivoPlaylists, criarConfig, hostsDe, type Config } from "../config";
 import { Conversa } from "../conversa/cerebro";
 import { Acervo } from "../dados/acervo";
+import { Guardados } from "../dados/guardados";
 import { ModoDaMesa } from "../dados/mesa";
 import { Playlists } from "../dados/playlists";
 import { Segredos } from "../dados/segredos";
@@ -34,6 +35,7 @@ import { Paineis } from "./paineis";
 import { Porteiro } from "./porteiro";
 import { rotasDoAcervo } from "./rotas/acervo";
 import { rotasDoCatalogo } from "./rotas/catalogo";
+import { rotasDasColecoes } from "./rotas/colecoes";
 import { rotasDoDiscord } from "./rotas/discord";
 import { rotasDaMesa } from "./rotas/mesa";
 import { rotasDasPlaylists } from "./rotas/playlists";
@@ -118,6 +120,7 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
       acervo: new Acervo(arquivoAprendidas(config)),
       mesa: new ModoDaMesa(arquivoMesa(config)),
       playlists: new Playlists(arquivoPlaylists(config)),
+      colecoes: new Guardados(arquivoColecoes(config), "colecoes"),
       youtube: pecas.youtube ?? new YoutubeDoYtdlp(ytdlp!),
       segredos: new Segredos(arquivoDiscord(config)),
       catalogo: pecas.catalogo ?? new CatalogoDoApp(join(PASTA_ACERVO, "catalogo"), join(config.pasta, "catalogo.db"), CATALOGO_PRONTO),
@@ -137,7 +140,7 @@ export async function ligarServidor(pecas: Pecas = {}): Promise<Servidor> {
   bot.aoMudar = () => estado.paineis.enviar({ tipo: "discord", discord: bot.estado() });
 
   const rotas = new Rotas();
-  for (const registrar of [rotasDoSistema, rotasDoAcervo, rotasDoCatalogo, rotasDaMesa, rotasDasPlaylists, rotasDoYoutube, rotasDoDiscord]) {
+  for (const registrar of [rotasDoSistema, rotasDoAcervo, rotasDoCatalogo, rotasDaMesa, rotasDasPlaylists, rotasDasColecoes, rotasDoYoutube, rotasDoDiscord]) {
     registrar(rotas, estado);
   }
 

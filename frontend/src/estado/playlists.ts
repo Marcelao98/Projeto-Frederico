@@ -8,16 +8,12 @@
 import { novoUid } from "../navegador/fila";
 import { normalizar } from "../comum/texto";
 import { videoId } from "../comum/youtube";
+import type { PlaylistSalva } from "../comum/guardados";
 import type { Musica } from "../comum/tipos";
 import { criarArmazem } from "./armazem";
 import type { ApiFreddy } from "../api/freddy";
 
-export interface PlaylistSalva {
-  id: string;
-  nome: string;
-  musicas: Musica[];
-  atualizadaEm: number;
-}
+export type { PlaylistSalva };
 
 /** As do navegador (ficam guardadas mesmo usando o Freddy: são o backup). */
 const doNavegador = criarArmazem<PlaylistSalva[]>([], "freddy.playlists");
@@ -39,13 +35,13 @@ export function definirAvisoDeFalha(f: (erro: unknown) => void) {
  * duas mudanças seguidas não podem chegar trocadas (a velha apagaria a nova).
  */
 let gravacoes: Promise<unknown> = Promise.resolve();
-function noFreddy(gravacao: (api: ApiFreddy) => Promise<unknown>) {
+export function noFreddy(gravacao: (api: ApiFreddy) => Promise<unknown>) {
   const destino = api;
   if (destino) gravacoes = gravacoes.then(() => gravacao(destino)).catch(aoFalharGravacao);
 }
 
 /** Só o que importa da música (sem o uid da fila). */
-function limpa({ titulo, link, faixaId, origem, duracaoSegundos }: Musica): Musica {
+export function musicaLimpa({ titulo, link, faixaId, origem, duracaoSegundos }: Musica): Musica {
   return { titulo, link, faixaId, origem, duracaoSegundos };
 }
 
@@ -67,10 +63,11 @@ export function playlistPorId(id: string): PlaylistSalva | undefined {
 /** Salva com esse nome; se já existe uma com o mesmo nome, substitui. */
 export function salvarPlaylist(nome: string, musicas: Musica[]): PlaylistSalva {
   const existente = playlists.ler().find((p) => mesmoNome(p.nome, nome));
-  return gravar({ id: existente?.id ?? novoUid(), nome: nome.trim(), musicas: musicas.map(limpa), atualizadaEm: Date.now() });
+  // As anotações e o tipo da que já existia continuam.
+  return gravar({ ...existente, id: existente?.id ?? novoUid(), nome: nome.trim(), musicas: musicas.map(musicaLimpa), atualizadaEm: Date.now() });
 }
 
-function mudar(id: string, mudanca: (p: PlaylistSalva) => Partial<PlaylistSalva>): PlaylistSalva | null {
+export function mudarPlaylist(id: string, mudanca: (p: PlaylistSalva) => Partial<PlaylistSalva>): PlaylistSalva | null {
   const atual = playlistPorId(id);
   if (!atual) return null;
   return gravar({ ...atual, ...mudanca(atual), atualizadaEm: Date.now() });
@@ -81,7 +78,7 @@ export function renomearPlaylist(id: string, nome: string): string | null {
   const limpo = nome.trim();
   if (!limpo) return "o nome não pode ficar vazio";
   if (playlists.ler().some((p) => p.id !== id && mesmoNome(p.nome, limpo))) return `já existe uma playlist "${limpo}"`;
-  mudar(id, () => ({ nome: limpo }));
+  mudarPlaylist(id, () => ({ nome: limpo }));
   return null;
 }
 
@@ -102,17 +99,17 @@ export function adicionarVariasNaPlaylist(id: string, musicas: Musica[]): { entr
   const videos = new Set(atual.musicas.map((m) => videoId(m.link)));
   const novas = musicas.filter((m) => !videos.has(videoId(m.link)) && videos.add(videoId(m.link)));
   const entram = novas.slice(0, Math.max(0, MAX_NA_PLAYLIST - atual.musicas.length));
-  if (entram.length) mudar(id, (p) => ({ musicas: [...p.musicas, ...entram.map(limpa)] }));
+  if (entram.length) mudarPlaylist(id, (p) => ({ musicas: [...p.musicas, ...entram.map(musicaLimpa)] }));
   return { entraram: entram.length, jaEstavam: musicas.length - novas.length, naoCouberam: novas.length - entram.length };
 }
 
 export function removerDaPlaylist(id: string, indice: number) {
-  mudar(id, (p) => ({ musicas: p.musicas.filter((_, i) => i !== indice) }));
+  mudarPlaylist(id, (p) => ({ musicas: p.musicas.filter((_, i) => i !== indice) }));
 }
 
 /** Move a música da posição `de` pra `para` (contando do 0). */
 export function moverNaPlaylist(id: string, de: number, para: number) {
-  mudar(id, (p) => {
+  mudarPlaylist(id, (p) => {
     const musicas = [...p.musicas];
     if (de < 0 || de >= musicas.length) return {};
     const [m] = musicas.splice(de, 1);

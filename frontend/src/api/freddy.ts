@@ -8,7 +8,7 @@ import type { Faixa, Musica, VocabularioBruto } from "../comum/tipos";
 import type { Lote } from "../comum/youtube";
 import type { EstadoDaMesa, Modo } from "../navegador/imersao";
 import { criarArmazem } from "../estado/armazem";
-import type { PlaylistSalva } from "../estado/playlists";
+import type { Colecao, PlaylistSalva } from "../comum/guardados";
 import pacote from "../../package.json";
 
 export const ENDERECO_PADRAO = "127.0.0.1:47824";
@@ -238,6 +238,18 @@ export class ApiFreddy {
 
   excluirPlaylist(id: string) {
     return this.pedir<void>(`/playlists/${encodeURIComponent(id)}`, { method: "DELETE" });
+  }
+
+  colecoes() {
+    return this.pedir<Colecao[]>("/colecoes");
+  }
+
+  salvarColecao(c: Colecao) {
+    return this.pedir<Colecao>(`/colecoes/${encodeURIComponent(c.id)}`, { method: "PUT", body: JSON.stringify(c) });
+  }
+
+  excluirColecao(id: string) {
+    return this.pedir<void>(`/colecoes/${encodeURIComponent(id)}`, { method: "DELETE" });
   }
 
   async tituloDoLink(link: string): Promise<string | null> {
