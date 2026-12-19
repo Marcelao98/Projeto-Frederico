@@ -5,6 +5,7 @@
  */
 
 import type { Faixa, Musica, VocabularioBruto } from "../comum/tipos";
+import type { Lote } from "../comum/youtube";
 import type { EstadoDaMesa, Modo } from "../navegador/imersao";
 import { criarArmazem } from "../estado/armazem";
 import type { PlaylistSalva } from "../estado/playlists";
@@ -245,6 +246,11 @@ export class ApiFreddy {
     } catch {
       return null;
     }
+  }
+
+  /** Lê vários links colados (ou playlists do YouTube) sem pôr nada na fila. */
+  lerLinks(texto: string) {
+    return this.pedir<Lote>("/youtube/lote", { method: "POST", body: JSON.stringify({ texto }), prazoMs: 180_000 });
   }
 
   /** O catálogo novo: as músicas do pedido, ou null se ele não entendeu (ou ainda não está pronto). */

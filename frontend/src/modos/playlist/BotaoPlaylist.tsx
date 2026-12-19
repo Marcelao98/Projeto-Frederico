@@ -13,6 +13,7 @@ import type { Musica } from "../../comum/tipos";
 export function BotaoPlaylist({
   musicas,
   rotulo,
+  desligado,
   avisar,
   editando,
   editar,
@@ -20,6 +21,7 @@ export function BotaoPlaylist({
   musicas: Musica[];
   /** Com texto vira um botão comum (a barra das marcadas). */
   rotulo?: string;
+  desligado?: boolean;
   avisar: (t: string) => void;
   editando: string | null;
   editar: (id: string) => void;
@@ -62,6 +64,7 @@ export function BotaoPlaylist({
         ref={botao}
         className={`${rotulo ? "botao" : "botao-icone pequeno"} ${aberto ? "ligado" : ""}`}
         onClick={abrir}
+        disabled={desligado}
         title="Pôr numa playlist salva"
         aria-haspopup="menu"
         aria-expanded={aberto !== null}

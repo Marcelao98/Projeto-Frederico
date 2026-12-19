@@ -324,12 +324,12 @@
 .menu-fundo {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 40; /* por cima das janelas (30) */
 }
 
 .menu-playlist {
   position: fixed;
-  z-index: 21;
+  z-index: 41;
   width: 260px;
   max-height: 320px;
   overflow: auto;

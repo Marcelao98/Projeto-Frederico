@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { FILTRO_VAZIO, aplicarFiltro, temFiltro } from "../../navegador/filtro";
+import { JanelaLinks } from "./JanelaLinks";
 import { Filtros } from "./Filtros";
 import { clicarNaCaixinha, marcar, type Marcadas } from "./marcadas";
 import { BotaoPlaylist } from "./BotaoPlaylist";
@@ -14,7 +15,7 @@ import { useEstadoDoMotor, useMotor } from "../../motor/contexto";
 import { MAX_FILA, type Onde } from "../../motor/tipos";
 import { MAX_RESULTADOS_DA_BUSCA, sortear } from "../../navegador/busca";
 import { musicaDaFaixa, type Faixa, type Musica } from "../../comum/tipos";
-import { extrairLinkYoutube } from "../../comum/youtube";
+import { extrairLinkYoutube, pareceLote } from "../../comum/youtube";
 
 const PAGINA = 80;
 
@@ -40,6 +41,8 @@ export function PainelAcervo({
   // As marcadas ficam ao trocar de filtro: dá pra juntar de vários lugares antes de mandar.
   const [marcadas, setMarcadas] = useState<Marcadas<Faixa>>(new Map());
   const ultima = useRef<string | null>(null);
+  /** O texto da janela de colar links (null = fechada). */
+  const [colando, setColando] = useState<string | null>(null);
 
   const link = extrairLinkYoutube(busca);
   const achadas = useMemo(() => (busca.trim() && !link ? acervo.buscar(busca) : acervo.faixas), [acervo, busca, link]);
@@ -85,24 +88,38 @@ export function PainelAcervo({
         </span>
       </header>
 
-      <div className="campo-busca">
-        <Icone nome="busca" tamanho={16} />
-        <input
-          value={busca}
-          onChange={(e) => {
-            setBusca(e.target.value);
-            setLimite(PAGINA);
-          }}
-          placeholder='Busca ("chefe sem elden ring") ou cola um link'
-          aria-label="Buscar no acervo"
-          spellCheck={false}
-        />
-        {busca && (
-          <button className="botao-icone pequeno" onClick={() => setBusca("")} title="Limpar busca">
-            <Icone nome="x" tamanho={14} />
-          </button>
-        )}
+      <div className="campo-busca-linha">
+        <div className="campo-busca">
+          <Icone nome="busca" tamanho={16} />
+          <input
+            value={busca}
+            onChange={(e) => {
+              setBusca(e.target.value);
+              setLimite(PAGINA);
+            }}
+            onPaste={(e) => {
+              const colado = e.clipboardData.getData("text");
+              if (!pareceLote(colado)) return; // um link só continua aqui mesmo
+              e.preventDefault();
+              setColando(colado);
+            }}
+            placeholder='Busca ("chefe sem elden ring") ou cola um link'
+            aria-label="Buscar no acervo"
+            spellCheck={false}
+          />
+          {busca && (
+            <button className="botao-icone pequeno" onClick={() => setBusca("")} title="Limpar busca">
+              <Icone nome="x" tamanho={14} />
+            </button>
+          )}
+        </div>
+        <button className="botao" onClick={() => setColando("")} title="Vários links, ou uma playlist do YouTube">
+          <Icone nome="mais" tamanho={15} /> Colar links
+        </button>
       </div>
+      {colando !== null && (
+        <JanelaLinks textoInicial={colando} fechar={() => setColando(null)} porNaFila={(m) => por(m, "fim")} avisar={avisar} editar={editar} />
+      )}
 
       <Filtros
         filtro={filtro}

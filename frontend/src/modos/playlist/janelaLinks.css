@@ -1,0 +1,90 @@
+/* A janela de colar vários links (a moldura é a .janela, em componentes/janelaDiscord.css). */
+
+.janela-links {
+  width: min(680px, 100%);
+  overflow: hidden;
+}
+
+.janela-links textarea {
+  width: 100%;
+  resize: vertical;
+  flex-shrink: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 10px;
+  background: var(--painel-2);
+  color: var(--texto);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.janela-links textarea:focus {
+  outline: none;
+  border-color: var(--acento-borda);
+}
+
+.janela-links-acoes,
+.janela-links-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  flex-shrink: 0;
+  font-size: 13.5px;
+}
+
+.janela-links-acoes {
+  justify-content: space-between;
+}
+
+.janela-links-lista {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.janela-links-lista li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--borda);
+  font-size: 13.5px;
+}
+
+.janela-links-lista li.repetida,
+.janela-links-lista li.erro {
+  color: var(--texto-3);
+}
+
+.janela-links-titulo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.janela-links-lista small,
+.janela-links-lista time {
+  flex-shrink: 0;
+  color: var(--texto-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.janela-links-lista li.erro small {
+  color: var(--perigo);
+}
+
+.campo-busca-linha {
+  display: flex;
+  gap: 8px;
+}
+
+.campo-busca-linha .campo-busca {
+  flex: 1;
+  min-width: 0;
+}

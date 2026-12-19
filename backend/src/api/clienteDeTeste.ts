@@ -25,6 +25,9 @@ export const youtubeFalso: YoutubeDados = {
     if (texto === "quebra") throw new Error("ERROR: Private video");
     return { titulo: `Achei ${texto}`, link: "https://www.youtube.com/watch?v=abc123", duracaoSegundos: 200 };
   },
+  conferir: async () => ({ titulo: "Vídeo Colado" }),
+  varios: async () => [],
+  playlist: async () => [],
 };
 
 /** Faz o papel do bot do Discord (o de verdade precisa do Discord). */

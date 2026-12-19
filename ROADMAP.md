@@ -198,7 +198,7 @@ Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
    - **Entrega 3: Várias de uma vez**
      - [x] 3.1 Aumentar a fila de 50 pra 500 músicas
      - [x] 3.2 Marcar várias na lista e mandar pra fila ou playlist
-     - [ ] 3.3 Colar vários links ou uma playlist do YouTube
+     - [x] 3.3 Colar vários links ou uma playlist do YouTube
    - **Entrega 4: Álbuns, coleções e anotações**
      - [ ] 4.1 Guardar álbuns e coleções, com cópia de segurança das playlists
      - [ ] 4.2 Fazer a tela de álbuns e coleções, com envio das músicas marcadas

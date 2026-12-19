@@ -26,6 +26,9 @@ const youtubeFalso: YoutubeDados = {
     if (texto === "nada existe") throw new NadaEncontrado(texto);
     return { titulo: `Achei ${texto}`, link: "https://www.youtube.com/watch?v=yt1", duracaoSegundos: 100 };
   },
+  conferir: async () => ({ titulo: "Vídeo Colado" }),
+  varios: async () => [],
+  playlist: async () => [],
 };
 
 let pasta: string;

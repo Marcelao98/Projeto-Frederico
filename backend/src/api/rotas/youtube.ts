@@ -1,6 +1,7 @@
 /** Perguntar ao YouTube: título de um link colado e a busca livre. */
 
 import { extrairLinkYoutube } from "@painel/comum/youtube";
+import { lerLote } from "../../audio/fontes/lote";
 import { NadaEncontrado, motivoEmPortugues } from "../../audio/fontes/youtube";
 import type { Estado } from "../estado";
 import { ErroHttp, type Rotas } from "../http";
@@ -17,6 +18,9 @@ export function rotasDoYoutube(rotas: Rotas, estado: Estado): void {
       throw new ErroHttp(502, motivoEmPortugues(e));
     }
   });
+
+  // Vários links ou uma playlist: o que dá pra pôr, o que é repetido e o que não abre.
+  rotas.post("/youtube/lote", async (pedido) => lerLote(texto(objeto(await pedido.json()), "texto", { min: 1, max: 60_000 }), estado.youtube));
 
   rotas.post("/youtube/buscar", async (pedido) => {
     const frase = texto(objeto(await pedido.json()), "texto", { min: 1, max: 300 });

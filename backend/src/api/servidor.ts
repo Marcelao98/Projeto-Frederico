@@ -74,6 +74,13 @@ export const youtubeAusente: YoutubeDados = {
   buscar: async () => {
     throw new Error("este Freddy está sem YouTube (modo de teste)");
   },
+  conferir: async () => {
+    throw new Error("este Freddy está sem YouTube (modo de teste)");
+  },
+  varios: async () => [],
+  playlist: async () => {
+    throw new Error("este Freddy está sem YouTube (modo de teste)");
+  },
 };
 
 /** Abre o link no navegador padrão do sistema. */

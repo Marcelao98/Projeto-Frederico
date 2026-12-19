@@ -24,10 +24,22 @@ export interface FonteInfo {
   liberaEm?: number;
 }
 
+export interface VideoDoLote {
+  id: string;
+  titulo: string;
+  duracaoSegundos: number | null;
+}
+
 /** O que o painel e o chat perguntam ao YouTube (os testes trocam por um falso). */
 export interface YoutubeDados {
   info(link: string): Promise<{ titulo: string; link: string; duracaoSegundos: number | null }>;
   buscar(texto: string): Promise<{ titulo: string; link: string; duracaoSegundos?: number | null }>;
+  /** O vídeo existe? Pela consulta pública de título, sem o yt-dlp. */
+  conferir(id: string): Promise<{ titulo: string } | { motivo: string }>;
+  /** Título e duração de até 50 vídeos que existem, numa chamada só. O que não abre não volta. */
+  varios(ids: string[]): Promise<VideoDoLote[]>;
+  /** Os primeiros `max` vídeos de uma playlist. */
+  playlist(id: string, max: number): Promise<VideoDoLote[]>;
 }
 
 /** A busca não trouxe nada (diferente de "o YouTube deu erro"). */
@@ -46,6 +58,8 @@ const MOTIVOS: [trecho: string, motivo: string][] = [
   ["403 forbidden", "o YouTube recusou o áudio"],
   ["unable to download webpage", "sem internet, ou o YouTube não respondeu"],
   ["name or service not known", "sem internet"],
+  ["fetch failed", "sem internet"],
+  ["aborted due to timeout", "sem internet, ou o YouTube não respondeu"],
   ["o yt-dlp ainda não está pronto", "o yt-dlp ainda está baixando: tenta de novo daqui a pouco"],
 ];
 
@@ -81,6 +95,16 @@ export async function resolverYoutube(ytdlp: Ytdlp, link: string): Promise<Fonte
   return { titulo: info.title || "música desconhecida", url: info.url, duracao: Number(info.duration) || 0, cabecalhos: info.http_headers ?? {}, ...(info.available_at ? { liberaEm: info.available_at } : {}) };
 }
 
+/** Só a lista (título e duração), sem abrir cada vídeo. */
+async function listar(ytdlp: Ytdlp, alvo: string, max: number): Promise<VideoDoLote[]> {
+  const saida = await ytdlp.rodar(["--flat-playlist", "--yes-playlist", "--no-warnings", "--playlist-items", `1:${max}`, "-O", "%(.{id,title,duration})j", "--", alvo]);
+  return saida
+    .split("\n")
+    .filter((l) => l.trim().startsWith("{"))
+    .map((l) => JSON.parse(l) as { id: string; title?: string | null; duration?: number | null })
+    .map((v) => ({ id: v.id, titulo: v.title || "música desconhecida", duracaoSegundos: v.duration ?? null }));
+}
+
 export class YoutubeDoYtdlp implements YoutubeDados {
   constructor(private readonly ytdlp: Ytdlp) {}
 
@@ -94,5 +118,23 @@ export class YoutubeDoYtdlp implements YoutubeDados {
     // "ytsearch1:" é a pseudo-URL de busca do yt-dlp (primeiro resultado).
     const info = await extrair(this.ytdlp, `ytsearch1:${texto}`);
     return { titulo: info.title || "música desconhecida", link: `https://www.youtube.com/watch?v=${info.id}`, duracaoSegundos: info.duration ?? null };
+  }
+
+  async conferir(id: string) {
+    const link = encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
+    const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${link}`, { signal: AbortSignal.timeout(8_000) });
+    if (r.ok) return { titulo: ((await r.json()) as { title?: string }).title || "música desconhecida" };
+    if (r.status === 401 || r.status === 403) return { motivo: "o vídeo é privado ou só toca no site do YouTube" };
+    if (r.status === 400 || r.status === 404) return { motivo: "o vídeo não existe mais (ou o link está errado)" };
+    throw new Error("unable to download webpage"); // o YouTube não respondeu direito
+  }
+
+  // "watch_videos" é a playlist que o próprio YouTube monta na hora com os ids.
+  varios(ids: string[]) {
+    return listar(this.ytdlp, `https://www.youtube.com/watch_videos?video_ids=${ids.join(",")}`, ids.length);
+  }
+
+  playlist(id: string, max: number) {
+    return listar(this.ytdlp, `https://www.youtube.com/playlist?list=${id}`, max);
   }
 }
