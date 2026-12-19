@@ -57,7 +57,7 @@ async function iniciar() {
   // O bot do Discord: o Freddy manda o estado ao conectar e a cada mudança.
   motor.aoMensagem("discord", (d) => discord.escrever(d as EstadoDiscord));
   definirAvisoDeFalha((e) =>
-    registrar("freddy", { texto: `Não consegui salvar a playlist no Freddy (${e instanceof Error ? e.message : e}) 😕` }),
+    registrar("freddy", { texto: `Não consegui salvar a playlist no Freddy (${e instanceof Error ? e.message : e})` }),
   );
   usarPlaylistsDoFreddy(api).catch((e) => console.warn("Playlists do Freddy não vieram.", e));
 

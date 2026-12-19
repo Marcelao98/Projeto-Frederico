@@ -60,8 +60,10 @@ describe("revisão de temas pelo chat", () => {
     expect(r.texto).toContain("Temas: calmo");
     expect(r.texto).toContain("Tá certo?");
     expect(r.revisao?.faixaId).toBe("a");
-    expect((await responder("tá certo!", c)).texto).toBe("👍 Anotado.");
+    expect((await responder("tá certo!", c)).texto).toBe("Anotado.");
     expect(revisaoAberta()).toBeNull();
+    await responder("temas", c);
+    expect((await responder("\u{1F44D}", c)).texto).toBe("Anotado."); // o joinha continua valendo
   });
 
   it("'não' pede os temas e a próxima mensagem vira os temas", async () => {

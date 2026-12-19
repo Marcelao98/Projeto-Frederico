@@ -187,7 +187,7 @@ Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
 2. **v0.9.0**: sem emojis, temas de aves brasileiras, modo Mesa e modo Livre,
    filtros por cena, várias de uma vez, álbuns e coleções com anotações.
    - **Entrega 1: Cara nova**
-     - [ ] 1.1 Tirar os emojis do painel, do chat e do Discord
+     - [x] 1.1 Tirar os emojis do painel, do chat e do Discord
      - [ ] 1.2 Pôr os seis temas de aves e aposentar as plumagens antigas
      - [ ] 1.3 Arrumar o seletor de temas e os ícones que entraram no lugar dos emojis
    - **Entrega 2: Modo Mesa e filtros**

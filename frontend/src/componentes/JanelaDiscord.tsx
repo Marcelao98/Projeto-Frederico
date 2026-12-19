@@ -57,7 +57,7 @@ export function JanelaDiscord({ fechar }: { fechar: () => void }) {
         ) : (
           <Conteudo estado={estado} ocupado={ocupado} fazer={fazer} />
         )}
-        {(erro || estado?.erro) && <p className="janela-erro">⚠️ {erro ?? estado?.erro}</p>}
+        {(erro || estado?.erro) && <p className="janela-erro">{erro ?? estado?.erro}</p>}
       </div>
     </div>
   );
@@ -165,7 +165,7 @@ function Conteudo({
               Convidar pra um servidor
             </button>
             <button className="botao" onClick={() => void copiarConvite()} title="Copiar o link do convite">
-              {copiado ? "Copiado ✓" : "Copiar link"}
+              {copiado ? "Copiado" : "Copiar link"}
             </button>
           </div>
         )}
@@ -221,7 +221,7 @@ function Conteudo({
                   >
                     <Icone nome="volume" tamanho={14} />
                     <span className="canal-nome">{c.nome}</span>
-                    {c.pessoas > 0 && <span className="contagem">{c.pessoas} 👤</span>}
+                    {c.pessoas > 0 && <span className="contagem">{c.pessoas} {c.pessoas === 1 ? "pessoa" : "pessoas"}</span>}
                     {ocupado === `canal-${c.id}` ? <span className="apagado">entrando…</span> : aqui ? <span className="selo">aqui</span> : null}
                   </button>
                 );
@@ -287,7 +287,7 @@ function Teste({
     <div className="teste-call">
       <div className="teste-linha">
         <button className="botao" disabled={ocupado !== null} onClick={() => void fazer("assobio", () => api.assobiar())}>
-          🐦 {ocupado === "assobio" ? "Assobiando…" : "Testar: o Frederico assobia na call"}
+          {ocupado === "assobio" ? "Assobiando…" : "Testar: o Frederico assobia na call"}
         </button>
         <span className="apagado">O PC fica mudo: se você ouviu o assobio, veio pelo Discord.</span>
       </div>

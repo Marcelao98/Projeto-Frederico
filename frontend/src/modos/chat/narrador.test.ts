@@ -45,19 +45,19 @@ describe("narrador", () => {
     const { motor, falas } = novo();
     await motor.executar({ tipo: "adicionar", musicas: [m(1), m(2), m(3)] });
     vi.advanceTimersByTime(400);
-    expect(falas).toEqual(["▶ Tocando **Música 1** · +2 na fila"]);
+    expect(falas).toEqual(["Tocando **Música 1** · +2 na fila"]);
     await motor.executar({ tipo: "adicionar", musicas: [m(4)] });
     vi.advanceTimersByTime(400);
     expect(falas.at(-1)).toBe("+1 na fila");
     await motor.executar({ tipo: "pular" });
     vi.advanceTimersByTime(400);
-    expect(falas.at(-1)).toBe("▶ Tocando **Música 2**");
+    expect(falas.at(-1)).toBe("Tocando **Música 2**");
     await motor.executar({ tipo: "limpar_fila" });
     vi.advanceTimersByTime(400);
-    expect(falas.at(-1)).toBe("🧹 Fila vazia");
+    expect(falas.at(-1)).toBe("Fila vazia");
     await motor.executar({ tipo: "parar" });
     vi.advanceTimersByTime(400);
-    expect(falas.at(-1)).toBe("⏹ Parou");
+    expect(falas.at(-1)).toBe("Parou");
   });
 
   it("não repete o que o chat pediu", async () => {

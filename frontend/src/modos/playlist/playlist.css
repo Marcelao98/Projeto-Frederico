@@ -268,7 +268,7 @@
   opacity: 1;
   transform: translate(-50%, 0);
 }
-/* ---------- playlists salvas: editor, busca e o 📁 do acervo ---------- */
+/* ---------- playlists salvas: editor, busca e o botão da pasta do acervo ---------- */
 
 .editor-playlist {
   display: flex;

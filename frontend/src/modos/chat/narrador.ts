@@ -1,7 +1,7 @@
 /**
  * O narrador: o chat conta o que mudou na fila fora dele (pela Playlist, pela
- * barra do player, por outra aba no Freddy). "▶ Tocando Greenpath", "+5 na
- * fila", "⏹ Parou".
+ * barra do player, por outra aba no Freddy). "Tocando Greenpath", "+5 na
+ * fila", "Parou".
  *
  * Não repete o que já foi dito: o que o próprio chat pediu (ele já respondeu,
  * por isso o chat "silencia" o narrador enquanto trabalha) e a fila andando
@@ -52,14 +52,14 @@ export function ligarNarrador(motor: Motor, falar: (texto: string) => void, espe
     const atual = motor.estado();
     const falas: string[] = [];
     const trocou = atual.tocando?.uid !== anterior.tocando?.uid;
-    if (trocou && atual.tocando && !jaContados.has(atual.tocando.uid)) falas.push(`▶ Tocando ${negrito(atual.tocando.titulo)}`);
-    if (trocou && !atual.tocando && !acabouSozinha) falas.push("⏹ Parou");
+    if (trocou && atual.tocando && !jaContados.has(atual.tocando.uid)) falas.push(`Tocando ${negrito(atual.tocando.titulo)}`);
+    if (trocou && !atual.tocando && !acabouSozinha) falas.push("Parou");
 
     const antes = new Set(anterior.proximas.map((m) => m.uid));
     if (anterior.tocando) antes.add(anterior.tocando.uid);
     const novas = atual.proximas.filter((m) => !antes.has(m.uid)).length;
     if (novas) falas.push(`+${novas} na fila`);
-    else if (!trocou && anterior.proximas.length > 0 && atual.proximas.length === 0) falas.push("🧹 Fila vazia");
+    else if (!trocou && anterior.proximas.length > 0 && atual.proximas.length === 0) falas.push("Fila vazia");
 
     recomecar();
     if (falas.length) falar(falas.join(" · "));

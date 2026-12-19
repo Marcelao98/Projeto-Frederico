@@ -25,7 +25,7 @@ if [ "${1:-}" = "--ts" ]; then shift; fi
 # Só reinstala as dependências quando o package-lock.json muda.
 marca="node_modules/.lock-instalado"
 if ! cmp -s package-lock.json "$marca" 2>/dev/null; then
-  echo "🐦 Instalando o que o Freddy precisa..."
+  echo "Instalando o que o Freddy precisa..."
   npm ci --silent
   cp package-lock.json "$marca"
 fi
@@ -50,6 +50,6 @@ if command -v freddy >/dev/null 2>&1; then
   # O app em primeiro plano: fechou o app, desliga o Freddy (o trap acima).
   freddy >/dev/null 2>&1 || true
 else
-  echo "🐦 App não encontrado: abra o painel no navegador (cd frontend && npm run dev)."
+  echo "App não encontrado: abra o painel no navegador (cd frontend && npm run dev)."
   wait "$backend"
 fi

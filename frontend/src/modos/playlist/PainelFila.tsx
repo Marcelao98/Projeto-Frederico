@@ -68,7 +68,7 @@ function Fila({ avisar, editar }: { avisar: (texto: string) => void; editar: (id
     const n = nome.trim();
     if (!n || !todas.length) return;
     salvarPlaylist(n, todas);
-    avisar(`Playlist "${n}" salva com ${todas.length} música${todas.length > 1 ? "s" : ""} 💾`);
+    avisar(`Playlist "${n}" salva com ${todas.length} música${todas.length > 1 ? "s" : ""}`);
     setNome("");
     setSalvando(false);
   }
@@ -85,7 +85,7 @@ function Fila({ avisar, editar }: { avisar: (texto: string) => void; editar: (id
       <div className="tocando-agora">
         <div className="rotulo">
           {situacao === "pausado" ? "Pausado" : situacao === "carregando" ? "Carregando" : "Tocando agora"}
-          {repetir && <span className="selo">🔁 repetindo</span>}
+          {repetir && <span className="selo">repetindo</span>}
         </div>
         {tocando ? (
           <CartaoMusica musica={tocando} ativo />
@@ -219,7 +219,7 @@ function PlaylistsSalvas({ avisar, editar }: { avisar: (texto: string) => void; 
       <div className="salvas">
         <h3>Playlists salvas</h3>
         <p className="apagado">
-          Monta a fila e clica em Salvar, ou usa o 📁 no acervo. {onde}
+          Monta a fila e clica em Salvar, ou usa o botão da pasta no acervo. {onde}
         </p>
       </div>
     );

@@ -219,7 +219,7 @@ function LinhaDaFaixa({ faixa, api }: { faixa: Faixa; api: ApiFreddy | null }) {
         ))}
       </td>
       <td className={`celula-situacao ${situacao}`} title={situacao === "erro" ? erro : undefined}>
-        {situacao === "salvando" ? "…" : situacao === "salvo" ? "✓" : situacao === "erro" ? "!" : ""}
+        {situacao === "salvando" ? "…" : situacao === "salvo" ? "salvo" : situacao === "erro" ? "!" : ""}
       </td>
     </tr>
   );
@@ -263,7 +263,7 @@ function Planilha({ api, avisar }: { api: ApiFreddy | null; avisar: (t: string) 
       const r = await api.enviarPlanilha(enviada.texto, true);
       await recarregarAcervo(api);
       avisar(
-        `Pronto: ${r.mudaram} ${r.mudaram === 1 ? "faixa mudou" : "faixas mudaram"}, ${r.novas} nova${r.novas === 1 ? "" : "s"} 🪶`,
+        `Pronto: ${r.mudaram} ${r.mudaram === 1 ? "faixa mudou" : "faixas mudaram"}, ${r.novas} nova${r.novas === 1 ? "" : "s"}`,
       );
       setEnviada(null);
     } catch (erro) {

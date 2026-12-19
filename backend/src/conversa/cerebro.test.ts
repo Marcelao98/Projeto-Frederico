@@ -48,13 +48,13 @@ describe("Conversa", () => {
   it("busca no acervo e comandos", async () => {
     expect(await diz("toca calmo e hollow knight")).toMatch(/^Tocando \*\*/);
     expect(motor.estado().tocando?.origem).toBe("Hollow Knight");
-    expect(await diz("fila")).toContain("📜 Próximas:");
-    expect(await diz("pula")).toMatch(/^Pulei ⏭️/);
-    expect(await diz("volume 30")).toBe("Volume em 30% 🔊");
+    expect(await diz("fila")).toContain("Próximas:");
+    expect(await diz("pula")).toMatch(/^Pulei\b/);
+    expect(await diz("volume 30")).toBe("Volume em 30%");
     expect(await diz("qual o volume?")).toBe("O volume está em 30%.");
     expect(await diz("repete")).toContain("Repetindo");
     expect(await diz("para de repetir")).toContain("desligada");
-    expect(await diz("para")).toBe("Parei ⏹️");
+    expect(await diz("para")).toBe("Parei");
     expect(await diz("pausa")).toBe("Não tem nada tocando.");
   });
 
@@ -70,7 +70,7 @@ describe("Conversa", () => {
   });
 
   it("link e busca livre", async () => {
-    expect(await diz("toca https://youtu.be/abc")).toBe("Tocando **Vídeo Colado** 🎵");
+    expect(await diz("toca https://youtu.be/abc")).toBe("Tocando **Vídeo Colado**");
     expect(await diz("toca uma coisa que nao tem no acervo zzz")).toContain("procurei no YouTube: **Achei uma coisa que nao tem no acervo zzz**, na fila (posição 1)");
     expect(await diz("toca nada existe")).toContain("nem no acervo nem no YouTube");
   });
@@ -78,12 +78,12 @@ describe("Conversa", () => {
   it("playlists pelo Discord", async () => {
     expect(await diz("playlists")).toContain("Nenhuma playlist");
     await motor.executar({ tipo: "adicionar", musicas: [m(1), m(2)] });
-    expect(await diz("salva a fila como Sessão 12")).toBe("Salvei a playlist **Sessão 12** com 2 músicas 💾");
+    expect(await diz("salva a fila como Sessão 12")).toBe("Salvei a playlist **Sessão 12** com 2 músicas");
     expect(await diz('salva a fila como "Sessão 12"')).toContain("Atualizei");
     expect(playlists.listar()).toHaveLength(1);
     await motor.executar({ tipo: "parar" });
     await motor.executar({ tipo: "adicionar", musicas: [m(9)] });
-    expect(await diz("toca a playlist sessao 12")).toContain("Tocando a playlist **Sessão 12** 🎵 (2 músicas)");
+    expect(await diz("toca a playlist sessao 12")).toContain("Tocando a playlist **Sessão 12** (2 músicas)");
     const e = motor.estado();
     expect([e.tocando, ...e.proximas].map((x) => x?.titulo)).toEqual(["Música 1", "Música 2"]);
     expect(await diz("põe a playlist sessão 12 na fila")).toContain("Pus a playlist");
@@ -100,7 +100,7 @@ describe("Conversa", () => {
   it("sair e markdown", () => {
     expect(Conversa.querSair("sai da call")).toBe(true);
     expect(Conversa.querSair("toca sai")).toBe(false);
-    expect(falaDoEvento({ tipo: "tocando_agora", musica: { uid: "u", titulo: "a*b", link: "x" } })).toBe("Tocando agora **a\\*b** 🎵");
+    expect(falaDoEvento({ tipo: "tocando_agora", musica: { uid: "u", titulo: "a*b", link: "x" } })).toBe("Tocando agora **a\\*b**");
   });
 });
 

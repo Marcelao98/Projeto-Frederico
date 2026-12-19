@@ -56,15 +56,15 @@ function duracao(m: Musica): string {
 
 /** O que o Freddy avisa no canal quando a fila anda sozinha. */
 export function falaDoEvento(evento: EventoMotor): string {
-  if (evento.tipo === "tocando_agora") return `Tocando agora ${negrito(evento.musica.titulo)} 🎵`;
-  if (evento.tipo === "fila_acabou") return "A fila acabou. Pede mais uma? 🦜";
+  if (evento.tipo === "tocando_agora") return `Tocando agora ${negrito(evento.musica.titulo)}`;
+  if (evento.tipo === "fila_acabou") return "A fila acabou. Pede mais uma?";
   return `Não consegui tocar ${negrito(evento.musica.titulo)} (${evento.motivo}), pulei.`;
 }
 
 const semAspas = (t: string) => t.trim().replace(/^["'“”«»]+|["'“”«»]+$/g, "").trim();
 
 function avisoDeLimite(entraram: number, total: number): string {
-  return entraram < total ? `\n⚠️ Entraram ${entraram} de ${total}: a fila encheu (cabem ${MAX_FILA} esperando).` : "";
+  return entraram < total ? `\nEntraram ${entraram} de ${total}: a fila encheu (cabem ${MAX_FILA} esperando).` : "";
 }
 
 export class Conversa {
@@ -87,7 +87,7 @@ export class Conversa {
 
     const pedido = interpretarPedido(texto);
     if (pedido === null) {
-      return "Não entendi 🦜 Tenta **@Freddy toca calmo e hollow knight**, **@Freddy pula** ou **@Freddy ajuda**.";
+      return "Não entendi. Tenta **@Freddy toca calmo e hollow knight**, **@Freddy pula** ou **@Freddy ajuda**.";
     }
     return this.executar(pedido);
   }
@@ -109,35 +109,35 @@ export class Conversa {
         const r = await m.executar({ tipo: "pular" });
         if (!r.pulou) return "Não tem nada tocando.";
         const aviso = r.repetiaAntes ? " (repetição desligada)" : "";
-        return r.temProxima ? `Pulei ⏭️${aviso}` : `Pulei ⏭️ A fila acabou.${aviso}`;
+        return r.temProxima ? `Pulei${aviso}` : `Pulei. A fila acabou.${aviso}`;
       }
       case "fila":
         return this.descreverFila();
       case "limpar_fila": {
         const n = (await m.executar({ tipo: "limpar_fila" })).removidas;
-        return n ? `Limpei a fila (${plural(n, "música")}) 🧹` : "A fila já está vazia.";
+        return n ? `Limpei a fila (${plural(n, "música")})` : "A fila já está vazia.";
       }
       case "pausar":
-        return (await m.executar({ tipo: "pausar" })).ok ? "Pausei ⏸️" : "Não tem nada tocando.";
+        return (await m.executar({ tipo: "pausar" })).ok ? "Pausei" : "Não tem nada tocando.";
       case "continuar":
-        return (await m.executar({ tipo: "continuar" })).ok ? "Continuando ▶️" : "Não tem nada pausado.";
+        return (await m.executar({ tipo: "continuar" })).ok ? "Continuando" : "Não tem nada pausado.";
       case "parar":
-        return (await m.executar({ tipo: "parar" })).ok ? "Parei ⏹️" : "Não estou tocando nada.";
+        return (await m.executar({ tipo: "parar" })).ok ? "Parei" : "Não estou tocando nada.";
       case "repetir": {
         const tocando = m.estado().tocando;
         if (tocando === null && pedido.ligar === undefined) return "Não tem nada tocando pra repetir.";
         const r = await m.executar({ tipo: "repetir", ...(pedido.ligar !== undefined ? { ligar: pedido.ligar } : {}) });
         if (r.repetir && tocando) {
-          return `🔁 Repetindo ${negrito(tocando.titulo)}: quando acabar, volta do começo. Pra parar: **@Freddy para de repetir**.`;
+          return `Repetindo ${negrito(tocando.titulo)}: quando acabar, volta do começo. Pra parar: **@Freddy para de repetir**.`;
         }
-        return "➡️ Repetição desligada. Quando essa acabar, sigo a fila.";
+        return "Repetição desligada. Quando essa acabar, sigo a fila.";
       }
       case "volume": {
         if (pedido.volume === undefined && pedido.delta === undefined) return `O volume está em ${m.estado().volume}%.`;
         const r = await m.executar(
           pedido.volume !== undefined ? { tipo: "volume", valor: pedido.volume } : { tipo: "volume", delta: pedido.delta },
         );
-        return `Volume em ${r.volume}% 🔊`;
+        return `Volume em ${r.volume}%`;
       }
     }
   }
@@ -158,8 +158,8 @@ export class Conversa {
     }
     const r = await this.por([{ titulo, link, ...(duracaoSegundos ? { duracaoSegundos } : {}) }]);
     if (!r.entraram) return this.filaCheia();
-    if (r.comecou) return `Tocando ${negrito(titulo)} 🎵`;
-    return `Adicionei ${negrito(titulo)} na fila (posição ${r.posicao}) 📜`;
+    if (r.comecou) return `Tocando ${negrito(titulo)}`;
+    return `Adicionei ${negrito(titulo)} na fila (posição ${r.posicao})`;
   }
 
   private async tocarBusca(busca: string): Promise<string> {
@@ -186,9 +186,9 @@ export class Conversa {
     if (!r.entraram) return this.filaCheia();
     if (r.comecou) {
       const resto = r.entraram - 1;
-      return `Tocando ${negrito(musicas[0].titulo)} 🎵${resto ? `, mais ${resto} na fila` : ""}${aviso}`;
+      return `Tocando ${negrito(musicas[0].titulo)}${resto ? `, mais ${resto} na fila` : ""}${aviso}`;
     }
-    return `Adicionei ${plural(r.entraram, "música")} na fila${aviso} 📜`;
+    return `Adicionei ${plural(r.entraram, "música")} na fila${aviso}`;
   }
 
   private async buscaLivre(busca: string): Promise<string> {
@@ -196,8 +196,8 @@ export class Conversa {
     try {
       achada = await this.youtube.buscar(busca);
     } catch (e) {
-      if (e instanceof NadaEncontrado) return `Não achei nada pra "${busca}", nem no acervo nem no YouTube 😕`;
-      return `Não achei "${busca}" no acervo, e o YouTube deu problema (${motivoEmPortugues(e)}) 😕`;
+      if (e instanceof NadaEncontrado) return `Não achei nada pra "${busca}", nem no acervo nem no YouTube`;
+      return `Não achei "${busca}" no acervo, e o YouTube deu problema (${motivoEmPortugues(e)})`;
     }
     const musica: Musica = {
       titulo: achada.titulo,
@@ -208,7 +208,7 @@ export class Conversa {
     if (!r.entraram) return this.filaCheia();
     const onde = r.comecou ? "tocando" : `na fila (posição ${r.posicao})`;
     return (
-      `Não tinha "${busca}" no acervo, então procurei no YouTube: ${negrito(musica.titulo)}, ${onde} 🔎\n` +
+      `Não tinha "${busca}" no acervo, então procurei no YouTube: ${negrito(musica.titulo)}, ${onde}\n` +
       "Se for boa, guarda no acervo pelo painel do Freddy."
     );
   }
@@ -216,10 +216,10 @@ export class Conversa {
   private descreverFila(): string {
     const e = this.motor.estado();
     if (e.tocando === null) return "Não tem nada tocando, e a fila está vazia.";
-    const linhas = [`🎵 Tocando: ${negrito(e.tocando.titulo)}${duracao(e.tocando)}${e.repetir ? " 🔁 (repetindo)" : ""}`];
+    const linhas = [`Tocando: ${negrito(e.tocando.titulo)}${duracao(e.tocando)}${e.repetir ? " (repetindo)" : ""}`];
     if (!e.proximas.length) linhas.push("A fila está vazia.");
     else {
-      linhas.push("📜 Próximas:");
+      linhas.push("Próximas:");
       e.proximas.slice(0, MOSTRADAS_NA_FILA).forEach((m, i) => linhas.push(`${i + 1}. ${m.titulo}${duracao(m)}`));
       if (e.proximas.length > MOSTRADAS_NA_FILA) linhas.push(`… e mais ${e.proximas.length - MOSTRADAS_NA_FILA}`);
     }
@@ -247,7 +247,7 @@ export class Conversa {
   private async listarPlaylists(): Promise<string> {
     const lista = this.playlists.listar();
     if (!lista.length) return "Nenhuma playlist salva ainda. Monta a fila e manda **@Freddy salva a fila como sessão 12**.";
-    return "📁 Suas playlists:\n" + lista.map((p) => `• ${negrito(p.nome)} (${plural(p.musicas.length, "música")})`).join("\n");
+    return "Suas playlists:\n" + lista.map((p) => `• ${negrito(p.nome)} (${plural(p.musicas.length, "música")})`).join("\n");
   }
 
   private async salvarFila(nome: string): Promise<string> {
@@ -263,7 +263,7 @@ export class Conversa {
       ...(duracaoSegundos != null ? { duracaoSegundos } : {}),
     });
     this.playlists.salvar({ id: existente?.id ?? novoUid(), nome, musicas: todas.map(limpa), atualizadaEm: Date.now() });
-    return `${existente ? "Atualizei" : "Salvei"} a playlist ${negrito(nome)} com ${plural(todas.length, "música")} 💾`;
+    return `${existente ? "Atualizei" : "Salvei"} a playlist ${negrito(nome)} com ${plural(todas.length, "música")}`;
   }
 
   private async usarPlaylist(nome: string, como: "tocar" | "fila"): Promise<string> {
@@ -279,10 +279,10 @@ export class Conversa {
     if (como === "tocar") {
       await this.motor.executar({ tipo: "limpar_fila" });
       const r = await this.por(p.musicas, "agora");
-      return `Tocando a playlist ${negrito(p.nome)} 🎵 (${plural(r.entraram, "música")})${avisoDeLimite(r.entraram, p.musicas.length)}`;
+      return `Tocando a playlist ${negrito(p.nome)} (${plural(r.entraram, "música")})${avisoDeLimite(r.entraram, p.musicas.length)}`;
     }
     const r = await this.por(p.musicas);
     if (!r.entraram) return this.filaCheia();
-    return `Pus a playlist ${negrito(p.nome)} na fila (${plural(r.entraram, "música")}) 📜${avisoDeLimite(r.entraram, p.musicas.length)}`;
+    return `Pus a playlist ${negrito(p.nome)} na fila (${plural(r.entraram, "música")})${avisoDeLimite(r.entraram, p.musicas.length)}`;
   }
 }

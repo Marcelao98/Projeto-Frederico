@@ -45,7 +45,7 @@ const DEFINIR_RE = /^(?:temas|tags|tema|tag)\s*[:=]\s*(.*)$/s;
 const MOSTRAR_RE = /^(?:quais (?:sao )?(?:os )?)?(?:temas|tags|climas)(?: (?:dessa|desta|da que (?:ta )?toca(?:ndo)?|dela))?\s*\??$/;
 const REVISAR_RE = /^revis(?:a|ar|ao)\b\s*(.*)$/;
 const PARAR_RE = /^(?:para|parar|chega|sair|encerra|encerrar)(?: (?:de|a) revis(?:ar|ao))$/;
-const CERTO_RE = /^(?:sim|s|ta certo|esta certo|certo|certinho|isso|isso mesmo|ok|ta|ta bom|beleza|correto|perfeito|👍)[!. ]*$/;
+const CERTO_RE = /^(?:sim|s|ta certo|esta certo|certo|certinho|isso|isso mesmo|ok|ta|ta bom|beleza|correto|perfeito|\u{1F44D})[!. ]*$/u;
 const ERRADO_RE = /^(?:nao|n|errado|ta errado|esta errado|nada a ver|nope)[!. ]*$/;
 
 let aberta: (Revisao & { esperandoTemas: boolean }) | null = null;
@@ -104,7 +104,7 @@ function proxima(acervo: Acervo): FalaDaRevisao {
   }
   const total = sessao?.ids.length ?? 0;
   esquecerRevisao();
-  return { texto: `Revisão terminada (${total} faixa${total === 1 ? "" : "s"}) 🎉 Valeu!` };
+  return { texto: `Revisão terminada (${total} faixa${total === 1 ? "" : "s"}). Valeu!` };
 }
 
 /** Depois de responder: segue a sessão, ou fecha. */
@@ -129,12 +129,12 @@ export async function responderRevisao(
     esquecerRevisao();
     return { texto: feitas ? `Parei a revisão (${feitas} revisada${feitas > 1 ? "s" : ""}). Continua quando quiser.` : "Beleza, parei." };
   }
-  if (resposta === "certo") return depois("👍 Anotado.", ctx.acervo, r.emSessao);
+  if (resposta === "certo") return depois("Anotado.", ctx.acervo, r.emSessao);
   if (!ctx.editarTemas) return { texto: "Pra mudar o acervo eu preciso do Freddy ligado (no app ele liga sozinho)." };
   if (!resposta.temas.length) return { texto: "Não peguei nenhum tema. Manda separado por vírgula (ex.: taverna, alegre)." };
   const faixa = await ctx.editarTemas(r.faixaId, resposta.temas);
   const busca = faixa.categorias?.length ? ` (na busca: ${faixa.categorias.map(rotuloCategoria).join(", ")})` : "";
-  return depois(`Pronto: ${negrito(faixa.nome)} agora é ${faixa.temas.join(", ")}${busca} 🪶`, ctx.acervo, r.emSessao);
+  return depois(`Pronto: ${negrito(faixa.nome)} agora é ${faixa.temas.join(", ")}${busca}`, ctx.acervo, r.emSessao);
 }
 
 /** Se o texto é coisa da revisão, a resposta; senão, null (segue pro resto do chat). */

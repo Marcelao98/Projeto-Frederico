@@ -128,7 +128,7 @@ export async function responder(texto: string, ctx: Contexto): Promise<RespostaF
   if (pedido === null) {
     return {
       texto:
-        "Não entendi 🦜 Tenta **toca calmo e hollow knight**, **pula** ou **volume 30**. " +
+        "Não entendi. Tenta **toca calmo e hollow knight**, **pula** ou **volume 30**. " +
         "Manda **ajuda** que eu mostro tudo.",
     };
   }
@@ -146,8 +146,8 @@ async function executarPedido(pedido: Pedido, ctx: Contexto): Promise<RespostaFr
         if (!r.entraram) return { texto: filaCheia() };
         return {
           texto: r.comecou
-            ? `Tocando ${mostrar(titulo)} 🎵`
-            : `Adicionei ${mostrar(titulo)} na fila (posição ${r.posicao}) 📜`,
+            ? `Tocando ${mostrar(titulo)}`
+            : `Adicionei ${mostrar(titulo)} na fila (posição ${r.posicao})`,
           musicas: [musica],
         };
       }
@@ -167,7 +167,7 @@ async function executarPedido(pedido: Pedido, ctx: Contexto): Promise<RespostaFr
           if (ctx.buscarNoYoutube) return buscaLivre(pedido.busca, motor, ctx.buscarNoYoutube);
           return {
             texto:
-              `Não achei nada pra "${pedido.busca}" no acervo 😕 ` +
+              `Não achei nada pra "${pedido.busca}" no acervo. ` +
               "Tenta outros termos, ou cola o link do YouTube. (Com o Freddy ligado eu procuro no YouTube também.)",
           };
         }
@@ -181,30 +181,30 @@ async function executarPedido(pedido: Pedido, ctx: Contexto): Promise<RespostaFr
       if (r.comecou) {
         const resto = r.entraram - 1;
         const complemento = resto ? `, mais ${resto} na fila` : "";
-        return { texto: `Tocando ${mostrar(entraram[0].titulo)} 🎵${complemento}${aviso}`, musicas: entraram };
+        return { texto: `Tocando ${mostrar(entraram[0].titulo)}${complemento}${aviso}`, musicas: entraram };
       }
       const plural = r.entraram > 1 ? "s" : "";
-      return { texto: `Adicionei ${r.entraram} música${plural} na fila${aviso} 📜`, musicas: entraram };
+      return { texto: `Adicionei ${r.entraram} música${plural} na fila${aviso}`, musicas: entraram };
     }
     case "pular": {
       const r = await motor.executar({ tipo: "pular" });
       if (!r.pulou) return { texto: "Não tem nada tocando." };
       const aviso = r.repetiaAntes ? " (repetição desligada)" : "";
-      return { texto: r.temProxima ? `Pulei ⏭️${aviso}` : `Pulei ⏭️ A fila acabou.${aviso}` };
+      return { texto: r.temProxima ? `Pulei${aviso}` : `Pulei. A fila acabou.${aviso}` };
     }
     case "fila":
       return descreverFila(motor);
     case "limpar_fila": {
       const { removidas } = await motor.executar({ tipo: "limpar_fila" });
       if (!removidas) return { texto: "A fila já está vazia." };
-      return { texto: `Limpei a fila (${removidas} música${removidas > 1 ? "s" : ""}) 🧹` };
+      return { texto: `Limpei a fila (${removidas} música${removidas > 1 ? "s" : ""})` };
     }
     case "pausar":
-      return { texto: (await motor.executar({ tipo: "pausar" })).ok ? "Pausei ⏸️" : "Não tem nada tocando." };
+      return { texto: (await motor.executar({ tipo: "pausar" })).ok ? "Pausei" : "Não tem nada tocando." };
     case "continuar":
-      return { texto: (await motor.executar({ tipo: "continuar" })).ok ? "Continuando ▶️" : "Não tem nada pausado." };
+      return { texto: (await motor.executar({ tipo: "continuar" })).ok ? "Continuando" : "Não tem nada pausado." };
     case "parar":
-      return { texto: (await motor.executar({ tipo: "parar" })).ok ? "Parei ⏹️" : "Não estou tocando nada." };
+      return { texto: (await motor.executar({ tipo: "parar" })).ok ? "Parei" : "Não estou tocando nada." };
     case "repetir": {
       const tocando = motor.estado().tocando;
       if (!tocando && pedido.ligar === undefined && !motor.estado().repetir) {
@@ -214,18 +214,18 @@ async function executarPedido(pedido: Pedido, ctx: Contexto): Promise<RespostaFr
       if (repetir && tocando) {
         return {
           texto:
-            `🔁 Repetindo ${mostrar(tocando.titulo)}: quando acabar, volta do começo. ` +
+            `Repetindo ${mostrar(tocando.titulo)}: quando acabar, volta do começo. ` +
             "Pra parar: **para de repetir** (ou **repete** de novo).",
         };
       }
-      return { texto: "➡️ Repetição desligada. Quando essa acabar, sigo a fila." };
+      return { texto: "Repetição desligada. Quando essa acabar, sigo a fila." };
     }
     case "volume": {
       if (pedido.volume === undefined && pedido.delta === undefined) {
         return { texto: `O volume está em ${motor.estado().volume}%.` };
       }
       const { volume } = await motor.executar({ tipo: "volume", valor: pedido.volume, delta: pedido.delta });
-      return { texto: `Volume em ${volume}% 🔊` };
+      return { texto: `Volume em ${volume}%` };
     }
   }
 }
@@ -241,15 +241,15 @@ async function buscaLivre(
     musica = await buscarNoYoutube(busca);
   } catch (e) {
     const motivo = e instanceof Error ? e.message : String(e);
-    return { texto: `Não achei "${busca}" no acervo, e o YouTube deu problema (${motivo}) 😕` };
+    return { texto: `Não achei "${busca}" no acervo, e o YouTube deu problema (${motivo})` };
   }
-  if (!musica) return { texto: `Não achei nada pra "${busca}", nem no acervo nem no YouTube 😕` };
+  if (!musica) return { texto: `Não achei nada pra "${busca}", nem no acervo nem no YouTube` };
   const r = await motor.executar({ tipo: "adicionar", musicas: [musica] });
   if (!r.entraram) return { texto: filaCheia() };
   const onde = r.comecou ? "tocando" : `na fila (posição ${r.posicao})`;
   return {
     texto:
-      `Não tinha "${busca}" no acervo, então procurei no YouTube: ${mostrar(musica.titulo)}, ${onde} 🔎\n` +
+      `Não tinha "${busca}" no acervo, então procurei no YouTube: ${mostrar(musica.titulo)}, ${onde}\n` +
       "**Era essa?** Se for, me diz os climas dela que eu guardo no acervo.",
     musicas: [musica],
     pergunta: musica,
@@ -276,11 +276,11 @@ export async function responderEraEssa(
     await professor.aprender({ titulo: musica.titulo, link: musica.link, temas });
   } catch (e) {
     const status = (e as { status?: number }).status;
-    if (status === 409) return { texto: `Essa já estava no acervo 😉` };
-    return { texto: `Não consegui guardar (${e instanceof Error ? e.message : String(e)}) 😕` };
+    if (status === 409) return { texto: `Essa já estava no acervo` };
+    return { texto: `Não consegui guardar (${e instanceof Error ? e.message : String(e)})` };
   }
   const como = temas.length ? `como ${temas.map((t) => `**${t}**`).join(", ")}` : "sem clima (fica como **não classificado**)";
-  return { texto: `Guardei ${mostrar(musica.titulo)} no acervo ${como} 🪶 Da próxima vez eu acho sozinho.` };
+  return { texto: `Guardei ${mostrar(musica.titulo)} no acervo ${como}. Da próxima vez eu acho sozinho.` };
 }
 
 function filaCheia() {
@@ -296,10 +296,10 @@ function duracao(segundos?: number) {
 function descreverFila(motor: Motor): RespostaFreddy {
   const { tocando, proximas, repetir } = motor.estado();
   if (!tocando) return { texto: "Não tem nada tocando, e a fila está vazia." };
-  const linhas = [`🎵 Tocando: ${mostrar(tocando.titulo)}${duracao(tocando.duracaoSegundos)}${repetir ? " 🔁 (repetindo)" : ""}`];
+  const linhas = [`Tocando: ${mostrar(tocando.titulo)}${duracao(tocando.duracaoSegundos)}${repetir ? " (repetindo)" : ""}`];
   if (!proximas.length) linhas.push("A fila está vazia.");
   else {
-    linhas.push("📜 Próximas:");
+    linhas.push("Próximas:");
     proximas.slice(0, MUSICAS_MOSTRADAS_NA_FILA).forEach((m, i) => linhas.push(`${i + 1}. ${m.titulo}${duracao(m.duracaoSegundos)}`));
     if (proximas.length > MUSICAS_MOSTRADAS_NA_FILA) linhas.push(`… e mais ${proximas.length - MUSICAS_MOSTRADAS_NA_FILA}`);
   }
@@ -310,9 +310,9 @@ function descreverFila(motor: Motor): RespostaFreddy {
 export function falaDoEvento(evento: EventoMotor): RespostaFreddy {
   switch (evento.tipo) {
     case "tocando_agora":
-      return { texto: `Tocando agora ${mostrar(evento.musica.titulo)} 🎵` };
+      return { texto: `Tocando agora ${mostrar(evento.musica.titulo)}` };
     case "fila_acabou":
-      return { texto: "A fila acabou. Pede mais uma? 🦜" };
+      return { texto: "A fila acabou. Pede mais uma?" };
     case "falha":
       return { texto: `Não consegui tocar ${mostrar(evento.musica.titulo)} (${evento.motivo}), pulei.` };
   }

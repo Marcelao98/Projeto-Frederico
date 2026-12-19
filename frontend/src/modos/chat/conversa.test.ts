@@ -51,17 +51,17 @@ describe("conversa", () => {
   it("busca no acervo e toca, aceitando o nome do Freddy na frente", async () => {
     const c = ctx();
     const r = await responder("Freddy, toca triste e bloodborne", c);
-    expect(r.texto).toBe("Tocando **Hunter's Dream** 🎵");
+    expect(r.texto).toBe("Tocando **Hunter's Dream**");
     expect(r.musicas?.map((m) => m.faixaId)).toEqual(["b"]);
-    expect((await responder("toca tranquilo", c)).texto).toBe("Adicionei 2 músicas na fila 📜");
+    expect((await responder("toca tranquilo", c)).texto).toBe("Adicionei 2 músicas na fila");
   });
 
   it("link colado usa o título descoberto", async () => {
     const c = ctx();
     const r = await responder("toca https://youtu.be/xyz", { ...c, tituloDoLink: async () => "Garçom" });
-    expect(r.texto).toBe("Tocando **Garçom** 🎵");
+    expect(r.texto).toBe("Tocando **Garçom**");
     const r2 = await responder("bota https://youtu.be/abc", c);
-    expect(r2.texto).toBe("Adicionei **Link do YouTube** na fila (posição 1) 📜");
+    expect(r2.texto).toBe("Adicionei **Link do YouTube** na fila (posição 1)");
   });
 
   it("controles respondem como no Discord", async () => {
@@ -70,14 +70,14 @@ describe("conversa", () => {
     expect((await responder("repete", c)).texto).toBe("Não tem nada tocando pra repetir.");
     await responder("toca calmo", c);
     c.reprodutor.ouvinte.tocando();
-    expect((await responder("repete", c)).texto).toMatch(/^🔁 Repetindo/);
-    expect((await responder("fila", c)).texto).toMatch(/🔁 \(repetindo\)/);
-    expect((await responder("pausa", c)).texto).toBe("Pausei ⏸️");
-    expect((await responder("continua", c)).texto).toBe("Continuando ▶️");
-    expect((await responder("volume 30", c)).texto).toBe("Volume em 30% 🔊");
+    expect((await responder("repete", c)).texto).toMatch(/^Repetindo/);
+    expect((await responder("fila", c)).texto).toMatch(/\(repetindo\)/);
+    expect((await responder("pausa", c)).texto).toBe("Pausei");
+    expect((await responder("continua", c)).texto).toBe("Continuando");
+    expect((await responder("volume 30", c)).texto).toBe("Volume em 30%");
     expect((await responder("qual o volume?", c)).texto).toBe("O volume está em 30%.");
-    expect((await responder("pula", c)).texto).toBe("Pulei ⏭️ (repetição desligada)");
-    expect((await responder("para", c)).texto).toBe("Parei ⏹️");
+    expect((await responder("pula", c)).texto).toBe("Pulei (repetição desligada)");
+    expect((await responder("para", c)).texto).toBe("Parei");
   });
 
   it("não achou, ajuda e não entendi", async () => {
@@ -119,7 +119,7 @@ describe("prévia e autocompletar", () => {
     };
     const r = await responder("toca pagode anos 90", { ...c, buscarNoCatalogo });
     expect(pedidos).toEqual(["pagode anos 90"]);
-    expect(r.texto).toBe("Tocando **Raça Negra - Cheia de Manias** 🎵, mais 1 na fila (achei 40, sorteei 2)");
+    expect(r.texto).toBe("Tocando **Raça Negra - Cheia de Manias**, mais 1 na fila (achei 40, sorteei 2)");
     expect(r.musicas).toEqual(doCatalogo);
     expect(c.motor.estado().tocando?.faixaId).toBe("raca-negra-cheia-de-manias");
   });

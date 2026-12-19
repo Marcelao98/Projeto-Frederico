@@ -10,11 +10,11 @@ const plural = (n: number) => `${n} música${n === 1 ? "" : "s"}`;
 export async function tocarPlaylist(motor: Motor, p: PlaylistSalva, avisar: (t: string) => void) {
   await motor.executar({ tipo: "limpar_fila" });
   const r = await motor.executar({ tipo: "adicionar", musicas: p.musicas, onde: "agora" });
-  avisar(`Tocando "${p.nome}" (${plural(r.entraram)}) 🎵${avisoDeLimite(r.entraram, p.musicas.length).replace("\n⚠️", " ·")}`);
+  avisar(`Tocando "${p.nome}" (${plural(r.entraram)})${avisoDeLimite(r.entraram, p.musicas.length).replace("\n", " · ")}`);
 }
 
 export async function porPlaylistNaFila(motor: Motor, p: PlaylistSalva, avisar: (t: string) => void) {
   const r = await motor.executar({ tipo: "adicionar", musicas: p.musicas });
   if (!r.entraram) return avisar("A fila está cheia.");
-  avisar(`"${p.nome}" na fila (${plural(r.entraram)})${avisoDeLimite(r.entraram, p.musicas.length).replace("\n⚠️", " ·")}`);
+  avisar(`"${p.nome}" na fila (${plural(r.entraram)})${avisoDeLimite(r.entraram, p.musicas.length).replace("\n", " · ")}`);
 }

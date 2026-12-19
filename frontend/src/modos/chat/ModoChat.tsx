@@ -8,7 +8,7 @@ import { Calopsita } from "../../componentes/Calopsita";
 import { CartaoMusica } from "../../componentes/CartaoMusica";
 import { Icone } from "../../componentes/Icone";
 import { TextoRico } from "../../componentes/TextoRico";
-import { acervoAtual, emojiCategoria, recarregarAcervo, rotuloCategoria, sugestoesDeBusca, type Acervo } from "../../estado/acervo";
+import { acervoAtual, recarregarAcervo, rotuloCategoria, sugestoesDeBusca, type Acervo } from "../../estado/acervo";
 import { freddy, type ApiFreddy } from "../../api/freddy";
 import { tituloDoLink } from "../../estado/tituloDoLink";
 import { useArmazem } from "../../estado/useArmazem";
@@ -101,7 +101,7 @@ export function ModoChat({ acervo }: { acervo: Acervo }) {
         })),
       );
     } catch (e) {
-      registrar("freddy", { texto: `Deu ruim aqui 😕 (${e instanceof Error ? e.message : String(e)})` });
+      registrar("freddy", { texto: `Deu ruim aqui (${e instanceof Error ? e.message : String(e)})` });
     } finally {
       setPensando(false);
       campo.current?.focus();
@@ -274,7 +274,7 @@ function BoasVindas({ acervo, enviar }: { acervo: Acervo; enviar: (t: string) =>
       <div className="categorias-rapidas">
         {categorias.map((c) => (
           <button key={c.nome} className="chip" onClick={() => enviar(`toca ${rotuloCategoria(c.nome)}`)}>
-            <span aria-hidden="true">{emojiCategoria(c.nome)}</span> {rotuloCategoria(c.nome)}
+            {rotuloCategoria(c.nome)}
             <span className="contagem">{c.quantas}</span>
           </button>
         ))}
@@ -353,7 +353,7 @@ function EraEssa({ mensagem, musica }: { mensagem: MensagemChat; musica: Musica 
       fecharPergunta(mensagem.id);
       if (temas !== null) await recarregarAcervo(api);
     } catch (e) {
-      registrar("freddy", { texto: `Deu ruim aqui 😕 (${e instanceof Error ? e.message : String(e)})` });
+      registrar("freddy", { texto: `Deu ruim aqui (${e instanceof Error ? e.message : String(e)})` });
     } finally {
       setOcupado(false);
     }
@@ -401,7 +401,7 @@ function TaCerto({ revisao }: { revisao: Revisao }) {
       registrar("voce", { texto: fala });
       registrar("freddy", await responderRevisao(resposta, { motor, acervo, editarTemas: editarTemasCom(api) }));
     } catch (e) {
-      registrar("freddy", { texto: `Não consegui salvar (${e instanceof Error ? e.message : String(e)}) 😕` });
+      registrar("freddy", { texto: `Não consegui salvar (${e instanceof Error ? e.message : String(e)})` });
     } finally {
       setOcupado(false);
     }
@@ -437,10 +437,10 @@ function TaCerto({ revisao }: { revisao: Revisao }) {
       ) : (
         <>
           <button className="chip" disabled={ocupado} onClick={() => void responder("certo", "tá certo")}>
-            👍 Tá certo
+            Tá certo
           </button>
           <button className="chip" disabled={ocupado} onClick={() => setCorrigindo(true)}>
-            ✏️ Corrigir
+            Corrigir
           </button>
         </>
       )}

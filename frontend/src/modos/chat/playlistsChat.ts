@@ -65,7 +65,7 @@ function listar(): FalaDePlaylist {
     return { texto: "Nenhuma playlist salva ainda. Monta a fila e manda **salva a fila como sessão 12**." };
   }
   const linhas = lista.map((p) => `• ${negrito(p.nome)} (${plural(p.musicas.length, "música")})`);
-  return { texto: `📁 Suas playlists:\n${linhas.join("\n")}\n\nPra tocar: **toca a playlist ${lista[0].nome}**.` };
+  return { texto: `Suas playlists:\n${linhas.join("\n")}\n\nPra tocar: **toca a playlist ${lista[0].nome}**.` };
 }
 
 function salvarFila(nome: string, motor: Motor): FalaDePlaylist {
@@ -75,7 +75,7 @@ function salvarFila(nome: string, motor: Motor): FalaDePlaylist {
   if (!todas.length) return { texto: "A fila está vazia: põe umas músicas antes de salvar." };
   const jaTinha = playlists.ler().some((p) => normalizar(p.nome) === normalizar(nome));
   const salva = salvarPlaylist(nome, todas);
-  return { texto: `${jaTinha ? "Atualizei" : "Salvei"} a playlist ${negrito(salva.nome)} com ${plural(todas.length, "música")} 💾` };
+  return { texto: `${jaTinha ? "Atualizei" : "Salvei"} a playlist ${negrito(salva.nome)} com ${plural(todas.length, "música")}` };
 }
 
 /** Escolhe a playlist pelo nome; pergunta se não achar ou se tiver mais de uma. */
@@ -102,7 +102,7 @@ async function usar(nome: string, motor: Motor, como: "tocar" | "fila"): Promise
     await motor.executar({ tipo: "limpar_fila" });
     const r = await motor.executar({ tipo: "adicionar", musicas: p.musicas, onde: "agora" });
     return {
-      texto: `Tocando a playlist ${negrito(p.nome)} 🎵 (${plural(r.entraram, "música")})${avisoDeLimite(r.entraram, p.musicas.length)}`,
+      texto: `Tocando a playlist ${negrito(p.nome)} (${plural(r.entraram, "música")})${avisoDeLimite(r.entraram, p.musicas.length)}`,
       musicas: p.musicas.slice(0, r.entraram),
     };
   }
@@ -111,12 +111,12 @@ async function usar(nome: string, motor: Motor, como: "tocar" | "fila"): Promise
   if (!r.entraram) return { texto: `A fila já está cheia (${MAX_FILA}). Tira algumas ou manda **limpa a fila**.` };
   const comecou = r.comecou ? ", e já comecei a tocar" : "";
   return {
-    texto: `Pus a playlist ${negrito(p.nome)} na fila (${plural(r.entraram, "música")})${comecou} 📜${avisoDeLimite(r.entraram, p.musicas.length)}`,
+    texto: `Pus a playlist ${negrito(p.nome)} na fila (${plural(r.entraram, "música")})${comecou}${avisoDeLimite(r.entraram, p.musicas.length)}`,
     musicas: p.musicas.slice(0, r.entraram),
   };
 }
 
 /** "Entraram 50 de 62: a fila encheu." (vazio se coube tudo) */
 export function avisoDeLimite(entraram: number, total: number): string {
-  return entraram < total ? `\n⚠️ Entraram ${entraram} de ${total}: a fila encheu (cabem ${MAX_FILA} esperando).` : "";
+  return entraram < total ? `\nEntraram ${entraram} de ${total}: a fila encheu (cabem ${MAX_FILA} esperando).` : "";
 }

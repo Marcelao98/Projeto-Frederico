@@ -148,7 +148,7 @@ export function EditorDePlaylist({ id, fechar, avisar }: { id: string; fechar: (
           </li>
         )}
         {!playlist.musicas.length && (
-          <li className="vazio">Vazia. Põe músicas pelo botão 📁 no acervo, ao lado.</li>
+          <li className="vazio">Vazia. Põe músicas pelo botão da pasta no acervo, ao lado.</li>
         )}
       </ol>
     </div>

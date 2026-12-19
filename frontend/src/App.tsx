@@ -24,7 +24,7 @@ export function App() {
   const modo = MODOS.find((m) => m.id === idDoModo) ?? MODOS[0];
 
   useEffect(() => {
-    document.title = tocando ? `${situacao === "pausado" ? "⏸" : "▶"} ${tocando.titulo} · Freddy` : "Freddy";
+    document.title = tocando ? `${situacao === "pausado" ? "Pausado: " : ""}${tocando.titulo} · Freddy` : "Freddy";
   }, [tocando, situacao]);
 
   useEffect(() => {

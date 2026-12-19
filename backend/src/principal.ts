@@ -93,7 +93,7 @@ async function principal(): Promise<void> {
   }
 
   const servidor = await ligarServidor(pecas);
-  escrever(`\n  🐦 Freddy ${VERSAO} ligado em http://${config.host}:${servidor.porta}`);
+  escrever(`\n  Freddy ${VERSAO} ligado em http://${config.host}:${servidor.porta}`);
   escrever(`     guardando as coisas em ${config.pasta}`);
   escrever("     abra o painel (app ou npm run dev); Ctrl+C desliga.\n");
 

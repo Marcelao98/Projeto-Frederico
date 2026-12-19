@@ -1,5 +1,5 @@
 /**
- * O 📁 de cada faixa do acervo: põe a faixa numa playlist salva (ou numa
+ * O botão da pasta de cada faixa do acervo: põe a faixa numa playlist salva (ou numa
  * nova) sem tocar nada. Pra preparar a sessão com calma.
  */
 
@@ -37,7 +37,7 @@ export function BotaoPlaylist({
 
   function por(id: string, nome: string) {
     const r = adicionarNaPlaylist(id, musica);
-    avisar(r === "ja_estava" ? `"${musica.titulo}" já está em "${nome}"` : `"${musica.titulo}" entrou em "${nome}" 📁`);
+    avisar(r === "ja_estava" ? `"${musica.titulo}" já está em "${nome}"` : `"${musica.titulo}" entrou em "${nome}"`);
     setAberto(null);
   }
 
@@ -47,7 +47,7 @@ export function BotaoPlaylist({
     const existente = salvas.find((p) => p.nome.trim().toLowerCase() === nome.toLowerCase());
     if (existente) return por(existente.id, existente.nome);
     const p = salvarPlaylist(nome, [musica]);
-    avisar(`Playlist "${p.nome}" criada com "${musica.titulo}" 📁`);
+    avisar(`Playlist "${p.nome}" criada com "${musica.titulo}"`);
     setNova("");
     setAberto(null);
     editar(p.id);
@@ -97,7 +97,7 @@ export function BotaoPlaylist({
                 autoFocus={!salvas.length}
                 value={nova}
                 onChange={(e) => setNova(e.target.value)}
-                placeholder="➕ Nova playlist…"
+                placeholder="Nova playlist…"
                 aria-label="Nome da nova playlist"
               />
             </form>

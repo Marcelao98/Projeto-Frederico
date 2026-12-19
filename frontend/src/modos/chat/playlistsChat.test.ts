@@ -91,7 +91,7 @@ describe("playlists pelo chat", () => {
     const c = ctx();
     expect((await responder("salva a fila como Sessão 12", c)).texto).toContain("fila está vazia");
     await c.motor.executar({ tipo: "adicionar", musicas: [m(1), m(2), m(3)] });
-    expect((await responder("salva a fila como Sessão 12", c)).texto).toBe("Salvei a playlist **Sessão 12** com 3 músicas 💾");
+    expect((await responder("salva a fila como Sessão 12", c)).texto).toBe("Salvei a playlist **Sessão 12** com 3 músicas");
     expect(playlists.ler()[0].musicas.map((x) => x.titulo)).toEqual(["Música 1", "Música 2", "Música 3"]);
     expect((await responder('Freddy, salva a fila como "sessão 12"', c)).texto).toContain("Atualizei");
     expect(playlists.ler()).toHaveLength(1);
@@ -102,7 +102,7 @@ describe("playlists pelo chat", () => {
     salvarPlaylist("Sessão 12 — a cripta", [m(10), m(11)]);
     await c.motor.executar({ tipo: "adicionar", musicas: [m(1), m(2)] });
     const r = await responder("toca a playlist sessao 12", c);
-    expect(r.texto).toContain("Tocando a playlist **Sessão 12 — a cripta** 🎵 (2 músicas)");
+    expect(r.texto).toContain("Tocando a playlist **Sessão 12 — a cripta** (2 músicas)");
     expect(c.motor.estado().tocando?.titulo).toBe("Música 10");
     expect(c.motor.estado().proximas.map((x) => x.titulo)).toEqual(["Música 11"]);
   });

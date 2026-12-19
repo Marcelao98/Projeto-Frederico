@@ -397,7 +397,7 @@ export class BotDoFreddy implements Bot {
     this.sozinho = null;
     const canal = this.canalDeTexto;
     await this.sair();
-    if (canal) await this.enviar(canal, "Saí da call porque fiquei sozinho 🦜");
+    if (canal) await this.enviar(canal, "Saí da call porque fiquei sozinho");
   }
 
   // --- eventos do Discord --------------------------------------------------
@@ -435,7 +435,7 @@ export class BotDoFreddy implements Bot {
       if (!this.voz) return this.responder(mensagem, "Não estou em call nenhuma.");
       await this.sair();
       this.canalDeTexto = mensagem.channel;
-      return this.responder(mensagem, "Saí da call 👋");
+      return this.responder(mensagem, "Saí da call");
     }
 
     if (querTocar(texto)) {
@@ -448,7 +448,7 @@ export class BotDoFreddy implements Bot {
       resposta = await this.conversa.responder(texto);
     } catch (e) {
       log.erro(`Erro respondendo no Discord: ${textoDoErro(e)}`);
-      resposta = `Deu ruim aqui 😕 (${textoDoErro(e)})`;
+      resposta = `Deu ruim aqui (${textoDoErro(e)})`;
     }
     await this.responder(mensagem, resposta);
   }

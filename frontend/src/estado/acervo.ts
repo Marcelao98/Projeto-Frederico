@@ -91,20 +91,8 @@ const ROTULOS: Record<string, string> = {
   vilao: "vilão",
 };
 
-const EMOJIS: Record<string, string> = {
-  combate: "⚔️", triste: "😢", calmo: "🍃", sombrio: "🌑", epico: "🏔️", emocionante: "🔥",
-  tenso: "😰", chefe: "👹", dramatico: "🎭", final: "🏁", magico: "✨", alegre: "😄",
-  terror: "👻", nobreza: "👑", cidade: "🍺", misterio: "🔍", exploracao: "🧭", esperancoso: "🌅",
-  sagrado: "⛪", engracado: "🤡", natureza: "🌲", masmorra: "🕳️", descanso: "🏕️", nostalgico: "📜",
-  abertura: "🎬", vilao: "🦹", romantico: "💕",
-};
-
 export function rotuloCategoria(categoria: string): string {
   return ROTULOS[categoria] ?? categoria;
-}
-
-export function emojiCategoria(categoria: string): string {
-  return EMOJIS[categoria] ?? "🎵";
 }
 
 /** Palavras pra autocompletar no chat: categorias e franquias que começam com `prefixo`. */

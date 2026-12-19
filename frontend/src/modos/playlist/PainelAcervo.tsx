@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { BotaoPlaylist } from "./BotaoPlaylist";
 import { CartaoMusica } from "../../componentes/CartaoMusica";
 import { Icone } from "../../componentes/Icone";
-import { emojiCategoria, rotuloCategoria, type Acervo } from "../../estado/acervo";
+import { rotuloCategoria, type Acervo } from "../../estado/acervo";
 import { useEstadoDoMotor, useMotor } from "../../motor/contexto";
 import type { Onde } from "../../motor/tipos";
 import { MAX_RESULTADOS_DA_BUSCA, sortear } from "../../navegador/busca";
@@ -45,7 +45,7 @@ export function PainelAcervo({
     const r = await motor.executar({ tipo: "adicionar", musicas, onde });
     if (!r.entraram) avisar("A fila está cheia (50). Tira alguma ou limpa a fila.");
     else if (r.entraram < musicas.length) avisar(`Entraram ${r.entraram} de ${musicas.length}: a fila encheu.`);
-    else if (musicas.length > 1) avisar(`${r.entraram} músicas na fila 📜`);
+    else if (musicas.length > 1) avisar(`${r.entraram} músicas na fila`);
     else if (onde === "proxima") avisar(`${musicas[0].titulo} toca a seguir`);
     else if (!r.comecou) avisar(`${musicas[0].titulo} na fila (posição ${r.posicao})`);
   }
@@ -124,7 +124,7 @@ export function PainelAcervo({
               onClick={() => alternarCategoria(c.nome)}
               aria-pressed={categorias.has(c.nome)}
             >
-              <span aria-hidden="true">{emojiCategoria(c.nome)}</span> {rotuloCategoria(c.nome)}
+              {rotuloCategoria(c.nome)}
             </button>
           ))}
       </div>

@@ -30,7 +30,7 @@ export function TelaDeAbertura({
       )}
       {situacao === "sem-freddy" && (
         <>
-          <h2>O Freddy não ligou 😕</h2>
+          <h2>O Freddy não ligou</h2>
           <p>Feche o app e abra de novo.</p>
           <p className="tela-abertura-miudo">
             Se continuar, o motivo fica escrito em <code>{PASTA_DO_LOG}</code>.
