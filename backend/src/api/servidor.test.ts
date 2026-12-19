@@ -203,6 +203,26 @@ describe("Abrir link", () => {
   });
 });
 
+describe("fila grande", () => {
+  const f = comFreddy();
+
+  it("um álbum de 120 cabe; passou de 500, entra o que cabe e diz quanto", async () => {
+    const motor = f().servidor.estado.motor;
+    const painel = await f().conectar();
+    const album = Array.from({ length: 120 }, (_, i) => m(i));
+    painel.socket.send(JSON.stringify({ tipo: "comando", id: 1, comando: { tipo: "adicionar", musicas: album } }));
+    expect((await painel.receberDoTipo("resposta")).resultado.entraram).toBe(120);
+    expect(motor.estado().proximas).toHaveLength(119);
+    // uma playlist salva pode ter até 1000: o pedido passa, e a fila pega só o que cabe
+    const enorme = Array.from({ length: 1000 }, (_, i) => m(i));
+    painel.socket.send(JSON.stringify({ tipo: "comando", id: 2, comando: { tipo: "adicionar", musicas: enorme } }));
+    expect((await painel.receberDoTipo("resposta")).resultado.entraram).toBe(500 - 119);
+    expect(motor.estado().proximas).toHaveLength(500);
+    await motor.executar({ tipo: "parar" });
+    painel.socket.close();
+  });
+});
+
 describe("REST", () => {
   const f = comFreddy();
 

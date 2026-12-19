@@ -2,7 +2,7 @@
 
 import type { Estado } from "../estado";
 import { ErroHttp, Resposta, type Rotas } from "../http";
-import { validarMusicas } from "../protocolo";
+import { MAX_MUSICAS_POR_PEDIDO, validarMusicas } from "../protocolo";
 import { numero, objeto, texto } from "../validar";
 
 export function rotasDasPlaylists(rotas: Rotas, estado: Estado): void {
@@ -15,7 +15,7 @@ export function rotasDasPlaylists(rotas: Rotas, estado: Estado): void {
     const playlist = {
       id: texto(o, "id", { min: 1, max: 100 }),
       nome: texto(o, "nome", { min: 1, max: 200 }),
-      musicas: validarMusicas(o, 1000, "body"),
+      musicas: validarMusicas(o, MAX_MUSICAS_POR_PEDIDO, "body"),
       atualizadaEm: numero(o, "atualizadaEm"),
     };
     if (playlist.id !== pedido.params.id) throw new ErroHttp(400, "o id da rota e o da playlist não batem");

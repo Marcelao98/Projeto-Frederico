@@ -196,7 +196,7 @@ Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
      - [x] 2.2 Ligar Mesa e Livre no chat e no Discord
      - [x] 2.3 Fazer a tela de filtros por cena
    - **Entrega 3: Várias de uma vez**
-     - [ ] 3.1 Aumentar a fila de 50 pra 500 músicas
+     - [x] 3.1 Aumentar a fila de 50 pra 500 músicas
      - [ ] 3.2 Marcar várias na lista e mandar pra fila ou playlist
      - [ ] 3.3 Colar vários links ou uma playlist do YouTube
    - **Entrega 4: Álbuns, coleções e anotações**

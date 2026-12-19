@@ -12,6 +12,7 @@
  *     {"tipo": "resposta", "id": 7, "ok": true, "resultado": {...}}
  *     {"tipo": "resposta", "id": 7, "ok": false, "erro": "..."}
  *     {"tipo": "pong"}
+ *     {"tipo": "mesa", "mesa": {modo, aceitaCanto, correcoes}}   o modo Mesa ou Livre, ao conectar e a cada mudança
  *     {"tipo": "discord", "discord": {...}}   o bot (o mesmo de GET /discord), a cada mudança
  */
 
@@ -28,6 +29,9 @@ import {
   textoOpcional,
   type Objeto,
 } from "./validar";
+
+/** Uma playlist salva cabe num pedido só; a fila pega o que couber (MAX_FILA). */
+export const MAX_MUSICAS_POR_PEDIDO = 1000;
 
 /** Uma música que veio de fora, só com os campos que a fila guarda. */
 export function validarMusica(bruto: unknown, local: string): Musica {
@@ -60,7 +64,7 @@ export function validarComando(bruto: unknown): Comando {
     case "adicionar": {
       const onde = o.onde ?? undefined;
       if (onde !== undefined && !ONDE.includes(onde as Onde)) throw new Invalido(`${local}.onde`, "tem que ser fim, proxima ou agora");
-      return { tipo, musicas: validarMusicas(o, 500, local), ...(onde ? { onde: onde as Onde } : {}) };
+      return { tipo, musicas: validarMusicas(o, MAX_MUSICAS_POR_PEDIDO, local), ...(onde ? { onde: onde as Onde } : {}) };
     }
     case "repetir": {
       const ligar = booleanoOpcional(o, "ligar", local);

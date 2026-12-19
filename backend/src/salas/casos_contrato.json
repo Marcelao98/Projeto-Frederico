@@ -140,8 +140,8 @@
     {
       "nome": "respeita o limite da fila",
       "passos": [
-        { "executar": { "tipo": "adicionar", "musicas": { "intervalo": [0, 60] } }, "resultado": { "entraram": 50, "posicao": 0, "comecou": true } },
-        { "executar": { "tipo": "adicionar", "musicas": [998] }, "resultado": { "entraram": 1, "posicao": 50, "comecou": false } },
+        { "executar": { "tipo": "adicionar", "musicas": { "intervalo": [0, 600] } }, "resultado": { "entraram": 500, "posicao": 0, "comecou": true } },
+        { "executar": { "tipo": "adicionar", "musicas": [998] }, "resultado": { "entraram": 1, "posicao": 500, "comecou": false } },
         { "executar": { "tipo": "adicionar", "musicas": [999] }, "resultado": { "entraram": 0, "posicao": -1, "comecou": false } }
       ]
     },

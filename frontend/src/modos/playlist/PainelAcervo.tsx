@@ -10,7 +10,7 @@ import { rotuloCategoria, type Acervo } from "../../estado/acervo";
 import { mesaAtual } from "../../estado/mesa";
 import { useArmazem } from "../../estado/useArmazem";
 import { useEstadoDoMotor, useMotor } from "../../motor/contexto";
-import type { Onde } from "../../motor/tipos";
+import { MAX_FILA, type Onde } from "../../motor/tipos";
 import { MAX_RESULTADOS_DA_BUSCA, sortear } from "../../navegador/busca";
 import { musicaDaFaixa, type Faixa, type Musica } from "../../comum/tipos";
 import { extrairLinkYoutube } from "../../comum/youtube";
@@ -45,7 +45,7 @@ export function PainelAcervo({
 
   async function por(musicas: Musica[], onde: Onde) {
     const r = await motor.executar({ tipo: "adicionar", musicas, onde });
-    if (!r.entraram) avisar("A fila está cheia (50). Tira alguma ou limpa a fila.");
+    if (!r.entraram) avisar(`A fila está cheia (${MAX_FILA}). Tira alguma ou limpa a fila.`);
     else if (r.entraram < musicas.length) avisar(`Entraram ${r.entraram} de ${musicas.length}: a fila encheu.`);
     else if (musicas.length > 1) avisar(`${r.entraram} músicas na fila`);
     else if (onde === "proxima") avisar(`${musicas[0].titulo} toca a seguir`);
@@ -115,9 +115,9 @@ export function PainelAcervo({
           </button>
           <button
             className="botao"
-            disabled={!resultado.length || resultado.length > 50}
+            disabled={!resultado.length || resultado.length > MAX_FILA}
             onClick={() => void por(resultado.map(musicaDaFaixa), "fim")}
-            title={resultado.length > 50 ? "Filtra até 50 pra pôr todas" : "Põe todas na fila"}
+            title={resultado.length > MAX_FILA ? `Filtra até ${MAX_FILA} pra pôr todas` : "Põe todas na fila"}
           >
             <Icone nome="mais" tamanho={15} /> Todas
           </button>

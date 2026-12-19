@@ -118,9 +118,9 @@ describe("playlists pelo chat", () => {
 
   it("avisa quando não cabe tudo na fila", async () => {
     const c = ctx();
-    salvarPlaylist("Enorme", varias(0, 62));
+    salvarPlaylist("Enorme", varias(0, 612));
     const r = await responder("toca a playlist enorme", c);
-    expect(r.texto).toContain("Entraram 51 de 62: a fila encheu");
+    expect(r.texto).toContain("Entraram 501 de 612: a fila encheu");
   });
 
   it("nome que bate com várias pergunta qual; nome que não existe lista as que tem", async () => {
