@@ -5,6 +5,7 @@ import { Icone } from "./componentes/Icone";
 import { acervoAtual } from "./estado/acervo";
 import { discord, freddy } from "./api/freddy";
 import { JanelaDiscord } from "./componentes/JanelaDiscord";
+import { MenuRapido } from "./componentes/MenuRapido";
 import { modoAtual } from "./estado/preferencias";
 import { TEMAS, proximoTema, temaAtual } from "./estado/temas";
 import { useArmazem } from "./estado/useArmazem";
@@ -132,6 +133,8 @@ export function App() {
             <dd>pedidos anteriores (chat)</dd>
             <dt>Alt+↑ ↓</dt>
             <dd>move na fila</dd>
+            <dt>Botão direito</dt>
+            <dd>menu rápido</dd>
           </dl>
         )}
       </aside>
@@ -141,6 +144,7 @@ export function App() {
       </main>
 
       <BarraDoPlayer />
+      <MenuRapido />
     </div>
   );
 }

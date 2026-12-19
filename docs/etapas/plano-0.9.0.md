@@ -111,7 +111,7 @@ A regra fica num lugar só e serve pro painel e pro Discord, como manda o `AGENT
 
 ## 7. Roadmap de commits
 
-São 14 commits: três em cada uma das quatro entregas e dois pra fechar. Cada um deixa o Freddy funcionando e pode ser desfeito sem mexer nas entregas anteriores.
+São 15 commits: quatro na primeira entrega, três em cada uma das outras três e dois pra fechar. Cada um deixa o Freddy funcionando e pode ser desfeito sem mexer nas entregas anteriores.
 
 ### Entrega 1: Cara nova
 
@@ -120,6 +120,7 @@ São 14 commits: três em cada uma das quatro entregas e dois pra fechar. Cada u
 | **1.1** | Tirar os emojis do painel, do chat e do Discord | teste que falha se um emoji voltar |
 | **1.2** | Pôr os seis temas de aves e aposentar as plumagens antigas | contraste mínimo de 4,5; tema antigo vira um novo |
 | **1.3** | Arrumar o seletor de temas e os ícones que entraram no lugar dos emojis | conferência na tela, grande e em 400 px |
+| **1.4** | Menu do botão direito, como o menu rápido do KOFstation | cada ação testada; caixas de texto mantêm o menu de colar |
 
 **Pronto quando:** nenhum emoji sobra e os sete temas estão legíveis.
 

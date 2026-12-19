@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Icone } from "../../componentes/Icone";
 import { recarregarAcervo, rotuloCategoria, type Acervo } from "../../estado/acervo";
 import { freddy, type ApiFreddy, type ResumoDaPlanilha } from "../../api/freddy";
+import { abrirMenuDaMusica } from "../../estado/menuRapido";
 import { useArmazem } from "../../estado/useArmazem";
 import { useMotor } from "../../motor/contexto";
 import { normalizar } from "../../comum/texto";
@@ -177,7 +178,7 @@ function LinhaDaFaixa({ faixa, api }: { faixa: Faixa; api: ApiFreddy | null }) {
   };
 
   return (
-    <tr className={semTema(faixa) ? "sem-tema" : ""}>
+    <tr className={semTema(faixa) ? "sem-tema" : ""} onContextMenu={(e) => abrirMenuDaMusica(e, musicaDaFaixa(faixa))}>
       <td>
         <button
           className="botao-icone pequeno"

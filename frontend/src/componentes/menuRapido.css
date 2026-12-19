@@ -1,0 +1,117 @@
+/* O menu do botão direito, encostado no lado da tela. */
+
+.menu-rapido-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.menu-rapido {
+  position: fixed;
+  z-index: 41;
+  top: 12px;
+  right: 12px;
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 10px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda-forte);
+  background: var(--painel);
+  box-shadow: var(--sombra);
+}
+
+.menu-rapido-titulo {
+  padding: 8px 8px 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--texto-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-rapido-linha {
+  display: flex;
+  align-items: center;
+  border-radius: var(--raio-p);
+}
+
+.menu-rapido-linha:hover {
+  background: var(--painel-2);
+}
+
+.menu-rapido-linha:focus-within {
+  background: var(--acento-fraco);
+}
+
+.menu-rapido-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: var(--raio-p);
+  text-align: left;
+}
+
+.menu-rapido-item span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-rapido-item small {
+  color: var(--texto-2);
+}
+
+.menu-rapido-ajuste {
+  display: flex;
+  align-items: center;
+  padding-right: 4px;
+}
+
+.menu-rapido-ajuste b {
+  min-width: 84px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--acento-texto);
+}
+
+.menu-rapido-ajuste button {
+  width: 26px;
+  height: 28px;
+  border-radius: 6px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.menu-rapido-ajuste button:hover {
+  background: var(--painel-3);
+}
+
+.menu-rapido-nova input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--raio-p);
+  border: 1px solid var(--borda-forte);
+  background: var(--painel-2);
+}
+
+.menu-rapido-dica {
+  margin: 8px 8px 2px;
+  font-size: 12px;
+  color: var(--texto-3);
+}
+
+.aviso-do-menu {
+  position: fixed;
+  bottom: 110px;
+  z-index: 42;
+}

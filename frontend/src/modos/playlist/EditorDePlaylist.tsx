@@ -127,6 +127,7 @@ export function EditorDePlaylist({ id, fechar, avisar }: { id: string; fechar: (
             <CartaoMusica
               musica={m}
               compacto
+              menu={{ extras: [{ nome: "Tirar da playlist", icone: "x", fazer: () => removerDaPlaylist(id, i) }] }}
               acoes={
                 <button className="botao-icone pequeno" onClick={() => removerDaPlaylist(id, i)} title="Tirar da playlist">
                   <Icone nome="x" tamanho={14} />

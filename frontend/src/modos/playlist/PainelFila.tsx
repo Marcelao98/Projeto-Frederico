@@ -165,6 +165,10 @@ function Fila({ avisar, editar }: { avisar: (texto: string) => void; editar: (id
             <CartaoMusica
               musica={m}
               compacto
+              menu={{
+                tocar: () => void motor.executar({ tipo: "tocar_item", uid: m.uid }),
+                extras: [{ nome: "Tirar da fila", icone: "x", fazer: () => void motor.executar({ tipo: "remover", uid: m.uid }) }],
+              }}
               detalhe={m.duracaoSegundos ? `${m.origem ?? "YouTube"} · ${formatarTempo(m.duracaoSegundos)}` : undefined}
               acoes={
                 <>
