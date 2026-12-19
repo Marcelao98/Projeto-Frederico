@@ -59,8 +59,8 @@ export function App() {
           <button
             className="marca-ave"
             onClick={() => temaAtual.escrever(proximoTema(tema))}
-            title="Trocar a plumagem"
-            aria-label="Trocar a plumagem"
+            title="Trocar o tema"
+            aria-label="Trocar o tema"
           >
             <Calopsita tamanho={36} />
           </button>
@@ -96,26 +96,25 @@ export function App() {
           <SaidaDiscord />
         </div>
 
-        <div className="plumagens">
-          <div className="rotulo">Plumagem</div>
-          <div className="plumagens-grade" role="radiogroup" aria-label="Plumagem">
+        <div className="temas">
+          <div className="rotulo">Tema</div>
+          <div className="temas-grade" role="radiogroup" aria-label="Tema">
             {TEMAS.map((t) => (
               <button
                 key={t.id}
                 role="radio"
                 aria-checked={t.id === tema}
-                className={`plumagem ${t.id === tema ? "ativa" : ""}`}
+                aria-label={t.nome}
+                className={`tema ${t.id === tema ? "ativo" : ""}`}
                 onClick={() => temaAtual.escrever(t.id)}
                 title={`${t.nome}: ${t.descricao}`}
               >
-                {/* O data-tema aqui pinta só esta ave com as cores do tema dela. */}
-                <span data-tema={t.id} className="plumagem-ave">
-                  <Calopsita tamanho={30} tema={t.id} />
-                </span>
+                {/* O data-tema aqui pinta só esta bolinha com as cores do tema dela. */}
+                <span data-tema={t.id} className="tema-cores" />
               </button>
             ))}
           </div>
-          <div className="plumagem-nome">{TEMAS.find((t) => t.id === tema)?.nome}</div>
+          <div className="tema-nome">{TEMAS.find((t) => t.id === tema)?.nome}</div>
         </div>
 
         <button className="botao-texto atalhos-teclado" onClick={() => setMostrarAjuda(!mostrarAjuda)}>

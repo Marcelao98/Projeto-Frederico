@@ -32,7 +32,7 @@
 
   .marca-sub,
   .saidas,
-  .plumagens,
+  .temas,
   .atalhos-teclado,
   .lista-atalhos,
   .item-nav-nome,
@@ -40,72 +40,10 @@
     display: none;
   }
 
-  /* O rosto do Frederico é branco: num círculo cinza claro ele não some no fundo. */
-.ave-rosto {
-  border-radius: 50%;
-  background: var(--painel-3);
-}
-
-.marca-ave {
-  display: grid;
-  border-radius: 50%;
-  transition: transform 0.15s;
-}
-
-.marca-ave:hover {
-  transform: rotate(-8deg) scale(1.06);
-}
-
-.plumagens {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0 4px;
-}
-
-.plumagens-grade {
-  display: flex;
-  gap: 6px;
-}
-
-.plumagem {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  transition: border-color 0.15s, transform 0.15s;
-}
-
-.plumagem:hover {
-  transform: translateY(-2px);
-}
-
-.plumagem.ativa {
-  border-color: var(--acento);
-}
-
-.plumagem-ave {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--painel-2);
-  border: 1px solid var(--borda);
-}
-
-.plumagem-nome {
-  font-size: 12.5px;
-  color: var(--texto-2);
-}
-
-.navegacao {
+  .navegacao {
     flex-direction: row;
     margin-left: auto;
   }
-
 
   .principal {
     grid-row: 2;

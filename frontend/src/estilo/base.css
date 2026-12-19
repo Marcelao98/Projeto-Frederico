@@ -143,47 +143,44 @@ code {
   transform: rotate(-8deg) scale(1.06);
 }
 
-.plumagens {
+.temas {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 0 4px;
 }
 
-.plumagens-grade {
+.temas-grade {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
-.plumagem {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
+.tema {
+  padding: 2px;
   border-radius: 50%;
   border: 2px solid transparent;
-  transition: border-color 0.15s, transform 0.15s;
+  transition: border-color 0.15s;
 }
 
-.plumagem:hover {
-  transform: translateY(-2px);
+.tema:hover {
+  border-color: var(--borda-forte);
 }
 
-.plumagem.ativa {
-  border-color: var(--acento);
+.tema.ativo {
+  border-color: var(--acento-texto);
 }
 
-.plumagem-ave {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
+/* O fundo e a cor dos botões do tema, meio a meio. */
+.tema-cores {
+  display: block;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--painel-2);
-  border: 1px solid var(--borda);
+  border: 1px solid var(--borda-forte);
+  background: linear-gradient(135deg, var(--fundo) 50%, var(--acento) 50%);
 }
 
-.plumagem-nome {
+.tema-nome {
   font-size: 12.5px;
   color: var(--texto-2);
 }
