@@ -2,7 +2,8 @@
 
 import type { Musica } from "../comum/tipos";
 import type { MenuAberto } from "../estado/menuRapido";
-import { adicionarNaPlaylist, salvarPlaylist, type PlaylistSalva } from "../estado/playlists";
+import { guardarNaPlaylist } from "../estado/guardarMusicas";
+import type { PlaylistSalva } from "../estado/playlists";
 import { TEMAS, temaAtual } from "../estado/temas";
 import { MAX_FILA, type Motor, type Onde } from "../motor/tipos";
 import type { NomeIcone } from "./Icone";
@@ -125,19 +126,6 @@ export function itensDePlaylist(musica: Musica, salvas: PlaylistSalva[], avisar:
     nome: p.nome,
     icone: "pasta" as const,
     valor: String(p.musicas.length),
-    fazer: () => {
-      const r = adicionarNaPlaylist(p.id, musica);
-      avisar(r === "ja_estava" ? `"${musica.titulo}" já está em "${p.nome}"` : `"${musica.titulo}" entrou em "${p.nome}"`);
-    },
+    fazer: () => avisar(guardarNaPlaylist(p.id, [musica])),
   }));
-}
-
-/** Cria a playlist com a música; se o nome já existe, põe na que existe (não troca o que tem lá). */
-export function guardarEmNova(nome: string, musica: Musica, salvas: PlaylistSalva[], avisar: (t: string) => void) {
-  const limpo = nome.trim();
-  if (!limpo) return;
-  const existente = salvas.find((p) => p.nome.trim().toLowerCase() === limpo.toLowerCase());
-  if (existente) return itensDePlaylist(musica, [existente], avisar)[0].fazer?.();
-  salvarPlaylist(limpo, [musica]);
-  avisar(`Playlist "${limpo}" criada com "${musica.titulo}"`);
 }

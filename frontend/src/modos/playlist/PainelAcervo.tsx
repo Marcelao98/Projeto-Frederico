@@ -1,8 +1,9 @@
 /** As músicas pra montar a fila: busca e filtros (Filtros.tsx), no modo Mesa ou Livre. */
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { FILTRO_VAZIO, aplicarFiltro, temFiltro } from "../../navegador/filtro";
 import { Filtros } from "./Filtros";
+import { clicarNaCaixinha, marcar, type Marcadas } from "./marcadas";
 import { BotaoPlaylist } from "./BotaoPlaylist";
 import { CartaoMusica } from "../../componentes/CartaoMusica";
 import { Icone } from "../../componentes/Icone";
@@ -36,6 +37,9 @@ export function PainelAcervo({
   // Gênero e ocasião só existem no modo Livre: na Mesa eles deixariam a lista vazia.
   const filtro = useMemo(() => (modo === "mesa" ? { ...escolhido, generos: [], ocasioes: [] } : escolhido), [modo, escolhido]);
   const [limite, setLimite] = useState(PAGINA);
+  // As marcadas ficam ao trocar de filtro: dá pra juntar de vários lugares antes de mandar.
+  const [marcadas, setMarcadas] = useState<Marcadas<Faixa>>(new Map());
+  const ultima = useRef<string | null>(null);
 
   const link = extrairLinkYoutube(busca);
   const achadas = useMemo(() => (busca.trim() && !link ? acervo.buscar(busca) : acervo.faixas), [acervo, busca, link]);
@@ -43,13 +47,27 @@ export function PainelAcervo({
 
   const filtrando = Boolean(busca.trim()) || temFiltro(filtro);
 
-  async function por(musicas: Musica[], onde: Onde) {
+  const escolhidas = [...marcadas.values()].map(musicaDaFaixa);
+  const todasMarcadas = resultado.length > 0 && resultado.every((f) => marcadas.has(f.id));
+
+  function clicarCaixinha(id: string, shift: boolean) {
+    setMarcadas(clicarNaCaixinha(marcadas, resultado, id, { shift, ultima: ultima.current }));
+    ultima.current = id;
+  }
+
+  async function porMarcadas() {
+    if (await por(escolhidas, "fim")) setMarcadas(new Map());
+  }
+
+  /** Devolve se entraram todas (a tela já avisou o que aconteceu). */
+  async function por(musicas: Musica[], onde: Onde): Promise<boolean> {
     const r = await motor.executar({ tipo: "adicionar", musicas, onde });
     if (!r.entraram) avisar(`A fila está cheia (${MAX_FILA}). Tira alguma ou limpa a fila.`);
     else if (r.entraram < musicas.length) avisar(`Entraram ${r.entraram} de ${musicas.length}: a fila encheu.`);
     else if (musicas.length > 1) avisar(`${r.entraram} músicas na fila`);
     else if (onde === "proxima") avisar(`${musicas[0].titulo} toca a seguir`);
     else if (!r.comecou) avisar(`${musicas[0].titulo} na fila (posição ${r.posicao})`);
+    return r.entraram === musicas.length;
   }
 
   function limparFiltros() {
@@ -97,12 +115,19 @@ export function PainelAcervo({
       />
 
       <div className="acervo-acoes">
-        {filtrando ? (
+        <label className="marcar" title="Só as que o filtro mostra. Shift na caixinha marca o intervalo.">
+          <input
+            type="checkbox"
+            checked={todasMarcadas}
+            disabled={!resultado.length}
+            onChange={() => setMarcadas(marcar(marcadas, resultado, !todasMarcadas))}
+          />
+          Marcar todas ({resultado.length.toLocaleString("pt-BR")})
+        </label>
+        {filtrando && (
           <button className="botao-texto" onClick={limparFiltros}>
             Limpar busca e filtros
           </button>
-        ) : (
-          <span className="apagado">Tudo que cabe no modo. Filtra ou busca.</span>
         )}
         <div className="grupo-botoes">
           <button
@@ -113,16 +138,23 @@ export function PainelAcervo({
           >
             <Icone nome="embaralhar" tamanho={15} /> Sortear 15
           </button>
-          <button
-            className="botao"
-            disabled={!resultado.length || resultado.length > MAX_FILA}
-            onClick={() => void por(resultado.map(musicaDaFaixa), "fim")}
-            title={resultado.length > MAX_FILA ? `Filtra até ${MAX_FILA} pra pôr todas` : "Põe todas na fila"}
-          >
-            <Icone nome="mais" tamanho={15} /> Todas
-          </button>
         </div>
       </div>
+
+      {marcadas.size > 0 && (
+        <div className="barra-marcadas" role="group" aria-label="Músicas marcadas">
+          <strong>
+            {marcadas.size.toLocaleString("pt-BR")} marcada{marcadas.size === 1 ? "" : "s"}
+          </strong>
+          <button className="botao destaque" onClick={() => void porMarcadas()}>
+            <Icone nome="mais" tamanho={15} /> Pôr na fila
+          </button>
+          <BotaoPlaylist musicas={escolhidas} rotulo="Guardar numa playlist" avisar={avisar} editando={editando} editar={editar} />
+          <button className="botao-texto" onClick={() => setMarcadas(new Map())}>
+            Desmarcar
+          </button>
+        </div>
+      )}
 
       <ul className="lista-acervo">
         {link && (
@@ -135,14 +167,21 @@ export function PainelAcervo({
           </li>
         )}
         {resultado.slice(0, limite).map((f) => (
-          <li key={f.id}>
+          <li key={f.id} className={marcadas.has(f.id) ? "marcada" : ""}>
+            <input
+              type="checkbox"
+              className="caixinha"
+              checked={marcadas.has(f.id)}
+              onChange={(e) => clicarCaixinha(f.id, (e.nativeEvent as MouseEvent).shiftKey)}
+              aria-label={`Marcar ${f.nome}`}
+            />
             <CartaoMusica
               musica={musicaDaFaixa(f)}
               ativo={tocando?.faixaId === f.id}
               detalhe={<Detalhe faixa={f} />}
               acoes={
                 <AcoesDeMusica por={(onde) => void por([musicaDaFaixa(f)], onde)}>
-                  <BotaoPlaylist musica={musicaDaFaixa(f)} avisar={avisar} editando={editando} editar={editar} />
+                  <BotaoPlaylist musicas={[musicaDaFaixa(f)]} avisar={avisar} editando={editando} editar={editar} />
                 </AcoesDeMusica>
               }
             />

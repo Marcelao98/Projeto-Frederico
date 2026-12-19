@@ -17,7 +17,8 @@ import { useArmazem } from "../estado/useArmazem";
 import { MODOS } from "../modos/registro";
 import { useEstadoDoMotor, useMotor } from "../motor/contexto";
 import { Icone } from "./Icone";
-import { guardarEmNova, itensDaMusica, itensDePlaylist, itensGerais, type ItemDoMenu, type PecasDoMenu } from "./itensDoMenu";
+import { guardarEmNova } from "../estado/guardarMusicas";
+import { itensDaMusica, itensDePlaylist, itensGerais, type ItemDoMenu, type PecasDoMenu } from "./itensDoMenu";
 import "./menuRapido.css";
 
 const fechar = () => menuRapido.escrever(null);
@@ -176,8 +177,9 @@ function Painel({ aberto, avisar }: { aberto: MenuAberto; avisar: (t: string) =>
             className="menu-rapido-nova"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!nova.trim()) return;
-              guardarEmNova(nova, guardando, salvas, avisar);
+              const r = guardarEmNova(nova, [guardando]);
+              if (!r) return;
+              avisar(r.frase);
               fechar();
             }}
           >

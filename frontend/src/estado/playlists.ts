@@ -34,6 +34,16 @@ export function definirAvisoDeFalha(f: (erro: unknown) => void) {
   aoFalharGravacao = f;
 }
 
+/**
+ * As gravações vão pro Freddy uma de cada vez, na ordem em que foram feitas:
+ * duas mudanças seguidas não podem chegar trocadas (a velha apagaria a nova).
+ */
+let gravacoes: Promise<unknown> = Promise.resolve();
+function noFreddy(gravacao: (api: ApiFreddy) => Promise<unknown>) {
+  const destino = api;
+  if (destino) gravacoes = gravacoes.then(() => gravacao(destino)).catch(aoFalharGravacao);
+}
+
 /** Só o que importa da música (sem o uid da fila). */
 function limpa({ titulo, link, faixaId, origem, duracaoSegundos }: Musica): Musica {
   return { titulo, link, faixaId, origem, duracaoSegundos };
@@ -43,7 +53,7 @@ function limpa({ titulo, link, faixaId, origem, duracaoSegundos }: Musica): Musi
 function gravar(playlist: PlaylistSalva): PlaylistSalva {
   const nova = (lista: PlaylistSalva[]) => [playlist, ...lista.filter((p) => p.id !== playlist.id)];
   playlists.escrever(nova);
-  if (api) api.salvarPlaylist(playlist).catch(aoFalharGravacao);
+  if (api) noFreddy((a) => a.salvarPlaylist(playlist));
   else doNavegador.escrever(nova);
   return playlist;
 }
@@ -79,9 +89,21 @@ export function renomearPlaylist(id: string, nome: string): string | null {
 export function adicionarNaPlaylist(id: string, musica: Musica): "entrou" | "ja_estava" | "sem_playlist" {
   const atual = playlistPorId(id);
   if (!atual) return "sem_playlist";
-  if (atual.musicas.some((m) => videoId(m.link) === videoId(musica.link))) return "ja_estava";
-  mudar(id, (p) => ({ musicas: [...p.musicas, limpa(musica)] }));
-  return "entrou";
+  return adicionarVariasNaPlaylist(id, [musica]).entraram ? "entrou" : "ja_estava";
+}
+
+/** Quantas músicas cabem numa playlist (o backend confere o mesmo). */
+export const MAX_NA_PLAYLIST = 1000;
+
+/** Põe as músicas no fim, numa gravação só. O mesmo vídeo não entra duas vezes. */
+export function adicionarVariasNaPlaylist(id: string, musicas: Musica[]): { entraram: number; jaEstavam: number; naoCouberam: number } {
+  const atual = playlistPorId(id);
+  if (!atual) return { entraram: 0, jaEstavam: 0, naoCouberam: 0 };
+  const videos = new Set(atual.musicas.map((m) => videoId(m.link)));
+  const novas = musicas.filter((m) => !videos.has(videoId(m.link)) && videos.add(videoId(m.link)));
+  const entram = novas.slice(0, Math.max(0, MAX_NA_PLAYLIST - atual.musicas.length));
+  if (entram.length) mudar(id, (p) => ({ musicas: [...p.musicas, ...entram.map(limpa)] }));
+  return { entraram: entram.length, jaEstavam: musicas.length - novas.length, naoCouberam: novas.length - entram.length };
 }
 
 export function removerDaPlaylist(id: string, indice: number) {
@@ -122,7 +144,7 @@ export function acharPlaylist(texto: string, lista: PlaylistSalva[] = playlists.
 export function excluirPlaylist(id: string) {
   const sem = (lista: PlaylistSalva[]) => lista.filter((p) => p.id !== id);
   playlists.escrever(sem);
-  if (api) api.excluirPlaylist(id).catch(aoFalharGravacao);
+  if (api) noFreddy((a) => a.excluirPlaylist(id));
   else doNavegador.escrever(sem);
 }
 

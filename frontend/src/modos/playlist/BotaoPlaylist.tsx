@@ -1,21 +1,25 @@
 /**
- * O botão da pasta de cada faixa do acervo: põe a faixa numa playlist salva (ou numa
- * nova) sem tocar nada. Pra preparar a sessão com calma.
+ * O botão da pasta: põe a faixa (ou todas as marcadas) numa playlist salva, ou
+ * numa nova, sem tocar nada. Pra preparar a sessão com calma.
  */
 
 import { useRef, useState } from "react";
 import { Icone } from "../../componentes/Icone";
-import { adicionarNaPlaylist, playlists, salvarPlaylist } from "../../estado/playlists";
+import { guardarEmNova, guardarNaPlaylist } from "../../estado/guardarMusicas";
+import { playlists } from "../../estado/playlists";
 import { useArmazem } from "../../estado/useArmazem";
 import type { Musica } from "../../comum/tipos";
 
 export function BotaoPlaylist({
-  musica,
+  musicas,
+  rotulo,
   avisar,
   editando,
   editar,
 }: {
-  musica: Musica;
+  musicas: Musica[];
+  /** Com texto vira um botão comum (a barra das marcadas). */
+  rotulo?: string;
   avisar: (t: string) => void;
   editando: string | null;
   editar: (id: string) => void;
@@ -35,22 +39,18 @@ export function BotaoPlaylist({
     setAberto({ x: Math.max(8, r.right - 260), y });
   }
 
-  function por(id: string, nome: string) {
-    const r = adicionarNaPlaylist(id, musica);
-    avisar(r === "ja_estava" ? `"${musica.titulo}" já está em "${nome}"` : `"${musica.titulo}" entrou em "${nome}"`);
+  function por(id: string) {
+    avisar(guardarNaPlaylist(id, musicas));
     setAberto(null);
   }
 
   function criar() {
-    const nome = nova.trim();
-    if (!nome) return;
-    const existente = salvas.find((p) => p.nome.trim().toLowerCase() === nome.toLowerCase());
-    if (existente) return por(existente.id, existente.nome);
-    const p = salvarPlaylist(nome, [musica]);
-    avisar(`Playlist "${p.nome}" criada com "${musica.titulo}"`);
+    const r = guardarEmNova(nova, musicas);
+    if (!r) return;
+    avisar(r.frase);
     setNova("");
     setAberto(null);
-    editar(p.id);
+    editar(r.id);
   }
 
   // Com uma playlist aberta no editor, a ordem é ela primeiro.
@@ -60,13 +60,13 @@ export function BotaoPlaylist({
     <>
       <button
         ref={botao}
-        className={`botao-icone pequeno ${aberto ? "ligado" : ""}`}
+        className={`${rotulo ? "botao" : "botao-icone pequeno"} ${aberto ? "ligado" : ""}`}
         onClick={abrir}
         title="Pôr numa playlist salva"
         aria-haspopup="menu"
         aria-expanded={aberto !== null}
       >
-        <Icone nome="pasta" tamanho={15} />
+        <Icone nome="pasta" tamanho={15} /> {rotulo}
       </button>
       {aberto && (
         <>
@@ -79,7 +79,7 @@ export function BotaoPlaylist({
           >
             <div className="menu-titulo">Pôr em…</div>
             {ordem.map((p) => (
-              <button key={p.id} role="menuitem" className="menu-item" onClick={() => por(p.id, p.nome)}>
+              <button key={p.id} role="menuitem" className="menu-item" onClick={() => por(p.id)}>
                 <Icone nome="pasta" tamanho={14} />
                 <span>{p.nome}</span>
                 {p.id === editando && <span className="selo">aberta</span>}

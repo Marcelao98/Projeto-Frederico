@@ -6,7 +6,8 @@ import { playlists, salvarPlaylist } from "../estado/playlists";
 import { TEMAS, temaAtual } from "../estado/temas";
 import { MotorLocal } from "../navegador/motorLocal";
 import type { Reprodutor } from "../navegador/reprodutor";
-import { guardarEmNova, itensDaMusica, itensDePlaylist, itensGerais, type ItemDoMenu, type PecasDoMenu } from "./itensDoMenu";
+import { guardarEmNova } from "../estado/guardarMusicas";
+import { itensDaMusica, itensDePlaylist, itensGerais, type ItemDoMenu, type PecasDoMenu } from "./itensDoMenu";
 
 const mudo: Reprodutor = {
   ouvir() {}, carregar() {}, tocar() {}, pausar() {}, parar() {}, buscar() {}, definirVolume() {},
@@ -109,10 +110,10 @@ describe("menu do botão direito", () => {
     itensDePlaylist(m(2), playlists.ler(), pecas.avisar)[0].fazer!();
     itensDePlaylist(m(2), playlists.ler(), pecas.avisar)[0].fazer!();
     expect(avisos.at(-1)).toContain("já está");
-    guardarEmNova(" sessão 12 ", m(3), playlists.ler(), pecas.avisar);
+    guardarEmNova(" sessão 12 ", [m(3)]);
     expect(playlists.ler()).toHaveLength(1);
     expect(playlists.ler()[0].musicas.map((x) => x.titulo)).toEqual(["Música 1", "Música 2", "Música 3"]);
-    guardarEmNova("Cripta", m(4), playlists.ler(), pecas.avisar);
+    guardarEmNova("Cripta", [m(4)]);
     expect(playlists.ler().map((p) => p.nome)).toEqual(["Cripta", "Sessão 12"]);
   });
 });
