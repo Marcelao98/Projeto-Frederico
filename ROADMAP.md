@@ -4,7 +4,7 @@ O Freddy é o som da mesa de RPG: você pede a música em português, ele toca
 pro seu Discord (ou pro seu microfone), e o mestre controla tudo por um
 painel com a cara do Frederico, a calopsita de verdade.
 
-Atualizado em 19/12/2026 (v0.9.0, em teste com o Marcelo).
+Atualizado em 19/12/2026 (v0.9.0, aprovada pelo Marcelo).
 
 ## Onde estamos
 
@@ -181,10 +181,10 @@ Atualizado em 19/12/2026 (v0.9.0, em teste com o Marcelo).
 ## Próximos passos (ordem proposta em 19/12/2026)
 
 Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
-(aprovado; as entregas 1 a 4 estão prontas, sem publicar). Ele passa na frente da ordem de 09/12, abaixo.
+(tudo pronto e aprovado em 19/12). Ele passa na frente da ordem de 09/12, abaixo.
 
-1. **v0.8.1**: commitada em 19/12; falta o teste com som e na call, e publicar.
-2. **v0.9.0**: sem emojis, temas de aves brasileiras, modo Mesa e modo Livre,
+1. **v0.8.1**: ✅ saiu junto com a v0.9.0.
+2. ✅ **v0.9.0**: sem emojis, temas de aves brasileiras, modo Mesa e modo Livre,
    filtros por cena, várias de uma vez, álbuns e coleções com anotações.
    - **Entrega 1: Cara nova**
      - [x] 1.1 Tirar os emojis do painel, do chat e do Discord
@@ -204,7 +204,7 @@ Plano completo, com arquivos, commits e testes: **`docs/etapas/plano-0.9.0.md`**
      - [x] 4.2 Fazer a tela de álbuns e coleções, com envio das músicas marcadas
      - [x] 4.3 Pôr anotações por trecho da música
    - **Entrega 5: Fechar a 0.9.0**
-     - [ ] 5.1 Acertar o que o Marcelo achou nos testes
+     - [x] 5.1 Acertar o que o Marcelo achou nos testes
      - [x] 5.2 Atualizar a versão e a documentação
    - **Entrega 6: Filtro livre** (pedido no teste de 19/12: nada fixo, fácil de mexer)
      - [x] 6.1 Campo único com e/ou/sem, filtros salvos, temas próprios e regra da Mesa editável

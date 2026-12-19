@@ -190,15 +190,6 @@
   flex-shrink: 0;
 }
 
-.categorias-rapidas {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  max-width: 640px;
-  margin-top: 12px;
-}
-
 .chat-entrada {
   position: relative;
   padding: 10px 0 16px;

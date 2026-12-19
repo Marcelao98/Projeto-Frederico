@@ -8,7 +8,7 @@ import { Calopsita } from "../../componentes/Calopsita";
 import { CartaoMusica } from "../../componentes/CartaoMusica";
 import { Icone } from "../../componentes/Icone";
 import { TextoRico } from "../../componentes/TextoRico";
-import { acervoAtual, recarregarAcervo, rotuloCategoria, sugestoesDeBusca, type Acervo } from "../../estado/acervo";
+import { acervoAtual, recarregarAcervo, sugestoesDeBusca, type Acervo } from "../../estado/acervo";
 import { freddy, type ApiFreddy } from "../../api/freddy";
 import { mesaAtual } from "../../estado/mesa";
 import { tituloDoLink } from "../../estado/tituloDoLink";
@@ -257,7 +257,6 @@ function LinhaDePrevia({ previa, vazio, comFreddy }: { previa: Previa | null; va
 }
 
 function BoasVindas({ acervo, enviar }: { acervo: Acervo; enviar: (t: string) => void }) {
-  const categorias = acervo.categorias.filter((c) => c.quantas > 0).slice(0, 14);
   return (
     <div className="boas-vindas">
       <Calopsita tamanho={150} />
@@ -271,14 +270,6 @@ function BoasVindas({ acervo, enviar }: { acervo: Acervo; enviar: (t: string) =>
           <button key={e} className="exemplo" onClick={() => enviar(e)}>
             <span>“{e}”</span>
             <Icone nome="enviar" tamanho={14} />
-          </button>
-        ))}
-      </div>
-      <div className="categorias-rapidas">
-        {categorias.map((c) => (
-          <button key={c.nome} className="chip" onClick={() => enviar(`toca ${rotuloCategoria(c.nome)}`)}>
-            {rotuloCategoria(c.nome)}
-            <span className="contagem">{c.quantas}</span>
           </button>
         ))}
       </div>
