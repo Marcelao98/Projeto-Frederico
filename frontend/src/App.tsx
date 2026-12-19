@@ -81,7 +81,7 @@ export function App() {
           {MODOS.map((m, i) => (
             <button
               key={m.id}
-              className={`item-nav ${m.id === modo.id ? "ativo" : ""}`}
+              className={`item-nav ${m.id === modo.id ? "ativo" : ""} ${m.emBreve ? "em-breve" : ""}`}
               onClick={() => modoAtual.escrever(m.id)}
               aria-current={m.id === modo.id ? "page" : undefined}
               aria-label={m.emBreve ? `${m.nome} (em breve)` : m.nome}

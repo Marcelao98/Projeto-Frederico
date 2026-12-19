@@ -9,6 +9,7 @@ import type { NomeIcone } from "../componentes/Icone";
 import type { Acervo } from "../estado/acervo";
 import { ModoAcervo } from "./acervo/ModoAcervo";
 import { ModoChat } from "./chat/ModoChat";
+import { ModoColecoes } from "./colecoes/ModoColecoes";
 import { ModoEmBreve } from "./mixer/ModoEmBreve";
 import { ModoPlaylist } from "./playlist/ModoPlaylist";
 
@@ -31,6 +32,7 @@ export const MODOS: DefinicaoDeModo[] = [
   { id: "chat", nome: "Chat", icone: "chat", descricao: "Pede em português", Componente: ModoChat },
   { id: "playlist", nome: "Playlist", icone: "lista", descricao: "Monta a fila na mão", Componente: ModoPlaylist },
   { id: "acervo", nome: "Acervo", icone: "planilha", descricao: "Arruma nomes e temas", Componente: ModoAcervo, mostraTudo: true },
+  { id: "colecoes", nome: "Coleções", icone: "pasta", descricao: "Álbuns, campanhas e anotações", Componente: ModoColecoes },
   {
     id: "mixer",
     nome: "Mixer",

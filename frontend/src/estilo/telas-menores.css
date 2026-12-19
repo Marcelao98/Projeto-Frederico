@@ -41,6 +41,7 @@
   .atalhos-teclado,
   .lista-atalhos,
   .item-nav-nome,
+  .item-nav.em-breve,
   .item-nav .selo {
     display: none;
   }

@@ -1,0 +1,84 @@
+/* ---------- modo Coleções ---------- */
+
+.colecoes-grade {
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.8fr);
+}
+
+.colecoes-rolagem {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.colecoes-rolagem ul,
+.colecao-listas {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.colecoes-lista .apagado,
+.editor-playlist .apagado {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.colecoes-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: var(--raio-p);
+  color: var(--texto-2);
+  text-align: left;
+}
+
+.colecoes-item span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.colecoes-item small {
+  color: var(--texto-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.colecoes-item:hover {
+  background: var(--painel-2);
+  color: var(--texto);
+}
+
+.colecoes-item.ativo {
+  background: var(--acento-fraco);
+  color: var(--acento-texto);
+}
+
+.novo-album {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.colecao-escolher {
+  margin-top: 8px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.colecao-listas {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 1080px) {
+  .colecoes-grade {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+}

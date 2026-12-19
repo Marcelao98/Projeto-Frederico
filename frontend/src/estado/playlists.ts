@@ -67,6 +67,15 @@ export function salvarPlaylist(nome: string, musicas: Musica[]): PlaylistSalva {
   return gravar({ ...existente, id: existente?.id ?? novoUid(), nome: nome.trim(), musicas: musicas.map(musicaLimpa), atualizadaEm: Date.now() });
 }
 
+/** O álbum de uma obra. Se já existe uma lista com esse nome, devolve ela sem mexer. */
+export function criarAlbum(nome: string, musicas: Musica[]): { playlist: PlaylistSalva; jaTinha: boolean } {
+  const existente = playlists.ler().find((p) => mesmoNome(p.nome, nome));
+  if (existente) return { playlist: existente, jaTinha: true };
+  const album = gravar({ id: novoUid(), nome: nome.trim(), tipo: "album", musicas: [], atualizadaEm: Date.now() });
+  adicionarVariasNaPlaylist(album.id, musicas);
+  return { playlist: playlistPorId(album.id)!, jaTinha: false };
+}
+
 export function mudarPlaylist(id: string, mudanca: (p: PlaylistSalva) => Partial<PlaylistSalva>): PlaylistSalva | null {
   const atual = playlistPorId(id);
   if (!atual) return null;

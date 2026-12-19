@@ -8,6 +8,7 @@ import { acharPlaylist, excluirPlaylist, playlists, salvarPlaylist } from "../..
 import { useArmazem } from "../../estado/useArmazem";
 import { useEstadoDoMotor, useMotor } from "../../motor/contexto";
 import { MAX_FILA, type ItemDaFila } from "../../motor/tipos";
+import { BotaoExcluir } from "./BotaoExcluir";
 import { EditorDePlaylist } from "./EditorDePlaylist";
 import { porPlaylistNaFila, tocarPlaylist } from "./usarPlaylist";
 
@@ -214,7 +215,6 @@ function Fila({ avisar, editar }: { avisar: (texto: string) => void; editar: (id
 function PlaylistsSalvas({ avisar, editar }: { avisar: (texto: string) => void; editar: (id: string) => void }) {
   const motor = useMotor();
   const salvas = useArmazem(playlists);
-  const [confirmando, setConfirmando] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const onde = "Ficam guardadas no Freddy.";
 
@@ -248,7 +248,7 @@ function PlaylistsSalvas({ avisar, editar }: { avisar: (texto: string) => void; 
             <div className="salva-textos clicavel" onClick={() => editar(p.id)} title="Abrir pra editar">
               <div className="salva-nome">{p.nome}</div>
               <div className="cartao-sub">
-                {p.musicas.length} música{p.musicas.length > 1 ? "s" : ""} ·{" "}
+                {p.musicas.length} música{p.musicas.length === 1 ? "" : "s"} ·{" "}
                 {new Date(p.atualizadaEm).toLocaleDateString("pt-BR")}
               </div>
             </div>
@@ -261,19 +261,7 @@ function PlaylistsSalvas({ avisar, editar }: { avisar: (texto: string) => void; 
             <button className="botao-icone pequeno" onClick={() => void porPlaylistNaFila(motor, p, avisar)} title="Pôr no fim da fila">
               <Icone nome="mais" tamanho={15} />
             </button>
-            <button
-              className={`botao-icone pequeno ${confirmando === p.id ? "perigo" : ""}`}
-              onClick={() => {
-                if (confirmando === p.id) {
-                  excluirPlaylist(p.id);
-                  setConfirmando(null);
-                } else setConfirmando(p.id);
-              }}
-              onBlur={() => setConfirmando(null)}
-              title={confirmando === p.id ? "Clica de novo pra excluir" : "Excluir"}
-            >
-              <Icone nome="lixo" tamanho={14} />
-            </button>
+            <BotaoExcluir excluir={() => excluirPlaylist(p.id)} />
           </li>
         ))}
       </ul>

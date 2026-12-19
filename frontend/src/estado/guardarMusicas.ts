@@ -1,6 +1,7 @@
-/** Guardar uma ou várias músicas numa playlist, com a frase que a tela mostra. */
+/** Guardar uma ou várias músicas numa playlist ou coleção, com a frase que a tela mostra. */
 
 import type { Musica } from "../comum/tipos";
+import { colecaoPorId, porMusicasNaColecao } from "./colecoes";
 import { MAX_NA_PLAYLIST, adicionarVariasNaPlaylist, playlists, salvarPlaylist } from "./playlists";
 
 const musicas = (n: number) => `${n} música${n === 1 ? "" : "s"}`;
@@ -8,7 +9,17 @@ const musicas = (n: number) => `${n} música${n === 1 ? "" : "s"}`;
 export function guardarNaPlaylist(id: string, lista: Musica[]): string {
   const nome = playlists.ler().find((p) => p.id === id)?.nome;
   if (nome === undefined) return "Essa playlist não existe mais";
-  const r = adicionarVariasNaPlaylist(id, lista);
+  return frase(nome, lista, adicionarVariasNaPlaylist(id, lista));
+}
+
+/** Como músicas soltas da coleção. */
+export function guardarNaColecao(id: string, lista: Musica[]): string {
+  const nome = colecaoPorId(id)?.nome;
+  if (nome === undefined) return "Essa coleção não existe mais";
+  return frase(nome, lista, porMusicasNaColecao(id, lista));
+}
+
+function frase(nome: string, lista: Musica[], r: { entraram: number; jaEstavam: number; naoCouberam: number }): string {
   if (lista.length === 1) {
     const { titulo } = lista[0];
     if (r.naoCouberam) return `"${nome}" está cheia (cabem ${MAX_NA_PLAYLIST})`;

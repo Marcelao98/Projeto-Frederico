@@ -160,7 +160,7 @@ export function JanelaLinks({
             <div className="janela-links-acoes">
               <BotaoPlaylist
                 musicas={musicas}
-                rotulo="Guardar numa playlist"
+                rotulo="Guardar"
                 desligado={!musicas.length}
                 avisar={avisar}
                 editando={null}

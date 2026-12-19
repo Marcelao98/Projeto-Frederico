@@ -5,7 +5,8 @@
 
 import { useRef, useState } from "react";
 import { Icone } from "../../componentes/Icone";
-import { guardarEmNova, guardarNaPlaylist } from "../../estado/guardarMusicas";
+import { colecoes } from "../../estado/colecoes";
+import { guardarEmNova, guardarNaColecao, guardarNaPlaylist } from "../../estado/guardarMusicas";
 import { playlists } from "../../estado/playlists";
 import { useArmazem } from "../../estado/useArmazem";
 import type { Musica } from "../../comum/tipos";
@@ -27,6 +28,7 @@ export function BotaoPlaylist({
   editar: (id: string) => void;
 }) {
   const salvas = useArmazem(playlists);
+  const pastas = useArmazem(colecoes);
   const [aberto, setAberto] = useState<{ x: number; y: number } | null>(null);
   const [nova, setNova] = useState("");
   const botao = useRef<HTMLButtonElement>(null);
@@ -36,7 +38,7 @@ export function BotaoPlaylist({
     const r = botao.current?.getBoundingClientRect();
     if (!r) return;
     // Fixo na tela: a lista do acervo rola e cortaria um menu preso nela.
-    const altura = Math.min(320, 56 + salvas.length * 34);
+    const altura = Math.min(320, 56 + (salvas.length + pastas.length + (pastas.length ? 1 : 0)) * 34);
     const y = r.bottom + altura > window.innerHeight ? Math.max(8, r.top - altura - 4) : r.bottom + 4;
     setAberto({ x: Math.max(8, r.right - 260), y });
   }
@@ -65,7 +67,7 @@ export function BotaoPlaylist({
         className={`${rotulo ? "botao" : "botao-icone pequeno"} ${aberto ? "ligado" : ""}`}
         onClick={abrir}
         disabled={desligado}
-        title="Pôr numa playlist salva"
+        title="Pôr numa playlist ou coleção"
         aria-haspopup="menu"
         aria-expanded={aberto !== null}
       >
@@ -87,6 +89,22 @@ export function BotaoPlaylist({
                 <span>{p.nome}</span>
                 {p.id === editando && <span className="selo">aberta</span>}
                 <span className="contagem">{p.musicas.length}</span>
+              </button>
+            ))}
+            {pastas.length > 0 && <div className="menu-titulo">Soltas na coleção</div>}
+            {pastas.map((c) => (
+              <button
+                key={c.id}
+                role="menuitem"
+                className="menu-item"
+                onClick={() => {
+                  avisar(guardarNaColecao(c.id, musicas));
+                  setAberto(null);
+                }}
+              >
+                <Icone nome="pasta" tamanho={14} />
+                <span>{c.nome}</span>
+                <span className="contagem">{c.musicas.length}</span>
               </button>
             ))}
             <form

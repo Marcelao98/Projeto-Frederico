@@ -1,22 +1,15 @@
 /** Modo Playlist: monta a fila na mão, do acervo, e salva pra próxima sessão. */
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useAviso } from "../../componentes/useAviso";
 import type { Acervo } from "../../estado/acervo";
 import { PainelAcervo } from "./PainelAcervo";
 import { PainelFila } from "./PainelFila";
 import "./playlist.css";
 
 export function ModoPlaylist({ acervo }: { acervo: Acervo }) {
-  const [aviso, setAviso] = useState<string | null>(null);
   const [editando, setEditando] = useState<string | null>(null);
-  const prazo = useRef<ReturnType<typeof setTimeout>>();
-
-  const avisar = (texto: string) => {
-    setAviso(texto);
-    clearTimeout(prazo.current);
-    prazo.current = setTimeout(() => setAviso(null), 2600);
-  };
-  useEffect(() => () => clearTimeout(prazo.current), []);
+  const { avisar, aviso } = useAviso();
 
   return (
     <section className="modo modo-playlist">
@@ -30,9 +23,7 @@ export function ModoPlaylist({ acervo }: { acervo: Acervo }) {
         <PainelAcervo acervo={acervo} avisar={avisar} editando={editando} editar={setEditando} />
         <PainelFila avisar={avisar} editando={editando} editar={setEditando} />
       </div>
-      <div className={`aviso-flutuante ${aviso ? "visivel" : ""}`} role="status">
-        {aviso}
-      </div>
+      {aviso}
     </section>
   );
 }

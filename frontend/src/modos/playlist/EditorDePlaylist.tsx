@@ -4,43 +4,41 @@
  * Cada mudança grava na hora (no Freddy, se ligado).
  */
 
-import { useEffect, useState, type DragEvent, type KeyboardEvent } from "react";
+import { useState, type DragEvent, type KeyboardEvent } from "react";
 import { CartaoMusica } from "../../componentes/CartaoMusica";
 import { Icone } from "../../componentes/Icone";
-import { moverNaPlaylist, playlists, removerDaPlaylist, renomearPlaylist } from "../../estado/playlists";
+import { excluirPlaylist, moverNaPlaylist, mudarPlaylist, playlists, removerDaPlaylist, renomearPlaylist } from "../../estado/playlists";
 import { useArmazem } from "../../estado/useArmazem";
 import { useMotor } from "../../motor/contexto";
+import { BotaoExcluir } from "./BotaoExcluir";
+import { CampoNome } from "./CampoNome";
 import { tocarPlaylist, porPlaylistNaFila } from "./usarPlaylist";
 
-export function EditorDePlaylist({ id, fechar, avisar }: { id: string; fechar: () => void; avisar: (t: string) => void }) {
+export function EditorDePlaylist({
+  id,
+  fechar,
+  avisar,
+  podeExcluir,
+}: {
+  id: string;
+  fechar: () => void;
+  avisar: (t: string) => void;
+  podeExcluir?: boolean;
+}) {
   const motor = useMotor();
   const playlist = useArmazem(playlists).find((p) => p.id === id);
-  const [nome, setNome] = useState(playlist?.nome ?? "");
   const [arrastado, setArrastado] = useState<number | null>(null);
   const [alvo, setAlvo] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (playlist) setNome(playlist.nome);
-  }, [playlist?.nome]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!playlist) {
     return (
       <div className="editor-playlist">
         <p className="vazio">Essa playlist não existe mais.</p>
         <button className="botao" onClick={fechar}>
-          Voltar pra fila
+          Voltar
         </button>
       </div>
     );
-  }
-
-  function renomear() {
-    if (!playlist || nome.trim() === playlist.nome) return;
-    const erro = renomearPlaylist(id, nome);
-    if (erro) {
-      avisar(`Não renomeei: ${erro}`);
-      setNome(playlist.nome);
-    } else avisar(`Agora se chama "${nome.trim()}"`);
   }
 
   function soltar(e: DragEvent, indice: number) {
@@ -64,25 +62,31 @@ export function EditorDePlaylist({ id, fechar, avisar }: { id: string; fechar: (
   return (
     <div className="editor-playlist">
       <div className="editor-topo">
-        <button className="botao-icone" onClick={fechar} title="Voltar pra fila">
+        <button className="botao-icone" onClick={fechar} title="Voltar">
           ←
         </button>
-        <div className="editor-nome">
-          <span className="rotulo">Editando playlist</span>
+        <CampoNome
+          rotulo={playlist.tipo === "album" ? "Álbum" : "Playlist"}
+          nome={playlist.nome}
+          renomear={(n) => renomearPlaylist(id, n)}
+          avisar={avisar}
+        />
+        <label className="marcar" title="Álbuns aparecem separados nas Coleções">
           <input
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            onBlur={renomear}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
-              if (e.key === "Escape") {
-                setNome(playlist.nome);
-                e.currentTarget.blur();
-              }
-            }}
-            aria-label="Nome da playlist"
+            type="checkbox"
+            checked={playlist.tipo === "album"}
+            onChange={(e) => mudarPlaylist(id, () => ({ tipo: e.target.checked ? "album" : "playlist" }))}
           />
-        </div>
+          Álbum
+        </label>
+        {podeExcluir && (
+          <BotaoExcluir
+            excluir={() => {
+              excluirPlaylist(id);
+              avisar(`"${playlist.nome}" excluída`);
+            }}
+          />
+        )}
       </div>
 
       <div className="fila-acoes">
@@ -149,7 +153,7 @@ export function EditorDePlaylist({ id, fechar, avisar }: { id: string; fechar: (
           </li>
         )}
         {!playlist.musicas.length && (
-          <li className="vazio">Vazia. Põe músicas pelo botão da pasta no acervo, ao lado.</li>
+          <li className="vazio">Vazia. Põe músicas pelo botão da pasta, na tela Playlist.</li>
         )}
       </ol>
     </div>

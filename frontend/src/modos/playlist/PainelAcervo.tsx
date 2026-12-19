@@ -166,7 +166,7 @@ export function PainelAcervo({
           <button className="botao destaque" onClick={() => void porMarcadas()}>
             <Icone nome="mais" tamanho={15} /> Pôr na fila
           </button>
-          <BotaoPlaylist musicas={escolhidas} rotulo="Guardar numa playlist" avisar={avisar} editando={editando} editar={editar} />
+          <BotaoPlaylist musicas={escolhidas} rotulo="Guardar" avisar={avisar} editando={editando} editar={editar} />
           <button className="botao-texto" onClick={() => setMarcadas(new Map())}>
             Desmarcar
           </button>
