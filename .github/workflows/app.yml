@@ -154,7 +154,7 @@ jobs:
         shell: bash
         run: |
           curl -sSfL -o ffmpeg.zip https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
-          unzip -q ffmpeg.zip -d ffmpeg
+          7z x -bso0 -offmpeg ffmpeg.zip # o servidor do Windows não tem mais o unzip
           cp ffmpeg/*/bin/ffmpeg.exe frontend/src-tauri/binaries/ffmpeg-x86_64-pc-windows-msvc.exe
 
       - uses: tauri-apps/tauri-action@v0
@@ -185,5 +185,5 @@ jobs:
         run: |
           sudo apt-get install -y rpm
           rpm -qpl frontend/src-tauri/target/release/bundle/rpm/*.rpm | grep -qx /usr/lib/Freddy/backend/freddy.mjs
-          dpkg-deb -c frontend/src-tauri/target/release/bundle/deb/*.deb | grep -q ' ./usr/lib/Freddy/backend/freddy.mjs$'
+          dpkg-deb -c frontend/src-tauri/target/release/bundle/deb/*.deb | grep -qE ' (\./)?usr/lib/Freddy/backend/freddy\.mjs$'
           echo "pacotes do Linux: ok"
